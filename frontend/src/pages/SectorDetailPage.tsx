@@ -36,10 +36,10 @@ type ExplorerTab =
   | 'business'
   | 'opportunities';
 
-const TABS: (ExplorerStep & { id: ExplorerTab; icon: typeof Compass })[] = [
+const ALL_TABS: (ExplorerStep & { id: ExplorerTab; icon: typeof Compass })[] = [
   { id: 'understand', label: 'Understand', hint: '6-question overview', icon: Compass },
   { id: 'hierarchy', label: 'Explore the industry', hint: 'Hierarchy & taxonomy', icon: GitBranch },
-  { id: 'segments', label: 'Explore segments', hint: '4 core categories', icon: Layers },
+  { id: 'segments', label: 'Explore segments', hint: 'Product categories', icon: Layers },
   { id: 'how-it-works', label: 'See how it works', hint: 'Architecture & build', icon: Wrench },
   { id: 'business', label: 'Understand the business', hint: 'Money, costs & ratios', icon: Briefcase },
   { id: 'opportunities', label: 'Discover opportunities', hint: 'Barriers & outlook', icon: Sparkles },
@@ -175,10 +175,18 @@ export function SectorDetailPage() {
   const sector = sectorState.data;
   const analysis = sector.analysis;
   const segments = analysis.segment_profiles ?? [];
+  const enabledModules = analysis.enabled_modules ?? [];
+  const visibleTabs =
+    enabledModules.length > 0
+      ? ALL_TABS.filter((tab) => enabledModules.includes(tab.id))
+      : ALL_TABS;
   const selectedSegment = segments.find((s) => s.id === selectedSegmentId) ?? null;
-  const currentIdx = TABS.findIndex((t) => t.id === activeTab);
-  const prevStep = currentIdx > 0 ? TABS[currentIdx - 1] : undefined;
-  const nextStep = currentIdx < TABS.length - 1 ? TABS[currentIdx + 1] : undefined;
+  const currentIdx = Math.max(
+    0,
+    visibleTabs.findIndex((t) => t.id === activeTab),
+  );
+  const prevStep = currentIdx > 0 ? visibleTabs[currentIdx - 1] : undefined;
+  const nextStep = currentIdx < visibleTabs.length - 1 ? visibleTabs[currentIdx + 1] : undefined;
 
   return (
     <>
@@ -192,7 +200,7 @@ export function SectorDetailPage() {
       <div id="explorer-tabs-anchor" className="explorer-tabs-bar">
         <div className="container">
           <div className="explorer-tabs" role="tablist" aria-label="Guided exploration stages">
-            {TABS.map((tab, index) => {
+            {visibleTabs.map((tab, index) => {
               const Icon = tab.icon;
               const isSelected = activeTab === tab.id;
               return (

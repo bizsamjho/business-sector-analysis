@@ -88,6 +88,9 @@ describe('BizSamjho app navigation and home experience', () => {
         if (url.includes('/api/sectors')) {
           return Promise.resolve(new Response(JSON.stringify(mockCatalog.items), { status: 200 }));
         }
+        if (url.includes('/api/companies')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
         if (url.includes('/api/glossary')) {
           return Promise.resolve(new Response(JSON.stringify(mockGlossary), { status: 200 }));
         }
@@ -126,7 +129,9 @@ describe('BizSamjho app navigation and home experience', () => {
       </MemoryRouter>,
     );
 
-    const searchBtn = await screen.findByRole('button', { name: /Search sectors and glossary/i });
+    const searchBtn = await screen.findByRole('button', {
+      name: /Search industries, companies, and glossary/i,
+    });
     await user.click(searchBtn);
 
     const dialog = await screen.findByRole('dialog', { name: /Search BizSamjho/i });

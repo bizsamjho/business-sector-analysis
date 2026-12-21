@@ -22,12 +22,14 @@ INDIAN_TRANSFORMER_SECTOR: dict[str, object] = {
         "transformers move electrical energy between voltage levels so power travels "
         "efficiently and safely from generation stations to homes, data centres, railways, and factories."
     ),
-    "macro_sector": "Energy & Power (functional ecosystem)",
+    "macro_sector": "Energy & Power",
+    "canonical_macro_sector": "Energy & Power",
     "parent_sector": "Power Transmission & Distribution",
     "industry_group": "Electrical Equipment",
     "sector_level": "sub_sector",
     "category": "Heavy Electrical Equipment",
     "region": "India",
+    "related_company_slugs": ["techno-electric"],
     "status": "published",
     "research_type": "qualitative_field_guide",
     "reading_time_minutes": 18,
@@ -65,6 +67,78 @@ INDIAN_TRANSFORMER_SECTOR: dict[str, object] = {
         "Capacity expansion, backward integration & export focus",
     ],
     "analysis": {
+        "functional_route": [
+            "Energy & Power",
+            "Power Transmission & Distribution",
+            "Transformers",
+        ],
+        "enabled_modules": [
+            "understand",
+            "hierarchy",
+            "segments",
+            "how-it-works",
+            "business",
+            "opportunities",
+        ],
+        "primary_buyers": [
+            "Central & State Utilities (DISCOMs)",
+            "Solar & Wind Developers",
+            "Substation EPC Contractors",
+            "Hyperscale Data Centres",
+            "Railways & Metros",
+            "Steel, Cement & Heavy Industry",
+        ],
+        "related_industries": [
+            {
+                "target_id": "industrials-electrical-equipment",
+                "target_name": "Industrials → Capital Goods → Electrical Equipment",
+                "target_slug": None,
+                "relationship_type": "official_classification",
+                "direction": "classification",
+                "explanation": (
+                    "While transformers operate inside the Energy & Power grid, official market "
+                    "taxonomies (NSE Indices/AMFI, MHI, NIC-2008 27102, GICS 20104020) typically "
+                    "classify their manufacturers under Industrials / Capital Goods."
+                ),
+                "is_canonical": False,
+            },
+            {
+                "target_id": "power-epc-substations",
+                "target_name": "Power Infrastructure & Substation EPC",
+                "target_slug": None,
+                "relationship_type": "value_chain",
+                "direction": "downstream",
+                "explanation": (
+                    "EPC contractors such as Techno Electric buy transformers from OEMs and "
+                    "integrate them into turnkey substations and transmission projects."
+                ),
+                "is_canonical": False,
+            },
+            {
+                "target_id": "renewable-energy",
+                "target_name": "Renewable Energy (Solar & Wind)",
+                "target_slug": None,
+                "relationship_type": "end_user",
+                "direction": "downstream",
+                "explanation": (
+                    "Solar and wind parks depend on Inverter-Duty and step-up transformers to "
+                    "evacuate clean power safely into the grid."
+                ),
+                "is_canonical": False,
+            },
+            {
+                "target_id": "data-centres",
+                "target_name": "Hyperscale Data Centres",
+                "target_slug": None,
+                "relationship_type": "end_user",
+                "direction": "downstream",
+                "explanation": (
+                    "Data-centre campuses require high-reliability dry-type and low-loss "
+                    "distribution transformers for continuous uptime."
+                ),
+                "is_canonical": False,
+            },
+        ],
         # --- Preserved backwards-compatible fields ---
         "how_it_works": (
             "A transformer uses electromagnetic induction between wire coils wrapped around a "

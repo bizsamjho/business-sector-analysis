@@ -22,6 +22,9 @@ const MethodologyPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((mod) => ({ default: mod.NotFoundPage })),
 );
+const CompaniesPage = lazy(() =>
+  import('./pages/CompaniesPage').then((mod) => ({ default: mod.CompaniesPage })),
+);
 const CompanyDetailPage = lazy(() =>
   import('./pages/CompanyDetailPage').then((mod) => ({ default: mod.CompanyDetailPage })),
 );
@@ -48,6 +51,14 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        <Route
+          path="/companies"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <CompaniesPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/companies/:slug"
           element={

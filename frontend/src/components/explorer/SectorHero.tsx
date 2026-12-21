@@ -17,17 +17,23 @@ export function SectorHero({
   onAudienceChange,
   onStartExploring,
 }: SectorHeroProps) {
+  const canonicalMacro = sector.canonical_macro_sector || sector.macro_sector || '';
   const functionalRoute =
-    sector.slug === 'indian-transformer'
-      ? 'Energy & Power → Power T&D → Transformers'
-      : sector.macro_sector
-        ? [sector.macro_sector, sector.parent_sector, sector.industry_group]
-            .filter(Boolean)
-            .join(' → ')
-        : `Interactive Industry Explorer · ${sector.category}`;
-  const officialLabel = sector.macro_sector
-    ? [sector.macro_sector, sector.parent_sector, sector.industry_group].filter(Boolean).join(' → ')
+    (sector.analysis.functional_route?.length ?? 0) > 0
+      ? sector.analysis.functional_route!.join(' → ')
+      : [canonicalMacro, sector.parent_sector, sector.industry_group].filter(Boolean).join(' → ') ||
+        `Interactive Industry Explorer · ${sector.category}`;
+
+  const classification = sector.analysis.industry_classification;
+  const officialLabel = classification
+    ? [classification.macro_sector, classification.parent_sector, classification.industry]
+        .filter(Boolean)
+        .join(' → ')
     : null;
+  const showOfficialDifference =
+    Boolean(officialLabel) &&
+    Boolean(canonicalMacro) &&
+    classification?.macro_sector.toLowerCase() !== canonicalMacro.toLowerCase();
 
   return (
     <section className="detail-hero explorer-hero-v2">
@@ -35,10 +41,10 @@ export function SectorHero({
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            {
-              label: sector.slug === 'indian-transformer' ? 'Energy & Power' : 'Industries',
-              to: '/sectors',
-            },
+            { label: 'Industries', to: '/sectors' },
+            ...(canonicalMacro
+              ? [{ label: canonicalMacro, to: `/sectors?macro_sector=${encodeURIComponent(canonicalMacro)}` }]
+              : []),
             { label: sector.name },
           ]}
         />
@@ -50,7 +56,7 @@ export function SectorHero({
               {functionalRoute}
             </div>
             <h1>{sector.name}</h1>
-            {sector.slug === 'indian-transformer' && officialLabel && (
+            {showOfficialDifference && officialLabel && (
               <p className="detail-official-note">
                 Official market classification: <span>{officialLabel}</span>
               </p>
@@ -81,9 +87,11 @@ export function SectorHero({
             </div>
           </div>
 
-          <div className="hero-editorial-visual">
-            <SegmentIllustration variant="hero-substation" />
-          </div>
+          {sector.analysis.visual_key === 'transformer_grid' && (
+            <div className="hero-editorial-visual">
+              <SegmentIllustration variant="hero-substation" />
+            </div>
+          )}
         </div>
       </div>
     </section>

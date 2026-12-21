@@ -36,11 +36,10 @@ const MACRO_CATEGORIES = [
   },
   {
     name: 'Industrials',
-    subtitle: 'Official NSE/GICS home for Capital Goods & Electrical Equipment OEMs',
+    subtitle: 'Industrial machinery & official taxonomy home for electrical OEMs',
     icon: Factory,
-    status: 'active' as const,
-    meta: 'Taxonomy view',
-    to: '/sectors/indian-transformer?tab=hierarchy',
+    status: 'planned' as const,
+    meta: 'Cross-ref: Energy & Power',
   },
   {
     name: 'Automotive',

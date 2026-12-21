@@ -9,6 +9,7 @@ interface HeaderProps {
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
   { to: '/sectors', label: 'Industries' },
+  { to: '/companies', label: 'Companies' },
   { to: '/glossary', label: 'Glossary' },
   { to: '/methodology', label: 'Methodology' },
 ];
@@ -53,10 +54,10 @@ export function Header({ onOpenSearch }: HeaderProps) {
             type="button"
             className="search-trigger"
             onClick={onOpenSearch}
-            aria-label="Search sectors and glossary"
+            aria-label="Search industries, companies, and glossary"
           >
             <Search size={15} aria-hidden="true" />
-            <span className="search-label">Search sectors &amp; terms…</span>
+            <span className="search-label">Search industries, companies, terms…</span>
             <span className="kbd-hint" aria-hidden="true">
               Ctrl K
             </span>

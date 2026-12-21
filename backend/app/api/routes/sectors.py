@@ -3,7 +3,12 @@
 from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import get_sector_service
-from app.sectors.schemas import SectorCatalogResponse, SectorDetail, SectorSummary
+from app.sectors.schemas import (
+    SectorCatalogResponse,
+    SectorDetail,
+    SectorRelationshipsResponse,
+    SectorSummary,
+)
 from app.sectors.service import SectorService, SortOption
 
 router = APIRouter(prefix="/api/sectors", tags=["Sectors"])
@@ -17,6 +22,9 @@ router = APIRouter(prefix="/api/sectors", tags=["Sectors"])
 def list_sectors(
     q: str | None = Query(default=None, max_length=120, description="Search term"),
     category: str | None = Query(default=None, max_length=100, description="Filter by category"),
+    macro_sector: str | None = Query(
+        default=None, max_length=100, description="Filter by canonical macro-sector"
+    ),
     region: str | None = Query(default=None, max_length=100, description="Filter by region"),
     sort: SortOption = Query(default="featured", description="Sort order"),
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
@@ -27,6 +35,7 @@ def list_sectors(
     return service.list_sector_summaries(
         q=q,
         category=category,
+        macro_sector=macro_sector,
         region=region,
         sort=sort,
         offset=offset,
@@ -42,6 +51,9 @@ def list_sectors(
 def get_sector_catalog(
     q: str | None = Query(default=None, max_length=120, description="Search term"),
     category: str | None = Query(default=None, max_length=100, description="Filter by category"),
+    macro_sector: str | None = Query(
+        default=None, max_length=100, description="Filter by canonical macro-sector"
+    ),
     region: str | None = Query(default=None, max_length=100, description="Filter by region"),
     sort: SortOption = Query(default="featured", description="Sort order"),
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
@@ -52,11 +64,25 @@ def get_sector_catalog(
     return service.get_catalog(
         q=q,
         category=category,
+        macro_sector=macro_sector,
         region=region,
         sort=sort,
         offset=offset,
         limit=limit,
     )
+
+
+@router.get(
+    "/{slug}/relationships",
+    response_model=SectorRelationshipsResponse,
+    summary="Get canonical industry relationships and linked companies",
+)
+def get_sector_relationships(
+    slug: str,
+    service: SectorService = Depends(get_sector_service),
+) -> SectorRelationshipsResponse:
+    """Return structured cross-industry relationships without duplicating full research."""
+    return service.get_sector_relationships(slug)
 
 
 @router.get(

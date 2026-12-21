@@ -3385,3 +3385,89 @@ a.sector-card:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Cross-Industry Relationships & Company Directory */
+.relationships-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.relationship-card {
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}
+
+.relationship-card h4 {
+  margin: 0.35rem 0 0.3rem;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.relationship-card p {
+  margin: 0 0 0.45rem;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.company-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.company-directory-card {
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.company-directory-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.company-directory-card h2 a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.company-directory-card h2 a:hover {
+  color: var(--brand-primary);
+}
+
+.company-dir-tagline {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.company-dir-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.company-dir-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.6rem;
+}
+
+@media (max-width: 760px) {
+  .relationships-grid,
+  .company-directory-grid {
+    grid-template-columns: 1fr;
+  }
+}

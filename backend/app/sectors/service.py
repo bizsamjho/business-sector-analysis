@@ -10,7 +10,12 @@ from app.sectors.repository import (
     build_summary,
     extract_insights,
 )
-from app.sectors.schemas import SectorCatalogResponse, SectorDetail, SectorSummary
+from app.sectors.schemas import (
+    SectorCatalogResponse,
+    SectorDetail,
+    SectorRelationshipsResponse,
+    SectorSummary,
+)
 
 SortOption = Literal[
     "featured",
@@ -77,6 +82,7 @@ class SectorService:
         *,
         q: str | None = None,
         category: str | None = None,
+        macro_sector: str | None = None,
         region: str | None = None,
         sort: SortOption = "featured",
     ) -> tuple[list[SectorDetail], list[SectorDetail]]:
@@ -87,6 +93,13 @@ class SectorService:
         if category:
             cat_lower = category.strip().lower()
             filtered = [item for item in filtered if item.category.lower() == cat_lower]
+        if macro_sector:
+            macro_lower = macro_sector.strip().lower()
+            filtered = [
+                item
+                for item in filtered
+                if (item.canonical_macro_sector or item.macro_sector).lower() == macro_lower
+            ]
         if region:
             reg_lower = region.strip().lower()
             filtered = [item for item in filtered if item.region.lower() == reg_lower]
@@ -97,12 +110,19 @@ class SectorService:
         *,
         q: str | None = None,
         category: str | None = None,
+        macro_sector: str | None = None,
         region: str | None = None,
         sort: SortOption = "featured",
         offset: int = 0,
         limit: int = 50,
     ) -> list[SectorSummary]:
-        _, filtered = self._filter_and_sort(q=q, category=category, region=region, sort=sort)
+        _, filtered = self._filter_and_sort(
+            q=q,
+            category=category,
+            macro_sector=macro_sector,
+            region=region,
+            sort=sort,
+        )
         page = filtered[offset : offset + limit]
         return [build_summary(item) for item in page]
 
@@ -111,13 +131,18 @@ class SectorService:
         *,
         q: str | None = None,
         category: str | None = None,
+        macro_sector: str | None = None,
         region: str | None = None,
         sort: SortOption = "featured",
         offset: int = 0,
         limit: int = 20,
     ) -> SectorCatalogResponse:
         all_sectors, filtered = self._filter_and_sort(
-            q=q, category=category, region=region, sort=sort
+            q=q,
+            category=category,
+            macro_sector=macro_sector,
+            region=region,
+            sort=sort,
         )
         total = len(filtered)
         page = filtered[offset : offset + limit]
@@ -145,6 +170,18 @@ class SectorService:
         if sector is None:
             raise ResourceNotFoundError("Sector not found")
         return sector
+
+    def get_sector_relationships(self, slug: str) -> SectorRelationshipsResponse:
+        """Return canonical taxonomy, cross-industry links, and related companies."""
+        sector = self.get_sector_detail(slug)
+        return SectorRelationshipsResponse(
+            sector_slug=sector.slug,
+            sector_name=sector.name,
+            canonical_macro_sector=sector.canonical_macro_sector or sector.macro_sector,
+            functional_route=sector.analysis.functional_route,
+            relationships=sector.analysis.related_industries,
+            related_company_slugs=sector.related_company_slugs,
+        )
 
 
 # Backwards-compatible functional helpers for any existing direct imports.

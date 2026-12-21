@@ -297,6 +297,23 @@ export interface SectorInsight {
   claim_type: ClaimType;
 }
 
+export type RelationshipType =
+  | 'official_classification'
+  | 'value_chain'
+  | 'end_user'
+  | 'adjacent_sector'
+  | 'company_ecosystem';
+
+export interface IndustryRelationship {
+  target_id: string;
+  target_name: string;
+  target_slug?: string | null;
+  relationship_type: RelationshipType;
+  direction: 'upstream' | 'downstream' | 'lateral' | 'classification';
+  explanation: string;
+  is_canonical: boolean;
+}
+
 export interface SectorAnalysis {
   how_it_works: string;
   revenue_model: string;
@@ -342,6 +359,10 @@ export interface SectorAnalysis {
   insights?: SectorInsight[];
   source_verification_guidance?: string[];
   reporting_metadata?: Record<string, string>;
+  functional_route?: string[];
+  primary_buyers?: string[];
+  related_industries?: IndustryRelationship[];
+  enabled_modules?: string[];
 }
 
 export interface UpcomingSector {
@@ -349,6 +370,7 @@ export interface UpcomingSector {
   name: string;
   category: string;
   macro_sector?: string;
+  canonical_macro_sector?: string;
   parent_sector?: string;
   sector_level?: SectorLevel;
   region: string;
@@ -363,6 +385,7 @@ export interface SectorSummary {
   summary: string;
   tagline: string;
   macro_sector?: string;
+  canonical_macro_sector?: string;
   parent_sector?: string;
   industry_group?: string;
   sector_level?: SectorLevel;
@@ -378,6 +401,7 @@ export interface SectorSummary {
   what_it_does: string;
   why_it_matters: string;
   key_trends: string[];
+  related_company_slugs?: string[];
 }
 
 export interface SectorDetail extends SectorSummary {

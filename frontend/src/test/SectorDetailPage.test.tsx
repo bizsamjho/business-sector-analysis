@@ -204,6 +204,9 @@ describe('SectorDetailPage Interactive Explorer', () => {
       'fetch',
       vi.fn((input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.includes('/api/companies')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
         if (url.includes('/api/glossary')) {
           return Promise.resolve(new Response(JSON.stringify(mockGlossary), { status: 200 }));
         }
@@ -224,7 +227,7 @@ describe('SectorDetailPage Interactive Explorer', () => {
     expect(
       await screen.findByRole('heading', { name: 'Indian Transformer Industry' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/The voltage backbone of modern electricity/i)).toBeInTheDocument();
+    expect(screen.getByText(/01 · What is this industry\?/i)).toBeInTheDocument();
 
     // Clicking a segment row on Understand opens the in-context drawer
     await user.click(screen.getByRole('button', { name: /Power Transformers/i }));

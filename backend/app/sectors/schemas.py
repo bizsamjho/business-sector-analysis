@@ -11,6 +11,36 @@ CostWeight = Literal["high", "medium", "low", "variable"]
 SectorLevel = Literal["macro_sector", "sector", "industry", "sub_sector"]
 BarrierLevel = Literal["low", "medium", "high", "very_high"]
 BarrierScore = Literal[1, 2, 3, 4]
+RelationshipType = Literal[
+    "official_classification",
+    "value_chain",
+    "end_user",
+    "adjacent_sector",
+    "company_ecosystem",
+]
+
+
+class IndustryRelationship(BaseModel):
+    """Explicit relationship separating taxonomy, value-chain, and end-user links."""
+
+    target_id: str
+    target_name: str
+    target_slug: str | None = None
+    relationship_type: RelationshipType
+    direction: Literal["upstream", "downstream", "lateral", "classification"] = "lateral"
+    explanation: str
+    is_canonical: bool = False
+
+
+class SectorRelationshipsResponse(BaseModel):
+    """Canonical industry relationships and linked company slugs."""
+
+    sector_slug: str
+    sector_name: str
+    canonical_macro_sector: str
+    functional_route: list[str] = Field(default_factory=list)
+    relationships: list[IndustryRelationship] = Field(default_factory=list)
+    related_company_slugs: list[str] = Field(default_factory=list)
 
 
 class AtAGlanceItem(BaseModel):
@@ -417,6 +447,12 @@ class SectorAnalysis(BaseModel):
     source_verification_guidance: list[str] = Field(default_factory=list)
     reporting_metadata: dict[str, str] = Field(default_factory=dict)
 
+    # --- Canonical taxonomy, configurability & relationship fields ---
+    functional_route: list[str] = Field(default_factory=list)
+    primary_buyers: list[str] = Field(default_factory=list)
+    related_industries: list[IndustryRelationship] = Field(default_factory=list)
+    enabled_modules: list[str] = Field(default_factory=list)
+
 
 class UpcomingSector(BaseModel):
     """Planned sector or sub-sector in the research pipeline."""
@@ -441,6 +477,7 @@ class SectorSummary(BaseModel):
     summary: str
     tagline: str = ""
     macro_sector: str = ""
+    canonical_macro_sector: str = ""
     parent_sector: str = ""
     industry_group: str = ""
     sector_level: SectorLevel = "sub_sector"
@@ -456,6 +493,7 @@ class SectorSummary(BaseModel):
     what_it_does: str = ""
     why_it_matters: str = ""
     key_trends: list[str] = Field(default_factory=list)
+    related_company_slugs: list[str] = Field(default_factory=list)
 
 
 class SectorDetail(SectorSummary):

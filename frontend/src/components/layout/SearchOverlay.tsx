@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Factory, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Building2, Factory, Search, X } from 'lucide-react';
+import { fetchCompanies } from '../../services/companiesApi';
 import { fetchGlossary } from '../../services/glossaryApi';
 import { fetchSectors } from '../../services/sectorsApi';
 import type { GlossaryTerm, SectorSummary } from '../../types/api';
+import type { CompanySummary } from '../../types/company';
 
 interface SearchOverlayProps {
   open: boolean;
@@ -13,6 +15,7 @@ interface SearchOverlayProps {
 export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const [query, setQuery] = useState('');
   const [sectors, setSectors] = useState<SectorSummary[]>([]);
+  const [companies, setCompanies] = useState<CompanySummary[]>([]);
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,11 +42,22 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
       setLoading(true);
       Promise.all([
         fetchSectors({ q: query || undefined, limit: 6 }, controller.signal),
+        fetchCompanies(undefined, controller.signal),
         fetchGlossary({ q: query || undefined }, controller.signal),
       ])
-        .then(([secRes, glossRes]) => {
+        .then(([secRes, compRes, glossRes]) => {
           if (!controller.signal.aborted) {
+            const needle = query.trim().toLowerCase();
+            const matchedCompanies = needle
+              ? compRes.filter((c) =>
+                  [c.name, c.ticker, c.tagline, c.summary, c.ecosystem_role]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(needle),
+                )
+              : compRes;
             setSectors(secRes);
+            setCompanies(matchedCompanies.slice(0, 6));
             setTerms(glossRes.items.slice(0, 6));
             setLoading(false);
           }
@@ -51,6 +65,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
         .catch(() => {
           if (!controller.signal.aborted) {
             setSectors([]);
+            setCompanies([]);
             setTerms([]);
             setLoading(false);
           }
@@ -70,6 +85,8 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     navigate(path);
   };
 
+  const hasResults = sectors.length > 0 || companies.length > 0 || terms.length > 0;
+
   return (
     <div
       className="search-backdrop"
@@ -85,29 +102,36 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search sectors (e.g. transformer) or terms (e.g. EBITDA, ROCE)…"
+            placeholder="Search industries, companies (e.g. TECHNOE), or terms (e.g. EBITDA)…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search sectors and business terms"
+            aria-label="Search industries, companies, and business terms"
           />
-          <button type="button" className="search-close-btn" onClick={onClose} aria-label="Close search">
+          <button
+            type="button"
+            className="search-close-btn"
+            onClick={onClose}
+            aria-label="Close search"
+          >
             <X size={16} aria-hidden="true" />
           </button>
         </div>
 
         <div className="search-results">
-          {loading && <div className="search-empty">Searching research guides and glossary…</div>}
+          {loading && (
+            <div className="search-empty">Searching industries, companies, and glossary…</div>
+          )}
 
-          {!loading && sectors.length === 0 && terms.length === 0 && (
+          {!loading && !hasResults && (
             <div className="search-empty">
-              No matching sectors or terms found for &ldquo;{query}&rdquo;. Try searching for
-              &ldquo;transformer&rdquo;, &ldquo;EBITDA&rdquo;, or &ldquo;working capital&rdquo;.
+              No matching results found for &ldquo;{query}&rdquo;. Try searching for
+              &ldquo;transformer&rdquo;, &ldquo;Techno Electric&rdquo;, or &ldquo;EBITDA&rdquo;.
             </div>
           )}
 
           {!loading && sectors.length > 0 && (
             <div>
-              <div className="search-group-title">Sector Guides</div>
+              <div className="search-group-title">Industry Guides</div>
               {sectors.map((sector) => (
                 <button
                   key={sector.id}
@@ -123,6 +147,29 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                     <ArrowRight size={14} aria-hidden="true" />
                   </span>
                   <span className="search-result-desc">{sector.summary}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!loading && companies.length > 0 && (
+            <div>
+              <div className="search-group-title">Company Case Studies</div>
+              {companies.map((company) => (
+                <button
+                  key={company.id}
+                  type="button"
+                  className="search-result-item"
+                  onClick={() => go(`/companies/${company.slug}`)}
+                >
+                  <span className="search-result-title">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <Building2 size={14} color="var(--brand-primary)" aria-hidden="true" />
+                      {company.name} ({company.exchange}: {company.ticker})
+                    </span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                  <span className="search-result-desc">{company.tagline}</span>
                 </button>
               ))}
             </div>
