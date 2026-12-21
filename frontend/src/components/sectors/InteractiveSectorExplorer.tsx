@@ -6,21 +6,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
-  Car,
   ChevronDown,
   ChevronRight,
-  Cpu,
-  Factory,
-  FlaskConical,
   GitCompareArrows,
-  Landmark,
   Layers,
   X,
-  Zap,
 } from 'lucide-react';
 import {
   BUSINESS_LANDSCAPE,
-  countSubIndustries,
   findIndustryById,
   findMacroById,
   getAdjacentIndustries,
@@ -28,15 +21,6 @@ import {
   type TaxonomyIndustry,
   type TaxonomyMacroSector,
 } from '../../data/industryTaxonomy';
-
-const MACRO_ICONS: Record<TaxonomyMacroSector['iconKey'], typeof Zap> = {
-  zap: Zap,
-  factory: Factory,
-  car: Car,
-  landmark: Landmark,
-  flask: FlaskConical,
-  cpu: Cpu,
-};
 
 interface InteractiveSectorExplorerProps {
   query: string;
@@ -57,9 +41,6 @@ export function InteractiveSectorExplorer({
   onSelectIndustry,
   onClearFilters,
 }: InteractiveSectorExplorerProps) {
-  const [expandedMacros, setExpandedMacros] = useState<Set<string>>(
-    () => new Set([selectedMacroId || 'energy-power']),
-  );
   const [expandedIndustries, setExpandedIndustries] = useState<Set<string>>(
     () => new Set([selectedIndustryId || 'transformers']),
   );
@@ -111,15 +92,6 @@ export function InteractiveSectorExplorer({
   const activeMacro = activeIndustry ? findMacroById(activeIndustry.macro_sector_id) : undefined;
   const adjacent = activeIndustry ? getAdjacentIndustries(activeIndustry.id) : {};
 
-  const toggleMacroExpand = (id: string) => {
-    setExpandedMacros((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const toggleIndustryExpand = (id: string) => {
     setExpandedIndustries((prev) => {
       const next = new Set(prev);
@@ -130,14 +102,10 @@ export function InteractiveSectorExplorer({
   };
 
   const expandAll = () => {
-    setExpandedMacros(new Set(filteredMacros.map((m) => m.id)));
-    setExpandedIndustries(
-      new Set(filteredMacros.flatMap((m) => m.industries.map((i) => i.id))),
-    );
+    setExpandedIndustries(new Set(visibleIndustries.map((i) => i.id)));
   };
 
   const collapseAll = () => {
-    setExpandedMacros(new Set());
     setExpandedIndustries(new Set());
   };
 
@@ -157,7 +125,6 @@ export function InteractiveSectorExplorer({
   const handleNavigateIndustry = (industryId: string) => {
     const target = findIndustryById(industryId);
     if (!target) return;
-    setExpandedMacros((prev) => new Set(prev).add(target.macro_sector_id));
     setExpandedIndustries((prev) => new Set(prev).add(target.id));
     onSelectIndustry(target.id, target.macro_sector_id);
   };
@@ -165,6 +132,11 @@ export function InteractiveSectorExplorer({
   const comparedIndustries = compareIds
     .map((id) => findIndustryById(id))
     .filter((i): i is TaxonomyIndustry => Boolean(i));
+
+  const mapMacro =
+    (selectedMacroId ? findMacroById(selectedMacroId) : undefined) ??
+    activeMacro ??
+    BUSINESS_LANDSCAPE[0];
 
   return (
     <div className="se-wrap" aria-label="Industry hierarchy explorer">
@@ -232,35 +204,13 @@ export function InteractiveSectorExplorer({
         </div>
       ) : viewMode === 'map' ? (
         <div className="bm-wrap explorer-panel-in" aria-label="Interactive branching taxonomy map">
-          <div className="bm-columns">
+          <div className="bm-columns" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
             <div>
-              <div className="bm-col-title">1. Macro Sector</div>
-              <div className="bm-node-stack">
-                {BUSINESS_LANDSCAPE.map((macro) => {
-                  const isActive = (activeMacro?.id ?? 'energy-power') === macro.id;
-                  return (
-                    <button
-                      key={macro.id}
-                      type="button"
-                      className={`bm-node ${isActive ? 'is-selected' : ''}`}
-                      onClick={() => {
-                        onSelectMacro(macro.id);
-                      }}
-                    >
-                      <span>{macro.name}</span>
-                      <ChevronRight size={13} aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <div className="bm-col-title">2. Sector</div>
+              <div className="bm-col-title">1. Sector</div>
               <div className="bm-node-stack">
                 {Array.from(
                   new Map(
-                    (activeMacro?.industries ?? []).map((ind) => [
+                    (mapMacro?.industries ?? []).map((ind) => [
                       ind.sector_id ?? ind.id,
                       ind.sector_name ?? ind.name,
                     ]),
@@ -273,7 +223,7 @@ export function InteractiveSectorExplorer({
                       type="button"
                       className={`bm-node ${isSelected ? 'is-selected' : ''}`}
                       onClick={() => {
-                        const match = activeMacro?.industries.find(
+                        const match = mapMacro?.industries.find(
                           (ind) => (ind.sector_id ?? ind.id) === secId,
                         );
                         if (match) handleNavigateIndustry(match.id);
@@ -288,9 +238,9 @@ export function InteractiveSectorExplorer({
             </div>
 
             <div>
-              <div className="bm-col-title">3. Industry</div>
+              <div className="bm-col-title">2. Industry</div>
               <div className="bm-node-stack">
-                {(activeMacro?.industries ?? []).map((ind) => {
+                {(mapMacro?.industries ?? []).map((ind) => {
                   const isSelected = activeIndustry?.id === ind.id;
                   return (
                     <button
@@ -308,7 +258,7 @@ export function InteractiveSectorExplorer({
             </div>
 
             <div>
-              <div className="bm-col-title">4. Sub-industry</div>
+              <div className="bm-col-title">3. Sub-industry</div>
               <div className="bm-node-stack">
                 {activeIndustry?.subIndustries.length ? (
                   activeIndustry.subIndustries.map((sub) =>
@@ -347,141 +297,91 @@ export function InteractiveSectorExplorer({
         </div>
       ) : (
         <div className="se-split-layout">
-          {/* Left: Clean Expandable Hierarchy Tree */}
-          <div className="se-tree-column" role="tree" aria-label="Business sector hierarchy">
-            {filteredMacros.map((macro) => {
-              const Icon = MACRO_ICONS[macro.iconKey];
-              const isOpen =
-                expandedMacros.has(macro.id) ||
+          {/* Left: Industries & expandable Sub-industries (no duplicated macro-sector list) */}
+          <div className="se-tree-column se-flat-industry-list" role="tree" aria-label="Industries and sub-industries">
+            {visibleIndustries.map((ind) => {
+              const parentMacro = findMacroById(ind.macro_sector_id);
+              const isIndOpen =
+                expandedIndustries.has(ind.id) ||
                 Boolean(needle) ||
-                Boolean(selectedActivity) ||
-                selectedMacroId === macro.id;
-              const subCount = countSubIndustries(macro);
+                activeIndustry?.id === ind.id;
+              const isSelected = activeIndustry?.id === ind.id;
+              const isCompared = compareIds.includes(ind.id);
 
               return (
-                <div key={macro.id} className="se-macro-group" role="treeitem" aria-expanded={isOpen}>
-                  <button
-                    type="button"
-                    className="se-macro-header-btn"
-                    onClick={() => toggleMacroExpand(macro.id)}
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${macro.name}`}
-                  >
-                    {isOpen ? (
-                      <ChevronDown size={15} aria-hidden="true" />
-                    ) : (
-                      <ChevronRight size={15} aria-hidden="true" />
-                    )}
-                    <span className={`ix-sector-icon accent-${macro.accent}`} aria-hidden="true">
-                      <Icon size={15} />
-                    </span>
-                    <span className="se-macro-title-block">
-                      <span className="se-macro-name">{macro.name}</span>
-                      <span className="se-macro-meta mono-figure">
-                        {macro.industries.length} industries
-                        {subCount > 0 ? ` · ${subCount} sub-industries` : ''}
-                      </span>
-                    </span>
-                    <span
-                      className={
-                        macro.status === 'published'
-                          ? 'claim-badge claim-fact'
-                          : 'claim-badge claim-unavailable'
-                      }
-                      style={{ marginLeft: 'auto' }}
+                <div key={ind.id} className="se-industry-node" role="treeitem" aria-expanded={isIndOpen}>
+                  <div className={`se-industry-row ${isSelected ? 'is-selected' : ''}`}>
+                    <button
+                      type="button"
+                      className="se-ind-expand-btn"
+                      onClick={() => toggleIndustryExpand(ind.id)}
+                      aria-expanded={isIndOpen}
+                      aria-label={`${isIndOpen ? 'Collapse' : 'Expand'} ${ind.name}`}
                     >
-                      {macro.status === 'published' ? 'Live guide' : 'Planned'}
-                    </span>
-                  </button>
+                      {ind.subIndustries.length > 0 ? (
+                        isIndOpen ? (
+                          <ChevronDown size={14} aria-hidden="true" />
+                        ) : (
+                          <ChevronRight size={14} aria-hidden="true" />
+                        )
+                      ) : (
+                        <span className="se-leaf-dot" aria-hidden="true" />
+                      )}
+                    </button>
 
-                  {isOpen && (
-                    <div className="se-industry-list" role="group">
-                      {macro.industries.map((ind) => {
-                        const isIndOpen =
-                          expandedIndustries.has(ind.id) ||
-                          Boolean(needle) ||
-                          activeIndustry?.id === ind.id;
-                        const isSelected = activeIndustry?.id === ind.id;
-                        const isCompared = compareIds.includes(ind.id);
+                    <button
+                      type="button"
+                      className="se-ind-select-btn"
+                      onClick={() => handleNavigateIndustry(ind.id)}
+                      aria-current={isSelected ? 'true' : undefined}
+                    >
+                      <span className="se-ind-main">
+                        <strong>{ind.name}</strong>
+                        <span className="se-ind-submeta">
+                          {!selectedMacroId && parentMacro ? `${parentMacro.name} · ` : ''}
+                          {ind.sector_name ?? ind.businessActivity}
+                        </span>
+                      </span>
+                      {ind.status === 'published' && (
+                        <span className="claim-badge claim-fact">Guide live</span>
+                      )}
+                    </button>
 
-                        return (
-                          <div key={ind.id} className="se-industry-node">
-                            <div className={`se-industry-row ${isSelected ? 'is-selected' : ''}`}>
-                              <button
-                                type="button"
-                                className="se-ind-expand-btn"
-                                onClick={() => toggleIndustryExpand(ind.id)}
-                                aria-expanded={isIndOpen}
-                                aria-label={`${isIndOpen ? 'Collapse' : 'Expand'} ${ind.name}`}
-                              >
-                                {ind.subIndustries.length > 0 ? (
-                                  isIndOpen ? (
-                                    <ChevronDown size={14} aria-hidden="true" />
-                                  ) : (
-                                    <ChevronRight size={14} aria-hidden="true" />
-                                  )
-                                ) : (
-                                  <span className="se-leaf-dot" aria-hidden="true" />
-                                )}
-                              </button>
+                    <button
+                      type="button"
+                      className={`se-compare-btn ${isCompared ? 'active' : ''}`}
+                      onClick={() => toggleCompare(ind.id)}
+                      aria-pressed={isCompared}
+                      aria-label={`${isCompared ? 'Remove' : 'Add'} ${ind.name} to comparison`}
+                      title={isCompared ? 'Remove from compare' : 'Add to compare'}
+                    >
+                      <GitCompareArrows size={13} aria-hidden="true" />
+                    </button>
+                  </div>
 
-                              <button
-                                type="button"
-                                className="se-ind-select-btn"
-                                onClick={() => handleNavigateIndustry(ind.id)}
-                                aria-current={isSelected ? 'true' : undefined}
-                              >
-                                <span className="se-ind-main">
-                                  <strong>{ind.name}</strong>
-                                  <span className="se-ind-submeta">
-                                    {ind.sector_name ?? ind.businessActivity}
-                                  </span>
-                                </span>
-                                {ind.status === 'published' && (
-                                  <span className="claim-badge claim-fact">Guide live</span>
-                                )}
-                              </button>
-
-                              <button
-                                type="button"
-                                className={`se-compare-btn ${isCompared ? 'active' : ''}`}
-                                onClick={() => toggleCompare(ind.id)}
-                                aria-pressed={isCompared}
-                                aria-label={`${isCompared ? 'Remove' : 'Add'} ${ind.name} to comparison`}
-                                title={isCompared ? 'Remove from compare' : 'Add to compare'}
-                              >
-                                <GitCompareArrows size={13} aria-hidden="true" />
-                              </button>
-                            </div>
-
-                            {isIndOpen && ind.subIndustries.length > 0 && (
-                              <ul className="se-sub-list" role="group">
-                                {ind.subIndustries.map((sub) => (
-                                  <li key={sub.id} className="se-sub-row">
-                                    <span className="se-tier-dot tier-sub" aria-hidden="true" />
-                                    <span className="se-sub-name">{sub.name}</span>
-                                    {sub.to ? (
-                                      <Link to={sub.to} className="se-sub-link">
-                                        Open <ArrowRight size={12} aria-hidden="true" />
-                                      </Link>
-                                    ) : (
-                                      <span className="se-planned-tag">Planned</span>
-                                    )}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                  {isIndOpen && ind.subIndustries.length > 0 && (
+                    <ul className="se-sub-list" role="group">
+                      {ind.subIndustries.map((sub) => (
+                        <li key={sub.id} className="se-sub-row">
+                          <span className="se-tier-dot tier-sub" aria-hidden="true" />
+                          <span className="se-sub-name">{sub.name}</span>
+                          {sub.to ? (
+                            <Link to={sub.to} className="se-sub-link">
+                              Open <ArrowRight size={12} aria-hidden="true" />
+                            </Link>
+                          ) : (
+                            <span className="se-planned-tag">Planned</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
               );
             })}
           </div>
 
-          {/* Right: Contextual Selected Industry Panel (strictly synced to filtered hierarchy) */}
+          {/* Right: Contextual Selected Industry Panel */}
           {activeIndustry && activeMacro && (
             <aside
               className="se-inspector-card explorer-panel-in"
@@ -667,7 +567,7 @@ export function InteractiveSectorExplorer({
                 {adjacent.next && (
                   <button
                     type="button"
-                    className="se-pn-btn"
+                    className="se-pn-btn is-next"
                     onClick={() => handleNavigateIndustry(adjacent.next!.id)}
                   >
                     <span>{adjacent.next.name}</span>

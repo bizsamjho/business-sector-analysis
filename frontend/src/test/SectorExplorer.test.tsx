@@ -95,8 +95,8 @@ describe('Industry Explorer UI/UX', () => {
     // Return to All Sectors & verify Map toggle
     await user.click(within(sectorNav).getByRole('button', { name: /All Sectors/i }));
     await user.click(screen.getByRole('button', { name: /^Map$/i }));
-    expect(screen.getByText('1. Macro Sector')).toBeInTheDocument();
-    expect(screen.getByText('4. Sub-industry')).toBeInTheDocument();
+    expect(screen.getByText('1. Sector')).toBeInTheDocument();
+    expect(screen.getByText('3. Sub-industry')).toBeInTheDocument();
   });
 
   it('searches taxonomy across macro-sectors, industries, and sub-industries', () => {
