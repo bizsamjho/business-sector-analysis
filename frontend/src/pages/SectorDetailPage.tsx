@@ -262,6 +262,8 @@ export function SectorDetailPage() {
 
       <SegmentDetailDrawer
         segment={selectedSegment}
+        allSegments={segments}
+        onSelectSegment={(id) => setSelectedSegmentId(id)}
         onClose={() => setSelectedSegmentId(null)}
         onJumpToBarriers={() => setTab('barriers', true)}
       />

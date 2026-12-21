@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { BarrierLevel, BarrierScore, EntryBarrierItem } from '../../types/api';
+import { BarrierOpportunityMatrix } from './BarrierOpportunityMatrix';
 
 const SCORE_LABEL: Record<BarrierScore, string> = {
   1: 'Low',
@@ -68,6 +69,12 @@ export function EntryBarriersHeatmap({
       <div className="guide-callout amber" role="note">
         <strong>Independent assessment principle:</strong> {note}
       </div>
+
+      <BarrierOpportunityMatrix
+        items={items}
+        selectedId={active?.id ?? ''}
+        onSelect={setSelectedId}
+      />
 
       {/* Visual Barrier Strength Comparison Chart */}
       <div className="visual-frame" style={{ margin: 0 }}>

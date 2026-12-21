@@ -2,13 +2,18 @@ import { Link, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  Compass,
-  GitBranch,
-  LineChart,
+  Building2,
+  Car,
+  Cpu,
+  Factory,
+  FlaskConical,
+  Landmark,
   Search,
-  ShieldAlert,
+  ShoppingBag,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
-import { PlannedSectorCard, PublishedSectorCard } from '../components/sectors/SectorCard';
+import { PublishedSectorCard } from '../components/sectors/SectorCard';
 import { ClaimBadge } from '../components/ui/ClaimBadge';
 import { ErrorState, LoadingCards } from '../components/ui/States';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -20,6 +25,93 @@ interface LayoutContext {
   openSearch: () => void;
 }
 
+const MACRO_CATEGORIES = [
+  {
+    name: 'Industrials',
+    subtitle: 'Capital Goods, Electrical Equipment & Infrastructure',
+    icon: Factory,
+    status: 'active' as const,
+    meta: '1 interactive guide',
+    to: '/sectors/indian-transformer',
+  },
+  {
+    name: 'Automotive',
+    subtitle: 'Vehicle OEMs, EV transitions & component makers',
+    icon: Car,
+    status: 'planned' as const,
+    meta: 'Coming soon',
+  },
+  {
+    name: 'Banking & Finance',
+    subtitle: 'Deposits, lending spreads & credit cycles',
+    icon: Landmark,
+    status: 'planned' as const,
+    meta: 'Coming soon',
+  },
+  {
+    name: 'Energy & Power',
+    subtitle: 'Renewables, storage & grid economics',
+    icon: Zap,
+    status: 'planned' as const,
+    meta: 'Coming soon',
+  },
+  {
+    name: 'Pharmaceuticals',
+    subtitle: 'Generics, APIs, R&D & regulation',
+    icon: FlaskConical,
+    status: 'planned' as const,
+    meta: 'Planned',
+  },
+  {
+    name: 'Consumer Goods',
+    subtitle: 'Staples, retail distribution & brand moats',
+    icon: ShoppingBag,
+    status: 'planned' as const,
+    meta: 'Planned',
+  },
+  {
+    name: 'Technology',
+    subtitle: 'Software, IT services & digital infrastructure',
+    icon: Cpu,
+    status: 'planned' as const,
+    meta: 'Planned',
+  },
+  {
+    name: 'Real Estate & Build',
+    subtitle: 'Commercial assets, cement & building systems',
+    icon: Building2,
+    status: 'planned' as const,
+    meta: 'Planned',
+  },
+];
+
+const POPULAR_EXPLORATIONS = [
+  {
+    question: 'How transformers actually move electricity',
+    tag: 'Visual Diagram',
+    to: '/sectors/indian-transformer?tab=how-it-works',
+    description: 'Explore the grid voltage flow, cutaway SVG, and 7-step factory build.',
+  },
+  {
+    question: 'Why transformers are not a standalone sector',
+    tag: 'Hierarchy',
+    to: '/sectors/indian-transformer?tab=hierarchy',
+    description: 'Trace AMFI/NSE, GICS (20104020), and NIC-2008 (27102) classifications.',
+  },
+  {
+    question: 'Which segments are hardest to enter — and where openings exist',
+    tag: 'Entry Barriers',
+    to: '/sectors/indian-transformer?tab=barriers',
+    description: 'Compare 9 segments across an interactive Barrier vs. Opportunity matrix.',
+  },
+  {
+    question: 'EBITDA, ROCE & Working Capital in plain English',
+    tag: 'Glossary',
+    to: '/glossary',
+    description: 'Simple everyday definitions paired with exact formulas and examples.',
+  },
+];
+
 const CORE_CONCEPT_SLUGS = [
   'ebitda',
   'roce',
@@ -27,15 +119,6 @@ const CORE_CONCEPT_SLUGS = [
   'operating-margin',
   'debt-to-equity',
   'free-cash-flow',
-];
-
-const QUICK_JUMPS = [
-  { label: 'Transformer Industry', to: '/sectors/indian-transformer' },
-  { label: 'Industry Hierarchy', to: '/sectors/indian-transformer?tab=hierarchy' },
-  { label: 'Entry Barriers', to: '/sectors/indian-transformer?tab=barriers' },
-  { label: 'How It Works', to: '/sectors/indian-transformer?tab=how-it-works' },
-  { label: 'EBITDA', to: '/glossary?term=ebitda' },
-  { label: 'ROCE', to: '/glossary?term=roce' },
 ];
 
 export function HomePage() {
@@ -52,155 +135,163 @@ export function HomePage() {
 
   return (
     <>
-      <section className="hero-section">
-        <div className="container hero-grid">
-          <div>
-            <div className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              Interactive Industry Intelligence
-            </div>
-            <h1 className="hero-title">
-              Understand <span className="editorial-em">industries</span> in minutes, not days.
-            </h1>
-            <p className="hero-intro">
-              Visual hierarchies, interactive diagrams, entry-barrier comparisons, and plain-English
-              definitions — designed for beginners and rigorous enough for experienced analysts.
-            </p>
-
-            {/* Search elevated as the primary discovery entry point */}
-            <button
-              type="button"
-              className="hero-search-bar hero-search-prominent"
-              onClick={openSearch}
-              aria-label="Open search dialog for industries and financial terms"
-            >
-              <Search size={18} aria-hidden="true" />
-              <span>Search industries, segments, or terms like EBITDA &amp; ROCE…</span>
-              <span className="kbd-hint" aria-hidden="true">
-                Ctrl K
-              </span>
-            </button>
-
-            <div className="quick-jumps" aria-label="Popular explorations">
-              <span className="quick-jumps-label">Jump to:</span>
-              {QUICK_JUMPS.map((item) => (
-                <Link key={item.label} to={item.to} className="filter-chip">
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-
-            <div className="hero-actions" style={{ marginTop: 'var(--space-5)', marginBottom: 0 }}>
-              <Link className="btn btn-primary" to="/sectors">
-                Explore industries <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link className="btn btn-secondary" to="/glossary">
-                Plain-language glossary
-              </Link>
-            </div>
+      {/* 1. Calm, Discovery-First Editorial Hero */}
+      <section className="hero-section hero-editorial">
+        <div className="container hero-centered">
+          <div className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            BizSamjho · Interactive Industry Intelligence
           </div>
+          <h1 className="hero-title hero-title-centered">
+            Understand <span className="editorial-em">industries</span> in minutes, not days.
+          </h1>
+          <p className="hero-intro hero-intro-centered">
+            An interactive knowledge explorer combining visual hierarchies, entry-barrier matrices,
+            and plain-English explanations — built for both beginners and serious analysts.
+          </p>
 
-          <aside className="hero-visual" aria-label="How BizSamjho organizes research">
-            <div className="hero-card-label">Our Progressive Exploration Flow</div>
-            <div className="audience-split">
-              <div className="audience-pillar">
-                <span className="pillar-icon" aria-hidden="true">
-                  <Compass size={17} />
-                </span>
-                <div>
-                  <h3>1. Big Picture First</h3>
-                  <p>
-                    Six at-a-glance cards answer what the industry does, who plays, what drives
-                    demand, and where openings exist in 60 seconds.
-                  </p>
-                </div>
-              </div>
-              <div className="audience-pillar">
-                <span className="pillar-icon" aria-hidden="true">
-                  <GitBranch size={17} />
-                </span>
-                <div>
-                  <h3>2. Hierarchy &amp; Drill-Down</h3>
-                  <p>
-                    Click from Macro-Sector down to product categories and sub-segments without
-                    mixing components, processes, or customers.
-                  </p>
-                </div>
-              </div>
-              <div className="audience-pillar">
-                <span className="pillar-icon" aria-hidden="true">
-                  <ShieldAlert size={17} />
-                </span>
-                <div>
-                  <h3>3. Entry Barriers &amp; Moats</h3>
-                  <p>
-                    Compare capital needs, engineering depth, certifications, approvals, and
-                    working capital across every segment independently.
-                  </p>
-                </div>
-              </div>
-              <div className="audience-pillar">
-                <span className="pillar-icon" aria-hidden="true">
-                  <BookOpen size={17} />
-                </span>
-                <div>
-                  <h3>4. Two Reading Depths</h3>
-                  <p>
-                    Toggle between Beginner View and Analyst View — backed by honest labels for
-                    facts, interpretations, assumptions, and pending data.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
+          <button
+            type="button"
+            className="hero-search-bar hero-search-center"
+            onClick={openSearch}
+            aria-label="Open universal search for industries, segments, and financial terms"
+          >
+            <Search size={18} aria-hidden="true" />
+            <span>Search industries, segments, or terms like EBITDA, CRGO, ROCE…</span>
+            <span className="kbd-hint" aria-hidden="true">
+              Ctrl K
+            </span>
+          </button>
+
+          <div className="quick-jumps quick-jumps-center" aria-label="Example searches and entry points">
+            <span className="quick-jumps-label">Try:</span>
+            <Link to="/sectors/indian-transformer" className="filter-chip">
+              Transformer Industry
+            </Link>
+            <Link to="/sectors/indian-transformer?tab=hierarchy" className="filter-chip">
+              Industry Hierarchy
+            </Link>
+            <Link to="/sectors/indian-transformer?tab=barriers" className="filter-chip">
+              Entry Barriers
+            </Link>
+            <Link to="/glossary?term=ebitda" className="filter-chip">
+              EBITDA
+            </Link>
+            <Link to="/glossary?term=roce" className="filter-chip">
+              ROCE
+            </Link>
+          </div>
         </div>
       </section>
 
+      {/* 2. Macro Taxonomy Discovery Grid */}
+      <section className="page-band" aria-labelledby="categories-heading">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <div className="eyebrow">Explore by Macro-Sector</div>
+              <h2 id="categories-heading">Browse the business landscape</h2>
+              <p className="section-subtitle">
+                Every guide sits inside one clean, non-duplicated taxonomy — from macro-sector down
+                to product categories and sub-segments.
+              </p>
+            </div>
+            <Link className="btn btn-ghost" to="/sectors">
+              View all guides <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="taxonomy-cat-grid">
+            {MACRO_CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              if (cat.status === 'active' && cat.to) {
+                return (
+                  <Link key={cat.name} to={cat.to} className="taxonomy-cat-card is-active">
+                    <div className="card-top-row">
+                      <span className="card-icon" aria-hidden="true">
+                        <Icon size={18} />
+                      </span>
+                      <span className="tax-status-live">{cat.meta}</span>
+                    </div>
+                    <h3>{cat.name}</h3>
+                    <p>{cat.subtitle}</p>
+                    <span className="sector-card-cta">
+                      Explore now <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              }
+              return (
+                <div key={cat.name} className="taxonomy-cat-card is-planned" aria-disabled="true">
+                  <div className="card-top-row">
+                    <span className="card-icon muted" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                    <span className="tax-status-muted">{cat.meta}</span>
+                  </div>
+                  <h3>{cat.name}</h3>
+                  <p>{cat.subtitle}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Featured Interactive Explorer + Research Pipeline */}
       <section className="page-band page-band-subtle" aria-labelledby="featured-heading">
         <div className="container">
           <div className="section-header">
             <div>
-              <div className="eyebrow">Featured Interactive Explorer</div>
-              <h2 id="featured-heading">Start with our reference industry guide</h2>
+              <div className="eyebrow">Featured Reference Guide</div>
+              <h2 id="featured-heading">See the interactive explorer in action</h2>
               <p className="section-subtitle">
-                Every industry follows the same reusable framework: Overview → Hierarchy → Entry
-                Barriers → How It Works → Deep Research.
+                Level A quick understanding → Level B hierarchy &amp; barriers → Level C deep analyst
+                research.
               </p>
             </div>
-            <Link className="btn btn-ghost" to="/sectors">
-              Browse all industries <ArrowRight size={15} aria-hidden="true" />
-            </Link>
           </div>
 
           {catalog.loading && <LoadingCards count={2} label="Loading featured industries…" />}
-
           {catalog.error && (
             <ErrorState message={catalog.error.message} onRetry={catalog.reload} />
           )}
 
           {!catalog.loading && !catalog.error && featuredSector && (
-            <>
-              <PublishedSectorCard sector={featuredSector} featured />
-
-              {(catalog.data?.upcoming_sectors?.length ?? 0) > 0 && (
-                <div className="roadmap-block">
-                  <div className="eyebrow" style={{ marginBottom: 'var(--space-4)' }}>
-                    Coming Next · Multi-Industry Architecture Ready
-                  </div>
-                  <div className="roadmap-grid">
-                    {catalog.data?.upcoming_sectors.map((sector) => (
-                      <PlannedSectorCard sector={sector} key={sector.id} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
+            <PublishedSectorCard sector={featuredSector} featured />
           )}
         </div>
       </section>
 
+      {/* 4. Popular Explorations — Visual Curiosity Entry Points */}
+      <section className="page-band" aria-labelledby="explorations-heading">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <div className="eyebrow">Popular Explorations</div>
+              <h2 id="explorations-heading">Jump straight to a key question</h2>
+            </div>
+            <Sparkles size={18} color="var(--brand-accent)" aria-hidden="true" />
+          </div>
+
+          <div className="explorations-grid">
+            {POPULAR_EXPLORATIONS.map((item) => (
+              <Link key={item.question} to={item.to} className="exploration-row">
+                <div className="exploration-meta">
+                  <span className="exploration-tag">{item.tag}</span>
+                  <h3>{item.question}</h3>
+                  <p>{item.description}</p>
+                </div>
+                <ArrowRight size={18} className="exploration-arrow" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Latest Insights */}
       {(catalog.data?.insights?.length ?? 0) > 0 && (
-        <section className="page-band" aria-labelledby="insights-heading">
+        <section className="page-band page-band-subtle" aria-labelledby="insights-heading">
           <div className="container">
             <div className="section-header">
               <div>
@@ -208,13 +299,14 @@ export function HomePage() {
                 <h2 id="insights-heading">Key takeaways from published research</h2>
               </div>
               <Link className="btn btn-ghost" to="/methodology">
-                <LineChart size={15} aria-hidden="true" /> How we verify claims
+                How we verify claims <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
             <div className="insights-grid">
               {catalog.data?.insights.map((insight) => {
-                const targetSlug = insight.sector_slug || featuredSector?.slug || 'indian-transformer';
+                const targetSlug =
+                  insight.sector_slug || featuredSector?.slug || 'indian-transformer';
                 return (
                   <Link
                     key={insight.id}
@@ -238,15 +330,15 @@ export function HomePage() {
         </section>
       )}
 
-      <section className="page-band page-band-subtle" aria-labelledby="concepts-heading">
+      {/* 6. Plain-Language Finance Concepts */}
+      <section className="page-band" aria-labelledby="concepts-heading">
         <div className="container">
           <div className="section-header">
             <div>
-              <div className="eyebrow">Plain-Language Finance</div>
-              <h2 id="concepts-heading">Understand the terms analysts actually use</h2>
-              <p className="section-subtitle">
-                Every term pairs a simple everyday explanation with its precise financial definition.
-              </p>
+              <div className="eyebrow">
+                <BookOpen size={13} aria-hidden="true" /> Plain-Language Finance
+              </div>
+              <h2 id="concepts-heading">Core concepts, explained without jargon</h2>
             </div>
             <Link className="btn btn-ghost" to="/glossary">
               Open full glossary <ArrowRight size={15} aria-hidden="true" />
@@ -270,7 +362,7 @@ export function HomePage() {
                   <h3>{term.term}</h3>
                   <p>{term.simple_explanation}</p>
                   <span className="sector-card-cta">
-                    See definition &amp; example <ArrowRight size={14} aria-hidden="true" />
+                    See definition &amp; formula <ArrowRight size={14} aria-hidden="true" />
                   </span>
                 </Link>
               ))}

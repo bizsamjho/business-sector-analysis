@@ -1,5 +1,16 @@
 import { useEffect } from 'react';
-import { Clock, Factory, Layers, ShieldAlert, Sparkles, Users, Wrench, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Factory,
+  Layers,
+  ShieldAlert,
+  Sparkles,
+  Users,
+  Wrench,
+  X,
+} from 'lucide-react';
 import type { BarrierLevel, SegmentProfile } from '../../types/api';
 
 const BARRIER_LABEL: Record<BarrierLevel, string> = {
@@ -11,12 +22,16 @@ const BARRIER_LABEL: Record<BarrierLevel, string> = {
 
 interface SegmentDetailDrawerProps {
   segment: SegmentProfile | null;
+  allSegments?: SegmentProfile[];
+  onSelectSegment?: (segmentId: string) => void;
   onClose: () => void;
   onJumpToBarriers?: () => void;
 }
 
 export function SegmentDetailDrawer({
   segment,
+  allSegments = [],
+  onSelectSegment,
   onClose,
   onJumpToBarriers,
 }: SegmentDetailDrawerProps) {
@@ -35,6 +50,11 @@ export function SegmentDetailDrawer({
   }, [segment, onClose]);
 
   if (!segment) return null;
+
+  const currentIdx = allSegments.findIndex((s) => s.id === segment.id);
+  const prevSeg = currentIdx > 0 ? allSegments[currentIdx - 1] : null;
+  const nextSeg =
+    currentIdx >= 0 && currentIdx < allSegments.length - 1 ? allSegments[currentIdx + 1] : null;
 
   return (
     <div
@@ -74,8 +94,29 @@ export function SegmentDetailDrawer({
           </button>
         </div>
 
+        {/* Sibling Segment Switcher Bar */}
+        {allSegments.length > 1 && onSelectSegment && (
+          <div className="drawer-sibling-bar" role="tablist" aria-label="Switch between segments">
+            {allSegments.map((sib) => {
+              const active = sib.id === segment.id;
+              return (
+                <button
+                  key={sib.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`drawer-sibling-btn ${active ? 'active' : ''}`}
+                  onClick={() => onSelectSegment(sib.id)}
+                >
+                  {sib.name.replace(/ Transformers$/i, '')}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="drawer-body">
-          <p className="guide-lead" style={{ marginBottom: 'var(--space-4)' }}>
+          <p className="guide-lead" style={{ marginBottom: 'var(--space-2)' }}>
             {segment.plain_summary}
           </p>
 
@@ -95,7 +136,7 @@ export function SegmentDetailDrawer({
           <div className="two-col-grid">
             <section className="drawer-section">
               <h3>
-                <Factory size={15} aria-hidden="true" /> Applications
+                <Factory size={15} aria-hidden="true" /> Typical Customers &amp; Applications
               </h3>
               <ul className="clean-list" style={{ fontSize: '0.84rem' }}>
                 {segment.applications.map((item) => (
@@ -129,7 +170,7 @@ export function SegmentDetailDrawer({
 
           <section className="drawer-section">
             <h3>
-              <Users size={15} aria-hidden="true" /> Notable Players (Non-Ranked)
+              <Users size={15} aria-hidden="true" /> Suppliers &amp; Notable Manufacturers (Non-Ranked)
             </h3>
             <div className="tag-row">
               {segment.major_players.map((player) => (
@@ -158,7 +199,7 @@ export function SegmentDetailDrawer({
             </p>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
               <Sparkles size={13} style={{ verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
-              <strong>Openings for new / smaller firms:</strong> {segment.new_entrant_opportunity}
+              <strong>Business opportunities:</strong> {segment.new_entrant_opportunity}
             </p>
           </section>
 
@@ -171,10 +212,36 @@ export function SegmentDetailDrawer({
                 onJumpToBarriers();
               }}
             >
-              Compare in Entry Barriers Heatmap
+              Compare in Entry Barrier Matrix
             </button>
           )}
         </div>
+
+        {/* Bottom Prev / Next sibling navigation */}
+        {(prevSeg || nextSeg) && onSelectSegment && (
+          <div className="drawer-footer">
+            {prevSeg ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => onSelectSegment(prevSeg.id)}
+              >
+                <ArrowLeft size={14} aria-hidden="true" /> {prevSeg.name.replace(/ Transformers$/i, '')}
+              </button>
+            ) : (
+              <span />
+            )}
+            {nextSeg && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => onSelectSegment(nextSeg.id)}
+              >
+                {nextSeg.name.replace(/ Transformers$/i, '')} <ArrowRight size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
       </aside>
     </div>
   );

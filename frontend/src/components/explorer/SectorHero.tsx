@@ -61,6 +61,9 @@ export function SectorHero({ sector, audience, onAudienceChange }: SectorHeroPro
           <div className="explorer-hero-controls">
             <AudienceToggle mode={audience} onChange={onAudienceChange} />
             <div className="detail-meta-items">
+              <span className="detail-meta-item" title="Level A: Quick overview · Level B: Hierarchy & barriers · Level C: Deep analyst research">
+                <strong>3-Level Guide</strong> · A → B → C
+              </span>
               <span className="detail-meta-item">
                 <Globe2 size={13} aria-hidden="true" /> {sector.region}
               </span>

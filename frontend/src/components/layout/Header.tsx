@@ -8,9 +8,9 @@ interface HeaderProps {
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
-  { to: '/sectors', label: 'Sectors' },
+  { to: '/sectors', label: 'Industries' },
   { to: '/glossary', label: 'Glossary' },
-  { to: '/methodology', label: 'About & Method' },
+  { to: '/methodology', label: 'Methodology' },
 ];
 
 export function Header({ onOpenSearch }: HeaderProps) {
