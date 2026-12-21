@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Clock, Search } from 'lucide-react';
 import { PlannedSectorCard, PublishedSectorCard } from '../components/sectors/SectorCard';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { EmptyState, ErrorState, LoadingCards } from '../components/ui/States';
+import { BUSINESS_LANDSCAPE } from '../data/industryTaxonomy';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useRecentIndustries } from '../hooks/useRecentIndustries';
 import { fetchSectorCatalog, type SectorQueryParams } from '../services/sectorsApi';
 
 export function SectorsPage() {
@@ -13,6 +16,7 @@ export function SectorsPage() {
   const [category, setCategory] = useState('');
   const [region, setRegion] = useState('');
   const [sort, setSort] = useState<NonNullable<SectorQueryParams['sort']>>('featured');
+  const { recent } = useRecentIndustries();
 
   const params = useMemo<SectorQueryParams>(
     () => ({
@@ -35,21 +39,35 @@ export function SectorsPage() {
   };
 
   return (
-    <div className="container">
+    <div className="container explorer-fade-in">
       <section className="page-header-block">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Explore Industries' }]} />
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Industry Directory' }]} />
         <div className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
-          Industry Explorer
+          Industry Explorer Directory
         </div>
-        <h1>Explore industries from the ground up</h1>
+        <h1>Explore the business landscape</h1>
         <p className="section-subtitle">
-          Browse interactive industry guides designed for both first-time learners and experienced
-          researchers. Filter by region, category, or keyword.
+          Browse interactive industry guides, trace how sub-industries fit into broader sectors, and
+          jump directly into business models and value chains.
         </p>
       </section>
 
       <section className="page-band">
+        {recent.length > 0 && (
+          <div className="ix-recent-strip" aria-label="Recently visited industries">
+            <span className="ix-recent-label">
+              <Clock size={14} aria-hidden="true" /> Recently visited:
+            </span>
+            {recent.map((item) => (
+              <Link key={item.slug} to={`/sectors/${item.slug}`} className="ix-recent-pill">
+                <span>{item.name}</span>
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        )}
+
         <div className="filter-toolbar" role="search" aria-label="Filter industry guides">
           <div className="filter-input-wrap">
             <Search size={16} color="var(--text-muted)" aria-hidden="true" />
@@ -119,6 +137,31 @@ export function SectorsPage() {
           </select>
         </div>
 
+        {/* Macro-sector taxonomy overview chips */}
+        <div
+          className="chip-filters"
+          role="group"
+          aria-label="Macro-sector landscape overview"
+          style={{ marginBottom: 'var(--space-6)' }}
+        >
+          {BUSINESS_LANDSCAPE.map((macro) =>
+            macro.to ? (
+              <Link key={macro.id} to={macro.to} className="filter-chip active">
+                {macro.name} · {macro.publishedGuides} live
+              </Link>
+            ) : (
+              <span
+                key={macro.id}
+                className="filter-chip"
+                aria-disabled="true"
+                style={{ opacity: 0.72, cursor: 'default' }}
+              >
+                {macro.name} · Planned
+              </span>
+            ),
+          )}
+        </div>
+
         {catalog.loading && <LoadingCards count={3} label="Loading industries…" />}
 
         {catalog.error && (
@@ -151,7 +194,7 @@ export function SectorsPage() {
             <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>
               Research Pipeline
             </div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 500, marginBottom: 'var(--space-5)' }}>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: 'var(--space-5)' }}>
               Upcoming industries in preparation
             </h2>
             <div className="roadmap-grid">

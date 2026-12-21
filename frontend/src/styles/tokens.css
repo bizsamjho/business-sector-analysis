@@ -6,36 +6,36 @@
  */
 
 :root {
-  /* Palette — Warm off-white + forest green + charcoal + subtle bronze/slate accents */
-  --bg-canvas: #f9f7f2;
-  --bg-subtle: #f1eee7;
+  /* Palette — Crisp warm neutral + deep forest green + burnished bronze accents */
+  --bg-canvas: #f7f7f4;
+  --bg-subtle: #eff0eb;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #fcfbf8;
-  --bg-tinted: #ebf2ee;
+  --bg-surface-hover: #fbfbf9;
+  --bg-tinted: #e8f1ec;
   --bg-amber-soft: #faf3e4;
   --bg-slate-soft: #edf1f4;
   --bg-rose-soft: #f9edeb;
 
-  --text-primary: #1a1f1c;
-  --text-secondary: #3c4540;
-  --text-muted: #58635d; /* >= 5.7:1 AA compliant on #f9f7f2 */
+  --text-primary: #141c18;
+  --text-secondary: #37433d;
+  --text-muted: #55615b; /* >= 5.9:1 AA compliant on #f7f7f4 */
   --text-on-brand: #ffffff;
 
   --brand-primary: #133c2e;
-  --brand-primary-hover: #0c2a20;
-  --brand-secondary: #1f5440;
+  --brand-primary-hover: #0b291f;
+  --brand-secondary: #1d5742;
   --brand-accent: #8c5a18; /* Burnished bronze >= 5.1:1 AA compliant */
-  --brand-gold: #b88a35; /* Subtle indicator accent only */
-  --brand-rule: #212925; /* Strong editorial hairline accent */
+  --brand-gold: #b88a35;
+  --brand-rule: #212925;
 
-  --border-subtle: #dedad0;
-  --border-strong: #c2bdb0;
-  --border-hairline: #e5e1d8;
+  --border-subtle: #dfdfd6;
+  --border-strong: #c4c7bc;
+  --border-hairline: #e6e7df;
 
-  /* Semantic status palette (shared across company, explorer, and checklist views) */
-  --status-positive-bg: #e5f1e8;
-  --status-positive-text: #155331;
-  --status-positive-border: #bcd8c3;
+  /* Semantic status palette */
+  --status-positive-bg: #e5f2e9;
+  --status-positive-text: #145331;
+  --status-positive-border: #b8d8c2;
 
   --status-warning-bg: #fbf3df;
   --status-warning-text: #764a0a;
@@ -45,9 +45,9 @@
   --status-danger-text: #94241f;
   --status-danger-border: #e7bdb9;
 
-  --status-neutral-bg: #eceae3;
-  --status-neutral-text: #3e4541;
-  --status-neutral-border: #cfccc2;
+  --status-neutral-bg: #eceee9;
+  --status-neutral-text: #3d4641;
+  --status-neutral-border: #cfd2ca;
 
   /* Epistemic claim-type colors */
   --claim-fact-bg: #e4efe6;
@@ -66,29 +66,30 @@
   --claim-unavail-text: #454b47;
   --claim-unavail-border: #cdcbc1;
 
-  /* Typography — Newsreader (headings), Inter (body), IBM Plex Mono (financial figures & codes) */
+  /* Typography — Plus Jakarta Sans (display/UI headings), Inter (body), IBM Plex Mono (codes & figures) */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Fluid Type Scale (12px minimum readable metadata floor) */
-  --text-xs: 0.75rem; /* 12px — labels, codes & metadata */
-  --text-sm: 0.875rem; /* 14px — supporting UI text */
-  --text-base: 1rem; /* 16px — primary body text */
-  --text-prose: 1.0625rem; /* 17px — long-form editorial reading */
-  --text-card-title: 1.125rem; /* 18px — compact headings */
-  --text-lg: 1.1875rem; /* 19px — lead paragraphs */
-  --text-xl: clamp(1.25rem, 1.6vw, 1.45rem); /* 20–23px — subsection headings */
-  --text-2xl: clamp(1.625rem, 2.4vw, 2.05rem); /* 26–33px — section headings */
-  --text-3xl: clamp(2.15rem, 3.5vw, 2.75rem); /* 34–44px — page headings */
-  --text-hero: clamp(2.55rem, 4.8vw, 3.65rem); /* 41–58px — editorial hero display */
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-prose: 1.03125rem;
+  --text-card-title: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.2rem, 1.5vw, 1.4rem);
+  --text-2xl: clamp(1.5rem, 2.1vw, 1.9rem);
+  --text-3xl: clamp(1.95rem, 3vw, 2.5rem);
+  --text-hero: clamp(2.2rem, 4vw, 3.15rem);
 
   --leading-tight: 1.12;
-  --leading-snug: 1.28;
-  --leading-prose: 1.72;
-  --measure-prose: 66ch;
+  --leading-snug: 1.26;
+  --leading-prose: 1.66;
+  --measure-prose: 68ch;
 
-  /* Spacing scale — generous editorial rhythm */
+  /* Spacing scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -98,26 +99,26 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
-  --space-16: 4.25rem;
-  --space-20: 5.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
 
   /* Layout */
-  --container-max: 1220px;
-  --header-height: 70px;
+  --container-max: 1240px;
+  --header-height: 68px;
 
-  /* Radii — crisp editorial corners, restrained rounding */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Radii — clean modern product geometry */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
-  /* Shadows — ultra-subtle, border-first design */
-  --shadow-xs: 0 1px 2px rgba(19, 60, 46, 0.035);
-  --shadow-sm: 0 4px 16px rgba(19, 60, 46, 0.055);
-  --shadow-md: 0 16px 40px rgba(19, 60, 46, 0.09);
+  /* Shadows — restrained elevation */
+  --shadow-xs: 0 1px 2px rgba(19, 60, 46, 0.04);
+  --shadow-sm: 0 6px 20px rgba(19, 60, 46, 0.06);
+  --shadow-md: 0 18px 44px rgba(19, 60, 46, 0.1);
 
   /* Transitions — calm, purposeful, no bounce */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-fast: 140ms var(--ease-out);
-  --transition-med: 200ms var(--ease-out);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-med: 240ms var(--ease-out);
 }

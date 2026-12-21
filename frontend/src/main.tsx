@@ -4,6 +4,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/components.css';
 import './styles/pages.css';
+import './styles/explorer.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

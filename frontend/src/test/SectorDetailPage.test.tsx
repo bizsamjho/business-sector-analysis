@@ -235,12 +235,12 @@ describe('SectorDetailPage Interactive Explorer', () => {
     expect(drawer).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Close segment details/i }));
 
-    // Switch to Explore the industry (Hierarchy tab)
-    await user.click(screen.getByRole('tab', { name: /Explore the industry/i }));
+    // Switch to Industry Structure (Hierarchy tab)
+    await user.click(screen.getByRole('tab', { name: /Industry Structure/i }));
     expect(await screen.findByRole('tree')).toBeInTheDocument();
 
-    // Switch to Discover opportunities (Entry Barriers heatmap tab and filter)
-    await user.click(screen.getByRole('tab', { name: /Discover opportunities/i }));
+    // Switch to Opportunities & Risks (Entry Barriers heatmap tab and filter)
+    await user.click(screen.getByRole('tab', { name: /Opportunities & Risks/i }));
     expect(
       await screen.findByRole('heading', { name: 'Repair & Diagnostics' }),
     ).toBeInTheDocument();
@@ -250,8 +250,8 @@ describe('SectorDetailPage Interactive Explorer', () => {
       screen.getByRole('heading', { name: 'Power Transformers (132–765 kV)' }),
     ).toBeInTheDocument();
 
-    // Switch to Understand the business & toggle Analyst View
-    await user.click(screen.getByRole('tab', { name: /Understand the business/i }));
+    // Switch to Business Economics & toggle Analyst View
+    await user.click(screen.getByRole('tab', { name: /Business Economics/i }));
     expect(screen.queryByText(/EBIT divided by Capital Employed/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/EBIT divided by Capital Employed/i)).toBeInTheDocument();

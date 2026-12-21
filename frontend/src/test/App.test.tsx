@@ -103,7 +103,7 @@ describe('BizSamjho app navigation and home experience', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders home dashboard with featured sector, concepts, and brand positioning', async () => {
+  it('renders industry explorer home with positioning, business landscape, and featured sector', async () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes />
@@ -113,12 +113,12 @@ describe('BizSamjho app navigation and home experience', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /Understand industries in minutes, not days\./i,
+        name: /Understand Businesses\. Beyond the Numbers\./i,
       }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Indian Transformer Sector')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'EBITDA' })).toBeInTheDocument();
-    expect(screen.getByText('Automotive')).toBeInTheDocument();
+    expect(screen.getByText('Explore industries by sector & hierarchy')).toBeInTheDocument();
+    expect(screen.getAllByText('Automotive').length).toBeGreaterThanOrEqual(1);
   });
 
   it('opens search overlay and displays sector & glossary results', async () => {
