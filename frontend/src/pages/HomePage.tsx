@@ -10,7 +10,6 @@ import {
   Landmark,
   Search,
   ShoppingBag,
-  Sparkles,
   Zap,
 } from 'lucide-react';
 import { PublishedSectorCard } from '../components/sectors/SectorCard';
@@ -90,7 +89,7 @@ const POPULAR_EXPLORATIONS = [
     question: 'How transformers actually move electricity',
     tag: 'Visual Diagram',
     to: '/sectors/indian-transformer?tab=how-it-works',
-    description: 'Explore the grid voltage flow, cutaway SVG, and 7-step factory build.',
+    description: 'Explore the grid voltage flow, cutaway diagram, and 7-step factory build.',
   },
   {
     question: 'Why transformers are not a standalone sector',
@@ -141,19 +140,19 @@ export function HomePage() {
 
   return (
     <>
-      {/* 1. Calm, Discovery-First Editorial Hero */}
+      {/* 1. Editorial Masthead Hero */}
       <section className="hero-section hero-editorial">
         <div className="container hero-centered">
           <div className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
-            BizSamjho · Interactive Industry Intelligence
+            BizSamjho · Business Research &amp; Learning Platform
           </div>
           <h1 className="hero-title hero-title-centered">
             Understand <span className="editorial-em">industries</span> in minutes, not days.
           </h1>
           <p className="hero-intro hero-intro-centered">
-            An interactive knowledge explorer combining visual hierarchies, entry-barrier matrices,
-            and plain-English explanations — built for both beginners and serious analysts.
+            Plain-language sector guides backed by visual hierarchies, comparison matrices, and
+            source-verified research — built for curious beginners and serious analysts alike.
           </p>
 
           <button
@@ -169,93 +168,61 @@ export function HomePage() {
             </span>
           </button>
 
-          <div className="quick-jumps quick-jumps-center" aria-label="Example searches and entry points">
-            <span className="quick-jumps-label">Try:</span>
-            <Link to="/sectors/indian-transformer" className="filter-chip">
+          <nav className="quick-jumps quick-jumps-center" aria-label="Example searches and entry points">
+            <span className="quick-jumps-label">Jump to:</span>
+            <Link to="/sectors/indian-transformer" className="quick-jump-link">
               Transformer Industry
             </Link>
-            <Link to="/sectors/indian-transformer?tab=hierarchy" className="filter-chip">
+            <span className="quick-jump-sep" aria-hidden="true">·</span>
+            <Link to="/sectors/indian-transformer?tab=hierarchy" className="quick-jump-link">
               Industry Hierarchy
             </Link>
-            <Link to="/sectors/indian-transformer?tab=barriers" className="filter-chip">
+            <span className="quick-jump-sep" aria-hidden="true">·</span>
+            <Link to="/sectors/indian-transformer?tab=barriers" className="quick-jump-link">
               Entry Barriers
             </Link>
-            <Link to="/glossary?term=ebitda" className="filter-chip">
+            <span className="quick-jump-sep" aria-hidden="true">·</span>
+            <Link to="/glossary?term=ebitda" className="quick-jump-link">
               EBITDA
             </Link>
-            <Link to="/glossary?term=roce" className="filter-chip">
+            <span className="quick-jump-sep" aria-hidden="true">·</span>
+            <Link to="/glossary?term=roce" className="quick-jump-link">
               ROCE
             </Link>
-          </div>
-        </div>
-      </section>
+          </nav>
 
-      {/* 2. Macro Taxonomy Discovery Grid */}
-      <section className="page-band" aria-labelledby="categories-heading">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <div className="eyebrow">Explore by Macro-Sector</div>
-              <h2 id="categories-heading">Browse the business landscape</h2>
-              <p className="section-subtitle">
-                Every guide sits inside one clean, non-duplicated taxonomy — from macro-sector down
-                to product categories and sub-segments.
-              </p>
+          <div className="hero-standards-strip" aria-label="Platform research standards">
+            <div className="hero-standard-item">
+              <span className="mono-figure">01</span>
+              <span>Two reading depths: Beginner &amp; Analyst</span>
             </div>
-            <Link className="btn btn-ghost" to="/sectors">
-              View all guides <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="taxonomy-cat-grid">
-            {MACRO_CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              if (cat.status === 'active' && cat.to) {
-                return (
-                  <Link key={cat.name} to={cat.to} className="taxonomy-cat-card is-active">
-                    <div className="card-top-row">
-                      <span className="card-icon" aria-hidden="true">
-                        <Icon size={18} />
-                      </span>
-                      <span className="tax-status-live">{cat.meta}</span>
-                    </div>
-                    <h3>{cat.name}</h3>
-                    <p>{cat.subtitle}</p>
-                    <span className="sector-card-cta">
-                      Explore now <ArrowRight size={14} aria-hidden="true" />
-                    </span>
-                  </Link>
-                );
-              }
-              return (
-                <div key={cat.name} className="taxonomy-cat-card is-planned" aria-disabled="true">
-                  <div className="card-top-row">
-                    <span className="card-icon muted" aria-hidden="true">
-                      <Icon size={18} />
-                    </span>
-                    <span className="tax-status-muted">{cat.meta}</span>
-                  </div>
-                  <h3>{cat.name}</h3>
-                  <p>{cat.subtitle}</p>
-                </div>
-              );
-            })}
+            <div className="hero-standard-item">
+              <span className="mono-figure">02</span>
+              <span>Every claim tagged Fact, Interpretation, or Assumption</span>
+            </div>
+            <div className="hero-standard-item">
+              <span className="mono-figure">03</span>
+              <span>Educational research — zero investment advice</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Featured Interactive Explorer + Research Pipeline */}
+      {/* 2. Featured Reference Guide (Editorial Spread) */}
       <section className="page-band page-band-subtle" aria-labelledby="featured-heading">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header editorial-section-head">
             <div>
               <div className="eyebrow">Featured Reference Guide</div>
-              <h2 id="featured-heading">See the interactive explorer in action</h2>
+              <h2 id="featured-heading">Start with our flagship sector dossier</h2>
               <p className="section-subtitle">
-                Level A quick understanding → Level B hierarchy &amp; barriers → Level C deep analyst
-                research.
+                From first-principles overview to official taxonomy, segment economics, and entry
+                barriers.
               </p>
             </div>
+            <Link className="btn btn-secondary" to="/sectors">
+              Browse all guides <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </div>
 
           {catalog.loading && <LoadingCards count={2} label="Loading featured industries…" />}
@@ -269,20 +236,93 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. Popular Explorations — Visual Curiosity Entry Points */}
-      <section className="page-band" aria-labelledby="explorations-heading">
+      {/* 3. Macro-Sector Landscape (Hairline Index Directory — no generic card soup) */}
+      <section className="page-band" aria-labelledby="categories-heading">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header editorial-section-head">
             <div>
-              <div className="eyebrow">Popular Explorations</div>
-              <h2 id="explorations-heading">Jump straight to a key question</h2>
+              <div className="eyebrow">Explore by Macro-Sector</div>
+              <h2 id="categories-heading">Browse the business landscape</h2>
+              <p className="section-subtitle">
+                One clean, non-duplicated taxonomy mapping macro-sectors down to product categories
+                and sub-segments.
+              </p>
             </div>
-            <Sparkles size={18} color="var(--brand-accent)" aria-hidden="true" />
+            <Link className="btn btn-ghost" to="/sectors">
+              View full directory <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="sector-index-grid">
+            {MACRO_CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              if (cat.status === 'active' && cat.to) {
+                return (
+                  <Link key={cat.name} to={cat.to} className="sector-index-row is-active">
+                    <div className="sector-index-lead">
+                      <span className="sector-index-icon" aria-hidden="true">
+                        <Icon size={17} />
+                      </span>
+                      <div>
+                        <div className="sector-index-title-row">
+                          <h3>{cat.name}</h3>
+                          <span className="tax-status-live">Published</span>
+                        </div>
+                        <p>{cat.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="sector-index-meta">
+                      <span className="mono-figure">{cat.meta}</span>
+                      <span className="sector-index-cta">
+                        Explore <ArrowRight size={14} aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              }
+              return (
+                <div key={cat.name} className="sector-index-row is-planned" aria-disabled="true">
+                  <div className="sector-index-lead">
+                    <span className="sector-index-icon muted" aria-hidden="true">
+                      <Icon size={17} />
+                    </span>
+                    <div>
+                      <div className="sector-index-title-row">
+                        <h3>{cat.name}</h3>
+                      </div>
+                      <p>{cat.subtitle}</p>
+                    </div>
+                  </div>
+                  <div className="sector-index-meta">
+                    <span className="tax-status-muted">{cat.meta}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Popular Explorations — Numbered Editorial Ledger */}
+      <section className="page-band page-band-subtle" aria-labelledby="explorations-heading">
+        <div className="container">
+          <div className="section-header editorial-section-head">
+            <div>
+              <div className="eyebrow">Guided Questions</div>
+              <h2 id="explorations-heading">Jump straight to a key question</h2>
+              <p className="section-subtitle">
+                Short entry points into the diagrams, taxonomies, and case studies readers visit
+                most.
+              </p>
+            </div>
           </div>
 
           <div className="explorations-grid">
-            {POPULAR_EXPLORATIONS.map((item) => (
+            {POPULAR_EXPLORATIONS.map((item, idx) => (
               <Link key={item.question} to={item.to} className="exploration-row">
+                <span className="exploration-index mono-figure" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
                 <div className="exploration-meta">
                   <span className="exploration-tag">{item.tag}</span>
                   <h3>{item.question}</h3>
@@ -295,13 +335,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Latest Insights */}
+      {/* 5. Latest Insights — Editorial Briefing Columns */}
       {(catalog.data?.insights?.length ?? 0) > 0 && (
-        <section className="page-band page-band-subtle" aria-labelledby="insights-heading">
+        <section className="page-band" aria-labelledby="insights-heading">
           <div className="container">
-            <div className="section-header">
+            <div className="section-header editorial-section-head">
               <div>
-                <div className="eyebrow">Latest Insights</div>
+                <div className="eyebrow">Research Briefing</div>
                 <h2 id="insights-heading">Key takeaways from published research</h2>
               </div>
               <Link className="btn btn-ghost" to="/methodology">
@@ -309,7 +349,7 @@ export function HomePage() {
               </Link>
             </div>
 
-            <div className="insights-grid">
+            <div className="editorial-brief-grid">
               {catalog.data?.insights.map((insight) => {
                 const targetSlug =
                   insight.sector_slug || featuredSector?.slug || 'indian-transformer';
@@ -317,7 +357,7 @@ export function HomePage() {
                   <Link
                     key={insight.id}
                     to={`/sectors/${targetSlug}#${insight.section_anchor}`}
-                    className="insight-card"
+                    className="editorial-brief-item"
                   >
                     <div className="card-top-row">
                       <ClaimBadge type={insight.claim_type} />
@@ -326,7 +366,7 @@ export function HomePage() {
                     <h3>{insight.title}</h3>
                     <p>{insight.summary}</p>
                     <span className="sector-card-cta">
-                      Jump to explorer <ArrowRight size={14} aria-hidden="true" />
+                      Read in guide <ArrowRight size={14} aria-hidden="true" />
                     </span>
                   </Link>
                 );
@@ -336,15 +376,18 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 6. Plain-Language Finance Concepts */}
-      <section className="page-band" aria-labelledby="concepts-heading">
+      {/* 6. Plain-Language Finance Concepts — Clean Ruled Glossary Ledger */}
+      <section className="page-band page-band-subtle" aria-labelledby="concepts-heading">
         <div className="container">
-          <div className="section-header">
+          <div className="section-header editorial-section-head">
             <div>
               <div className="eyebrow">
                 <BookOpen size={13} aria-hidden="true" /> Plain-Language Finance
               </div>
               <h2 id="concepts-heading">Core concepts, explained without jargon</h2>
+              <p className="section-subtitle">
+                Everyday explanations paired with formulas and sector context.
+              </p>
             </div>
             <Link className="btn btn-ghost" to="/glossary">
               Open full glossary <ArrowRight size={15} aria-hidden="true" />
@@ -357,18 +400,21 @@ export function HomePage() {
           )}
 
           {!glossary.loading && !glossary.error && (
-            <div className="concepts-grid">
+            <div className="glossary-ledger-grid">
               {coreConcepts.map((term) => (
                 <Link
                   key={term.id}
                   to={`/glossary?term=${term.slug}`}
-                  className="concept-card"
+                  className="glossary-ledger-item"
                 >
                   <div className="card-meta-tag">{term.category}</div>
                   <h3>{term.term}</h3>
                   <p>{term.simple_explanation}</p>
+                  {term.formula && (
+                    <div className="glossary-formula-preview mono-figure">{term.formula}</div>
+                  )}
                   <span className="sector-card-cta">
-                    See definition &amp; formula <ArrowRight size={14} aria-hidden="true" />
+                    Definition &amp; example <ArrowRight size={14} aria-hidden="true" />
                   </span>
                 </Link>
               ))}

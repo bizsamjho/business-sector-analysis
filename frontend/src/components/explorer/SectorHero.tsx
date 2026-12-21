@@ -35,6 +35,8 @@ export function SectorHero({
     Boolean(canonicalMacro) &&
     classification?.macro_sector.toLowerCase() !== canonicalMacro.toLowerCase();
 
+  const hasTransformerVisual = sector.analysis.visual_key === 'transformer_grid';
+
   return (
     <section className="detail-hero explorer-hero-v2">
       <div className="container">
@@ -49,7 +51,7 @@ export function SectorHero({
           ]}
         />
 
-        <div className="hero-editorial-split">
+        <div className={`hero-editorial-split ${hasTransformerVisual ? '' : 'is-single'}`}>
           <div className="hero-editorial-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot" aria-hidden="true" />
@@ -61,19 +63,19 @@ export function SectorHero({
                 Official market classification: <span>{officialLabel}</span>
               </p>
             )}
-            <p className="detail-hero-summary" style={{ marginBottom: 'var(--space-4)' }}>
+            <p className="detail-hero-summary">
               {sector.tagline || sector.summary}
             </p>
 
-            <div className="detail-meta-items" style={{ marginBottom: 'var(--space-5)' }}>
-              <span className="detail-meta-item">
+            <div className="hero-meta-ledger">
+              <span className="hero-meta-entry mono-figure">
                 <Globe2 size={13} aria-hidden="true" /> {sector.region}
               </span>
-              <span className="detail-meta-item">
+              <span className="hero-meta-entry mono-figure">
                 <Clock size={13} aria-hidden="true" /> {sector.reading_time_minutes} min guide
               </span>
               {sector.last_reviewed_date && (
-                <span className="detail-meta-item">
+                <span className="hero-meta-entry mono-figure">
                   <Calendar size={13} aria-hidden="true" /> Verified {sector.last_reviewed_date}
                 </span>
               )}
@@ -87,9 +89,20 @@ export function SectorHero({
             </div>
           </div>
 
-          {sector.analysis.visual_key === 'transformer_grid' && (
+          {hasTransformerVisual && (
             <div className="hero-editorial-visual">
-              <SegmentIllustration variant="hero-substation" />
+              <figure className="editorial-figure hero-figure">
+                <img
+                  src="/images/transformer-substation-editorial.jpg"
+                  alt="Editorial illustration of a high-voltage power transformer and electrical substation grid"
+                />
+                <figcaption>
+                  <span>Fig. 01</span> Power transformer &amp; high-voltage substation grid architecture
+                </figcaption>
+              </figure>
+              <div className="sr-only">
+                <SegmentIllustration variant="hero-substation" />
+              </div>
             </div>
           )}
         </div>

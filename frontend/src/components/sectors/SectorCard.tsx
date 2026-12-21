@@ -8,6 +8,13 @@ interface PublishedSectorCardProps {
   ctaLabel?: string;
 }
 
+function getEditorialImage(slug: string): string | null {
+  if (slug === 'indian-transformer') {
+    return '/images/transformer-substation-editorial.jpg';
+  }
+  return null;
+}
+
 export function PublishedSectorCard({
   sector,
   featured = false,
@@ -16,75 +23,123 @@ export function PublishedSectorCard({
   const hierarchyLabel = sector.macro_sector
     ? [sector.macro_sector, sector.parent_sector, sector.industry_group].filter(Boolean).join(' · ')
     : sector.category;
+  const editorialImage = featured ? getEditorialImage(sector.slug) : null;
+
+  if (featured) {
+    return (
+      <Link to={`/sectors/${sector.slug}`} className="featured-dossier-spread">
+        <div className="featured-dossier-body">
+          <div className="card-top-row">
+            <span className="hierarchy-path-pill">{hierarchyLabel}</span>
+            <span className="claim-badge claim-fact">Published Guide</span>
+          </div>
+
+          <h3 className="featured-dossier-title">{sector.name}</h3>
+          <p className="featured-dossier-summary">{sector.summary}</p>
+
+          <div className="featured-dossier-meta">
+            <span className="mono-figure">
+              <Globe2 size={14} aria-hidden="true" /> {sector.region}
+            </span>
+            <span className="mono-figure">
+              <Clock size={14} aria-hidden="true" /> {sector.reading_time_minutes} min read
+            </span>
+            {sector.last_reviewed_date && (
+              <span className="mono-figure">Reviewed {sector.last_reviewed_date}</span>
+            )}
+          </div>
+
+          {sector.highlights.length > 0 && (
+            <div className="featured-dossier-highlights">
+              <div className="eyebrow">Inside this guide</div>
+              <ol className="dossier-highlight-list">
+                {sector.highlights.map((item, idx) => (
+                  <li key={item}>
+                    <span className="mono-figure dossier-highlight-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          <div className="featured-dossier-footer">
+            <span className="btn btn-primary">
+              {ctaLabel} <ArrowRight size={15} aria-hidden="true" />
+            </span>
+            {sector.tags.length > 0 && (
+              <div className="tag-row">
+                {sector.tags.slice(0, 3).map((tag) => (
+                  <span className="tag-chip" key={tag}>
+                    {tag.replace(/-/g, ' ')}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="featured-dossier-media">
+          {editorialImage ? (
+            <figure className="editorial-figure">
+              <img
+                src={editorialImage}
+                alt={`Editorial architectural illustration of the ${sector.name}`}
+                loading="eager"
+              />
+              <figcaption>
+                High-voltage substation &amp; power transformer ecosystem — visual guide inside.
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="featured-dossier-fallback">
+              <Factory size={36} aria-hidden="true" />
+              <span>Interactive Sector Dossier</span>
+            </div>
+          )}
+        </div>
+      </Link>
+    );
+  }
 
   return (
-    <Link
-      to={`/sectors/${sector.slug}`}
-      className={`sector-card ${featured ? 'sector-card-featured' : ''}`}
-    >
+    <Link to={`/sectors/${sector.slug}`} className="sector-card">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div className="card-top-row">
-          <span className="card-icon" aria-hidden="true">
-            <Factory size={20} />
-          </span>
-          <span className="claim-badge claim-fact">
-            {featured ? 'Published Guide' : 'Published'}
-          </span>
+          <span className="hierarchy-path-pill">{hierarchyLabel}</span>
+          <span className="claim-badge claim-fact">Published</span>
         </div>
 
         <div>
-          <div className="hierarchy-path-pill" style={{ marginBottom: '0.35rem' }}>
-            {hierarchyLabel}
-          </div>
-          <h3 style={featured ? { fontSize: '1.6rem' } : undefined}>{sector.name}</h3>
+          <h3>{sector.name}</h3>
           <p style={{ marginTop: '0.45rem' }}>{sector.summary}</p>
         </div>
 
-        {!featured && sector.why_it_matters && (
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+        {sector.why_it_matters && (
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
             <strong style={{ color: 'var(--text-secondary)' }}>Why it matters:</strong>{' '}
             {sector.why_it_matters}
           </p>
         )}
 
         <div className="sector-card-meta">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+          <span className="mono-figure" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
             <Globe2 size={14} aria-hidden="true" /> {sector.region}
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+          <span className="mono-figure" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
             <Clock size={14} aria-hidden="true" /> {sector.reading_time_minutes} min
           </span>
-          {sector.last_reviewed_date && <span>Reviewed {sector.last_reviewed_date}</span>}
+          {sector.last_reviewed_date && (
+            <span className="mono-figure">Reviewed {sector.last_reviewed_date}</span>
+          )}
         </div>
 
         <span className="sector-card-cta">
-          {ctaLabel} <ArrowRight size={featured ? 16 : 15} aria-hidden="true" />
+          {ctaLabel} <ArrowRight size={15} aria-hidden="true" />
         </span>
       </div>
-
-      {featured && sector.highlights.length > 0 && (
-        <div className="featured-highlights">
-          <div>
-            <div className="eyebrow" style={{ marginBottom: '0.65rem' }}>
-              What you will explore
-            </div>
-            <ul>
-              {sector.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          {sector.tags.length > 0 && (
-            <div className="tag-row">
-              {sector.tags.slice(0, 4).map((tag) => (
-                <span className="tag-chip" key={tag}>
-                  {tag.replace(/-/g, ' ')}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </Link>
   );
 }

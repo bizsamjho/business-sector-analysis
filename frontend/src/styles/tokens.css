@@ -1,91 +1,94 @@
 /* BizSamjho Design System Tokens
- * Direction: Premium Editorial Research + Modern Financial Intelligence
- * Brand positioning: "Understand Businesses. Beyond the Numbers."
+ * Direction: Premium Editorial Research & Financial Intelligence
+ * Inspired by Financial Times (editorial clarity), Stripe (calm precision), Morningstar (analytical structure)
+ * Palette: Warm off-white newsprint canvas, deep forest green, rich charcoal, burnished bronze accents.
  * Color contrasts verified for WCAG 2.2 AA (>= 4.5:1 for normal text on light surfaces).
  */
 
 :root {
-  /* Palette — Warm ivory canvas + clean white surfaces + deep forest green + restrained bronze */
-  --bg-canvas: #faf9f5;
-  --bg-subtle: #f2f1eb;
+  /* Palette — Warm off-white + forest green + charcoal + subtle bronze/slate accents */
+  --bg-canvas: #f9f7f2;
+  --bg-subtle: #f1eee7;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #fcfcf9;
-  --bg-tinted: #edf3ee;
-  --bg-amber-soft: #fbf4e3;
-  --bg-slate-soft: #eef2f6;
-  --bg-rose-soft: #faeeec;
+  --bg-surface-hover: #fcfbf8;
+  --bg-tinted: #ebf2ee;
+  --bg-amber-soft: #faf3e4;
+  --bg-slate-soft: #edf1f4;
+  --bg-rose-soft: #f9edeb;
 
-  --text-primary: #18221d;
-  --text-secondary: #3f4e46;
-  --text-muted: #56635c; /* >= 5.7:1 AA compliant */
+  --text-primary: #1a1f1c;
+  --text-secondary: #3c4540;
+  --text-muted: #58635d; /* >= 5.7:1 AA compliant on #f9f7f2 */
   --text-on-brand: #ffffff;
 
-  --brand-primary: #143f31;
-  --brand-primary-hover: #0d2e23;
-  --brand-secondary: #245b44;
-  --brand-accent: #8a5a12; /* Restrained bronze >= 5.2:1 AA compliant */
-  --brand-gold: #c6963c; /* Decorative indicator dot only */
+  --brand-primary: #133c2e;
+  --brand-primary-hover: #0c2a20;
+  --brand-secondary: #1f5440;
+  --brand-accent: #8c5a18; /* Burnished bronze >= 5.1:1 AA compliant */
+  --brand-gold: #b88a35; /* Subtle indicator accent only */
+  --brand-rule: #212925; /* Strong editorial hairline accent */
 
-  --border-subtle: #e3e3db;
-  --border-strong: #c8ccc2;
+  --border-subtle: #dedad0;
+  --border-strong: #c2bdb0;
+  --border-hairline: #e5e1d8;
 
   /* Semantic status palette (shared across company, explorer, and checklist views) */
-  --status-positive-bg: #e4f2e8;
-  --status-positive-text: #165934;
-  --status-positive-border: #bddcc6;
+  --status-positive-bg: #e5f1e8;
+  --status-positive-text: #155331;
+  --status-positive-border: #bcd8c3;
 
-  --status-warning-bg: #fdf5e1;
-  --status-warning-text: #7b4c09;
-  --status-warning-border: #ebd49a;
+  --status-warning-bg: #fbf3df;
+  --status-warning-text: #764a0a;
+  --status-warning-border: #e6d19a;
 
-  --status-danger-bg: #fceeed;
-  --status-danger-text: #99221d;
-  --status-danger-border: #ecc1be;
+  --status-danger-bg: #fbeceb;
+  --status-danger-text: #94241f;
+  --status-danger-border: #e7bdb9;
 
-  --status-neutral-bg: #eceee9;
-  --status-neutral-text: #3d4843;
-  --status-neutral-border: #d0d4cc;
+  --status-neutral-bg: #eceae3;
+  --status-neutral-text: #3e4541;
+  --status-neutral-border: #cfccc2;
 
   /* Epistemic claim-type colors */
-  --claim-fact-bg: #e3efe6;
-  --claim-fact-text: #1a4b32;
-  --claim-fact-border: #bbd3c1;
+  --claim-fact-bg: #e4efe6;
+  --claim-fact-text: #16492e;
+  --claim-fact-border: #b8d0be;
 
-  --claim-interp-bg: #e8eef5;
-  --claim-interp-text: #21405c;
-  --claim-interp-border: #c2d2e3;
+  --claim-interp-bg: #e8eef3;
+  --claim-interp-text: #22405a;
+  --claim-interp-border: #c0cfdd;
 
-  --claim-assump-bg: #fbf1da;
-  --claim-assump-text: #6d470d;
-  --claim-assump-border: #e5cf9d;
+  --claim-assump-bg: #faf0d9;
+  --claim-assump-text: #6a450c;
+  --claim-assump-border: #e2cb98;
 
-  --claim-unavail-bg: #ecece6;
-  --claim-unavail-text: #444c47;
-  --claim-unavail-border: #cecec4;
+  --claim-unavail-bg: #ebe9e2;
+  --claim-unavail-text: #454b47;
+  --claim-unavail-border: #cdcbc1;
 
-  /* Typography — DM Sans (primary reading), Playfair Display (editorial headings), DM Mono (codes/IDs) */
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography — Newsreader (headings), Inter (body), IBM Plex Mono (financial figures & codes) */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fluid Type Scale (12px minimum readable metadata floor) */
-  --text-xs: 0.75rem; /* 12px — labels & metadata */
-  --text-sm: 0.875rem; /* 14px — supporting text */
-  --text-base: 1rem; /* 16px — primary body reading */
-  --text-prose: 1.03125rem; /* 16.5px — long-form editorial body */
-  --text-card-title: 1.09375rem; /* 17.5px — card headings */
-  --text-lg: 1.125rem; /* 18px */
-  --text-xl: clamp(1.1875rem, 1.5vw, 1.375rem); /* 19–22px — subsection headings */
-  --text-2xl: clamp(1.5625rem, 2.3vw, 1.875rem); /* 25–30px — section headings */
-  --text-3xl: clamp(2.125rem, 3.3vw, 2.5rem); /* 34–40px — page headings */
-  --text-hero: clamp(2.375rem, 4.3vw, 2.875rem); /* 38–46px — hero heading */
+  --text-xs: 0.75rem; /* 12px — labels, codes & metadata */
+  --text-sm: 0.875rem; /* 14px — supporting UI text */
+  --text-base: 1rem; /* 16px — primary body text */
+  --text-prose: 1.0625rem; /* 17px — long-form editorial reading */
+  --text-card-title: 1.125rem; /* 18px — compact headings */
+  --text-lg: 1.1875rem; /* 19px — lead paragraphs */
+  --text-xl: clamp(1.25rem, 1.6vw, 1.45rem); /* 20–23px — subsection headings */
+  --text-2xl: clamp(1.625rem, 2.4vw, 2.05rem); /* 26–33px — section headings */
+  --text-3xl: clamp(2.15rem, 3.5vw, 2.75rem); /* 34–44px — page headings */
+  --text-hero: clamp(2.55rem, 4.8vw, 3.65rem); /* 41–58px — editorial hero display */
 
-  --leading-tight: 1.18;
-  --leading-snug: 1.32;
-  --leading-prose: 1.7;
-  --measure-prose: 68ch;
+  --leading-tight: 1.12;
+  --leading-snug: 1.28;
+  --leading-prose: 1.72;
+  --measure-prose: 66ch;
 
-  /* Spacing scale */
+  /* Spacing scale — generous editorial rhythm */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -95,26 +98,26 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
+  --space-16: 4.25rem;
+  --space-20: 5.5rem;
 
   /* Layout */
-  --container-max: 1200px;
-  --header-height: 68px;
+  --container-max: 1220px;
+  --header-height: 70px;
 
-  /* Radii — calm, crisp editorial corners */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  /* Radii — crisp editorial corners, restrained rounding */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
   --radius-pill: 999px;
 
-  /* Shadows — restrained editorial elevation */
-  --shadow-xs: 0 1px 2px rgba(20, 63, 49, 0.04);
-  --shadow-sm: 0 4px 14px rgba(20, 63, 49, 0.055);
-  --shadow-md: 0 14px 36px rgba(20, 63, 49, 0.1);
+  /* Shadows — ultra-subtle, border-first design */
+  --shadow-xs: 0 1px 2px rgba(19, 60, 46, 0.035);
+  --shadow-sm: 0 4px 16px rgba(19, 60, 46, 0.055);
+  --shadow-md: 0 16px 40px rgba(19, 60, 46, 0.09);
 
-  /* Transitions */
+  /* Transitions — calm, purposeful, no bounce */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-fast: 150ms var(--ease-out);
-  --transition-med: 220ms var(--ease-out);
+  --transition-fast: 140ms var(--ease-out);
+  --transition-med: 200ms var(--ease-out);
 }

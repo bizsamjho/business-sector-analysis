@@ -2060,8 +2060,8 @@ a.sector-card:hover {
 
 /* --- Editorial Transformation: Calm Hero, Macro Taxonomy Grid, Explorations, Drawer Siblings --- */
 .hero-editorial {
-  background: radial-gradient(circle at 50% -10%, rgba(20, 63, 49, 0.055), transparent 58%);
-  padding: clamp(3.2rem, 6.5vw, 5.5rem) 0 clamp(2.8rem, 5vw, 4.2rem);
+  background: var(--bg-canvas);
+  padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(3rem, 5.5vw, 4.5rem);
 }
 
 .hero-centered {
@@ -3698,5 +3698,776 @@ a.sector-card:hover {
 
   .company-bar-track-row {
     grid-template-columns: 58px 1fr 90px;
+  }
+}
+
+/* ============================================================================
+ * BizSamjho Editorial Redesign Layer (FT · Stripe · Morningstar inspiration)
+ * Typography: Newsreader (headings), Inter (body), IBM Plex Mono (figures)
+ * Layout: Hairline rules, open spreads, generous whitespace, calm hierarchy.
+ * ============================================================================ */
+
+/* --- Homepage Editorial Masthead --- */
+.hero-editorial {
+  border-bottom: 1.5px solid var(--brand-rule);
+}
+
+.hero-title-centered {
+  font-family: var(--font-serif);
+  font-size: var(--text-hero);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  max-width: 16ch;
+  margin: var(--space-5) auto var(--space-5);
+}
+
+.hero-intro-centered {
+  font-size: clamp(1.03rem, 1.45vw, 1.15rem);
+  line-height: 1.68;
+  color: var(--text-secondary);
+  max-width: 56ch;
+  margin-bottom: var(--space-8);
+}
+
+.hero-search-center {
+  max-width: 620px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  padding: 0.95rem 1.2rem;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: var(--space-5);
+  color: var(--text-muted);
+}
+
+.hero-search-center:hover {
+  border-color: var(--brand-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-jumps-center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem 0.65rem;
+  margin-bottom: var(--space-10);
+  font-size: var(--text-sm);
+}
+
+.quick-jumps-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-right: 0.25rem;
+}
+
+.quick-jump-link {
+  color: var(--brand-primary);
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.quick-jump-link:hover {
+  border-bottom-color: var(--brand-primary);
+}
+
+.quick-jump-sep {
+  color: var(--border-strong);
+}
+
+.hero-standards-strip {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-5);
+  gap: var(--space-5);
+  text-align: left;
+}
+
+.hero-standard-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.hero-standard-item .mono-figure {
+  color: var(--brand-accent);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* --- Editorial Section Headers --- */
+.editorial-section-head {
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-8);
+}
+
+/* --- Featured Reference Guide Spread --- */
+.featured-dossier-spread {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(2rem, 4.5vw, 3.75rem);
+  align-items: start;
+  padding: var(--space-8) 0 var(--space-2);
+  transition: opacity var(--transition-fast);
+}
+
+.featured-dossier-spread:hover .featured-dossier-title {
+  color: var(--brand-primary);
+}
+
+.featured-dossier-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.featured-dossier-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0.25rem 0 0;
+  transition: color var(--transition-fast);
+}
+
+.featured-dossier-summary {
+  font-size: var(--text-prose);
+  line-height: var(--leading-prose);
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 58ch;
+}
+
+.featured-dossier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.featured-dossier-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.featured-dossier-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.dossier-highlight-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dossier-highlight-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.dossier-highlight-list li:last-child {
+  border-bottom: 0;
+}
+
+.dossier-highlight-num {
+  font-size: var(--text-xs);
+  color: var(--brand-accent);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.featured-dossier-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* --- Editorial Illustration Figures --- */
+.editorial-figure {
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.editorial-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 16 / 9;
+}
+
+.editorial-figure figcaption {
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.editorial-figure figcaption span {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--brand-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.5rem;
+}
+
+.featured-dossier-fallback {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tinted);
+  color: var(--brand-primary);
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* --- Macro-Sector Hairline Index Directory --- */
+.sector-index-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-10);
+  border-top: 1px solid var(--border-strong);
+}
+
+.sector-index-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color var(--transition-fast);
+}
+
+.sector-index-row.is-active {
+  background: var(--bg-tinted);
+  border-left: 3px solid var(--brand-primary);
+  padding-left: var(--space-4);
+}
+
+.sector-index-row.is-active:hover {
+  background: #e1ece5;
+}
+
+.sector-index-row.is-planned {
+  opacity: 0.82;
+}
+
+.sector-index-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sector-index-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--brand-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.sector-index-icon.muted {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.sector-index-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sector-index-row h3 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.sector-index-row p {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+.sector-index-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.sector-index-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+/* --- Numbered Popular Explorations Ledger --- */
+.exploration-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-2);
+}
+
+.exploration-index {
+  font-size: var(--text-sm);
+  color: var(--brand-accent);
+  font-weight: 500;
+}
+
+.exploration-meta h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+/* --- Latest Insights Editorial Briefings (no generic cards) --- */
+.editorial-brief-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.editorial-brief-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1.5px solid var(--brand-rule);
+  transition: border-color var(--transition-fast);
+}
+
+.editorial-brief-item:hover {
+  border-top-color: var(--brand-primary);
+}
+
+.editorial-brief-item h3 {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
+  transition: color var(--transition-fast);
+}
+
+.editorial-brief-item:hover h3 {
+  color: var(--brand-primary);
+}
+
+.editorial-brief-item p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.62;
+  margin: 0;
+}
+
+/* --- Ruled Glossary Ledger --- */
+.glossary-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-8);
+}
+
+.glossary-ledger-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-hairline);
+  transition: border-top-color var(--transition-fast);
+}
+
+.glossary-ledger-item:hover {
+  border-top-color: var(--brand-primary);
+}
+
+.glossary-ledger-item h3 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin: 0;
+  transition: color var(--transition-fast);
+}
+
+.glossary-ledger-item:hover h3 {
+  color: var(--brand-primary);
+}
+
+.glossary-ledger-item p {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.glossary-formula-preview {
+  font-size: var(--text-xs);
+  color: var(--brand-primary);
+  background: var(--bg-tinted);
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  width: fit-content;
+  margin-top: 0.15rem;
+}
+
+/* --- Sector Detail Masthead & Open Editorial Layout --- */
+.explorer-hero-v2 {
+  background: var(--bg-canvas);
+  padding: clamp(2rem, 4vw, 3.25rem) 0 clamp(2rem, 4vw, 3rem);
+  border-bottom: 1.5px solid var(--brand-rule);
+}
+
+.hero-editorial-split.is-single {
+  grid-template-columns: 1fr;
+  max-width: 780px;
+}
+
+.hero-editorial-visual {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.hero-meta-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  padding: var(--space-3) 0;
+  margin-bottom: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.hero-meta-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.explorer-tabs-bar {
+  background: rgba(249, 247, 242, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.explorer-tab-btn {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 0.95rem 0.25rem;
+  margin-right: 1.35rem;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.explorer-tab-btn .tab-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.explorer-tab-btn.active {
+  color: var(--brand-primary);
+  font-weight: 600;
+  border-bottom-color: var(--brand-primary);
+}
+
+/* Open Editorial Spreads inside Industry Detail OverviewTab */
+.editorial-spread-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  align-items: start;
+  padding: var(--space-4) 0;
+}
+
+.editorial-spread-lead h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.18;
+  margin-bottom: var(--space-3);
+}
+
+.editorial-spread-side {
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.editorial-spread-side h3,
+.editorial-ledger-panel h3,
+.editorial-highlight-panel h3 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+
+.editorial-body-sm {
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.editorial-insight-callout {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.editorial-insight-callout p {
+  margin: 0.3rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.62;
+  color: var(--text-primary);
+}
+
+.editorial-ruled-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.seg-ledger-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.78rem 0.35rem;
+  color: var(--text-primary);
+  transition: background-color var(--transition-fast);
+}
+
+.seg-ledger-row:first-child {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.seg-ledger-row:hover {
+  background: var(--bg-tinted);
+}
+
+.seg-ledger-num {
+  font-size: var(--text-xs);
+  color: var(--brand-accent);
+  font-weight: 500;
+}
+
+.seg-ledger-text strong {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.seg-ledger-text small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.seg-ledger-arrow {
+  color: var(--brand-primary);
+}
+
+.editorial-highlight-panel {
+  background: var(--bg-tinted);
+  border-top: 2px solid var(--brand-primary);
+  padding: var(--space-6);
+}
+
+.editorial-band-rule {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.editorial-subhead {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  margin: 0 0 var(--space-6);
+}
+
+.relationship-ledger-item {
+  border-top: 1px solid var(--border-strong);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.relationship-ledger-item h4 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.relationship-ledger-item p {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* --- Tables: Morningstar-grade clarity & IBM Plex Mono figures --- */
+.data-table {
+  font-size: var(--text-sm);
+}
+
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid var(--brand-rule);
+  background: transparent;
+}
+
+.data-table td {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.9rem 1rem;
+  vertical-align: top;
+}
+
+.data-table tr:hover td {
+  background: var(--bg-tinted);
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 1024px) {
+  .featured-dossier-spread,
+  .hero-editorial-split,
+  .editorial-spread-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  .editorial-spread-side {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--space-6);
+  }
+
+  .sector-index-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial-brief-grid,
+  .glossary-ledger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-standards-strip,
+  .editorial-ruled-split,
+  .editorial-brief-grid,
+  .glossary-ledger-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .sector-index-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sector-index-meta {
+    align-items: flex-start;
+    text-align: left;
+    padding-left: calc(34px + var(--space-4));
+  }
+
+  .exploration-row {
+    grid-template-columns: 28px minmax(0, 1fr) 16px;
+    gap: var(--space-3);
+  }
+
+  .explorer-tab-btn {
+    margin-right: 0.9rem;
+    padding: 0.8rem 0.15rem;
   }
 }

@@ -48,28 +48,31 @@ export function OverviewTab({
 
   return (
     <div role="tabpanel" aria-label="Understand" className="explorer-stack">
-      {/* 1 & 2. Asymmetric Editorial Bento: What it is & What it makes */}
-      <section id="understand-industry" className="bento-split">
-        <article className="bento-lead-card">
-          <div className="card-top-row" style={{ marginBottom: '0.5rem' }}>
+      {/* 1 & 2. Open Editorial Spread: What it is & What it makes (no heavy box soup) */}
+      <section id="understand-industry" className="editorial-spread-grid">
+        <article className="editorial-spread-lead">
+          <div className="card-top-row" style={{ marginBottom: '0.65rem' }}>
             <span className="eyebrow">01 · What is this industry?</span>
             <ClaimBadge type="fact" />
           </div>
           <h2>{analysis.understand_industry?.title ?? sector.name}</h2>
-          <p className="guide-lead" style={{ fontSize: '0.98rem', marginBottom: '0.75rem' }}>
+          <p className="guide-lead">
             {analysis.understand_industry?.summary ?? sector.summary}
           </p>
-          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: 0 }}>
-            {sector.why_it_matters}
-          </p>
+          {sector.why_it_matters && (
+            <aside className="editorial-insight-callout">
+              <span className="eyebrow">Why it matters</span>
+              <p>{sector.why_it_matters}</p>
+            </aside>
+          )}
         </article>
 
-        <article className="bento-side-card">
-          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+        <article className="editorial-spread-side">
+          <span className="eyebrow" style={{ marginBottom: '0.5rem', display: 'block' }}>
             02 · What products does it make?
           </span>
           <h3>{segments.length > 0 ? `${segments.length} core segments` : 'Core offering'}</h3>
-          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+          <p className="editorial-body-sm">
             {sector.what_it_does}
           </p>
           {segments.length > 0 && (
@@ -89,7 +92,7 @@ export function OverviewTab({
               <button
                 type="button"
                 className="btn btn-ghost"
-                style={{ paddingLeft: 0, marginTop: '0.5rem' }}
+                style={{ paddingLeft: 0, marginTop: '0.75rem' }}
                 onClick={() => onSwitchTab('segments')}
               >
                 Compare all {segments.length} segments <ArrowRight size={14} aria-hidden="true" />
@@ -99,13 +102,13 @@ export function OverviewTab({
         </article>
       </section>
 
-      {/* Registered bespoke industry visual (no hardcoded industry check) */}
+      {/* Registered bespoke industry visual (interactive SVG flow diagram) */}
       {industryVisual}
 
-      {/* 3 & 4. Buyers & Demand Strip */}
-      <section className="bento-strip">
-        <div className="bento-strip-col">
-          <div className="eyebrow" style={{ marginBottom: '0.45rem' }}>
+      {/* 3 & 4. Buyers & Demand — Open Ruled Horizontal Band */}
+      <section className="editorial-ruled-split">
+        <div className="editorial-ruled-col">
+          <div className="eyebrow" style={{ marginBottom: '0.65rem' }}>
             <Users size={13} aria-hidden="true" /> 03 · Who buys these products?
           </div>
           {buyers.length > 0 ? (
@@ -117,17 +120,17 @@ export function OverviewTab({
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+            <p className="editorial-body-sm" style={{ margin: 0 }}>
               {analysis.revenue_model}
             </p>
           )}
         </div>
 
-        <div className="bento-strip-col">
-          <div className="eyebrow" style={{ marginBottom: '0.45rem' }}>
+        <div className="editorial-ruled-col">
+          <div className="eyebrow" style={{ marginBottom: '0.65rem' }}>
             <TrendingUp size={13} aria-hidden="true" /> 04 · Why does demand exist?
           </div>
-          <ul className="clean-list" style={{ fontSize: '0.84rem' }}>
+          <ul className="clean-list editorial-body-sm">
             {analysis.growth_drivers.slice(0, 3).map((driver) => (
               <li key={driver}>{driver}</li>
             ))}
@@ -135,37 +138,40 @@ export function OverviewTab({
         </div>
       </section>
 
-      {/* 5 & 6. Segments + Business Opportunities Highlight */}
-      <section className="bento-split">
-        <article className="bento-side-card">
-          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+      {/* 5 & 6. Segments Ledger + Highlighted Business Opportunities */}
+      <section className="editorial-spread-grid">
+        <article className="editorial-ledger-panel">
+          <span className="eyebrow" style={{ marginBottom: '0.4rem', display: 'block' }}>
             05 · Which segments exist?
           </span>
-          <h3>Click any segment to inspect in context</h3>
+          <h3>Inspect each segment in context</h3>
           <div className="bento-seg-list">
-            {segments.map((seg) => (
+            {segments.map((seg, idx) => (
               <button
                 key={seg.id}
                 type="button"
-                className="bento-seg-row"
+                className="seg-ledger-row"
                 onClick={() => onSelectSegment(seg.id)}
               >
-                <span>
-                  <strong>{seg.name}</strong>
-                  <small>{seg.voltage_band}</small>
+                <span className="seg-ledger-num mono-figure">
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
-                <ArrowRight size={15} aria-hidden="true" />
+                <span className="seg-ledger-text">
+                  <strong>{seg.name}</strong>
+                  <small className="mono-figure">{seg.voltage_band}</small>
+                </span>
+                <ArrowRight size={15} className="seg-ledger-arrow" aria-hidden="true" />
               </button>
             ))}
           </div>
         </article>
 
-        <article className="bento-lead-card is-tinted">
-          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+        <article className="editorial-highlight-panel">
+          <span className="eyebrow" style={{ marginBottom: '0.5rem', display: 'block' }}>
             <Sparkles size={13} aria-hidden="true" /> 06 · Where are the business opportunities?
           </span>
           <h3>Niches, localization &amp; aftermarket services</h3>
-          <ul className="clean-list" style={{ fontSize: '0.86rem', marginBottom: 'var(--space-4)' }}>
+          <ul className="clean-list editorial-body-sm" style={{ marginBottom: 'var(--space-5)' }}>
             {analysis.opportunities.slice(0, 4).map((opp) => (
               <li key={opp}>{opp}</li>
             ))}
@@ -180,18 +186,18 @@ export function OverviewTab({
         </article>
       </section>
 
-      {/* Cross-Industry Relationships (separates official taxonomy from value-chain & end-user links) */}
+      {/* Cross-Industry Relationships — Top-Ruled Index */}
       {relatedIndustries.length > 0 && (
-        <section aria-labelledby="related-industries-heading">
-          <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+        <section className="editorial-band-rule" aria-labelledby="related-industries-heading">
+          <div className="eyebrow" style={{ marginBottom: '0.4rem' }}>
             <GitBranch size={13} aria-hidden="true" /> Cross-Industry Relationships
           </div>
-          <h3 id="related-industries-heading" style={{ marginTop: 0, marginBottom: '0.85rem' }}>
+          <h3 id="related-industries-heading" className="editorial-subhead">
             How this industry connects across the economy
           </h3>
           <div className="relationships-grid">
             {relatedIndustries.map((rel) => (
-              <article key={rel.target_id} className="relationship-card">
+              <article key={rel.target_id} className="relationship-ledger-item">
                 <span className="card-meta-tag">
                   {RELATIONSHIP_LABELS[rel.relationship_type] ?? rel.relationship_type}
                 </span>
@@ -208,7 +214,7 @@ export function OverviewTab({
         </section>
       )}
 
-      {/* Linked Company Case Studies (fetched dynamically from /api/companies?sector=...) */}
+      {/* Linked Company Case Studies */}
       {linkedCompanies.map((company) => (
         <section
           key={company.id}
@@ -216,9 +222,9 @@ export function OverviewTab({
           aria-label={`Featured company case study: ${company.name}`}
         >
           <div>
-            <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+            <div className="eyebrow" style={{ marginBottom: '0.4rem' }}>
               <Building2 size={13} aria-hidden="true" /> Linked Company Case Study ·{' '}
-              {company.exchange}: {company.ticker}
+              <span className="mono-figure">{company.exchange}: {company.ticker}</span>
             </div>
             <h3>{company.name}</h3>
             <p>{company.tagline}</p>
@@ -242,7 +248,7 @@ export function OverviewTab({
                   <h4>{term.term}</h4>
                   <p style={{ marginBottom: '0.35rem' }}>{term.simple_explanation}</p>
                   {term.example && (
-                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       {term.example}
                     </p>
                   )}
