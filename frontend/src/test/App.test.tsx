@@ -1,0 +1,146 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
+import { AppRoutes } from '../App';
+import { clearApiCache } from '../services/apiClient';
+
+const mockCatalog = {
+  items: [
+    {
+      id: 'indian-transformer',
+      name: 'Indian Transformer Sector',
+      slug: 'indian-transformer',
+      summary: 'Transformers move electrical energy between voltage levels.',
+      tagline: 'Grid backbone.',
+      category: 'Power & Electrical Equipment',
+      region: 'India',
+      status: 'published',
+      research_type: 'qualitative_field_guide',
+      reading_time_minutes: 12,
+      last_reviewed_date: '2026-12-20',
+      published_date: '2026-12-01',
+      tags: ['power-grid', 'transmission'],
+      highlights: ['Does not generate electricity — adjusts voltage.'],
+      what_it_does: 'Steps voltage up or down.',
+      why_it_matters: 'Enables safe power delivery.',
+      key_trends: ['Grid expansion'],
+    },
+  ],
+  total: 1,
+  offset: 0,
+  limit: 6,
+  has_more: false,
+  categories: ['Power & Electrical Equipment'],
+  regions: ['India'],
+  upcoming_sectors: [
+    {
+      id: 'indian-automotive',
+      name: 'Automotive',
+      category: 'Mobility',
+      region: 'India',
+      summary: 'Planned automotive sector guide.',
+      status: 'planned',
+    },
+  ],
+  insights: [
+    {
+      id: 'ins-1',
+      title: 'Transformers enable delivery',
+      summary: 'Demand follows grid expansion.',
+      section_anchor: 'how-it-works',
+      audience: 'beginner',
+      claim_type: 'fact',
+    },
+  ],
+};
+
+const mockGlossary = {
+  items: [
+    {
+      id: 'ebitda',
+      slug: 'ebitda',
+      term: 'EBITDA',
+      short_label: 'Core operating earnings',
+      category: 'Profitability',
+      simple_explanation: 'What the business earns from its operations.',
+      detailed_definition: 'Earnings before interest, taxes, depreciation, and amortisation.',
+      why_it_matters: 'Compares operating profitability.',
+      example: 'Hypothetical example.',
+      formula: 'EBIT + D + A',
+      related_sectors: ['indian-transformer'],
+    },
+  ],
+  total: 1,
+  categories: ['Profitability'],
+};
+
+describe('BizSamjho app navigation and home experience', () => {
+  beforeEach(() => {
+    clearApiCache();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/api/sectors/catalog')) {
+          return Promise.resolve(new Response(JSON.stringify(mockCatalog), { status: 200 }));
+        }
+        if (url.includes('/api/sectors')) {
+          return Promise.resolve(new Response(JSON.stringify(mockCatalog.items), { status: 200 }));
+        }
+        if (url.includes('/api/glossary')) {
+          return Promise.resolve(new Response(JSON.stringify(mockGlossary), { status: 200 }));
+        }
+        return Promise.resolve(new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 }));
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders home dashboard with featured sector, concepts, and brand positioning', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByText(/Understand Businesses\. Beyond the Numbers\./i),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Indian Transformer Sector')).toBeInTheDocument();
+    expect(await screen.findByText('EBITDA')).toBeInTheDocument();
+    expect(screen.getByText('Automotive')).toBeInTheDocument();
+  });
+
+  it('opens search overlay and displays sector & glossary results', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    const searchBtn = await screen.findByRole('button', { name: /Search sectors and glossary/i });
+    await user.click(searchBtn);
+
+    const dialog = await screen.findByRole('dialog', { name: /Search BizSamjho/i });
+    expect(dialog).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Indian Transformer Sector').length).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  it('renders 404 page for unknown routes', async () => {
+    render(
+      <MemoryRouter initialEntries={['/does-not-exist']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/couldn’t find that page/i)).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,94 @@
+/* BizSamjho Design System Tokens
+ * Brand positioning: "Understand Businesses. Beyond the Numbers."
+ * Color contrasts verified for WCAG 2.2 AA (>= 4.5:1 for normal text on light surfaces).
+ */
+
+:root {
+  /* Palette — Editorial warm neutral + deep forest green + ochre accent */
+  --bg-canvas: #f6f5ef;
+  --bg-subtle: #eeede5;
+  --bg-surface: #fbfbf7;
+  --bg-surface-hover: #ffffff;
+  --bg-tinted: #e5eee6;
+  --bg-amber-soft: #faf1dc;
+  --bg-slate-soft: #e9eef2;
+  --bg-rose-soft: #f9e8e6;
+
+  --text-primary: #1c2823;
+  --text-secondary: #415048;
+  --text-muted: #56635b; /* ~5.9:1 on #f6f5ef — AA compliant */
+  --text-on-brand: #ffffff;
+
+  --brand-primary: #154334;
+  --brand-primary-hover: #103528;
+  --brand-secondary: #265f48;
+  --brand-accent: #8f6019; /* ~5.0:1 on #f6f5ef — AA compliant text accent */
+  --brand-gold: #d6a84e; /* Decorative accent only */
+
+  --border-subtle: #dfe1d7;
+  --border-strong: #c5cac0;
+
+  /* Epistemic claim-type colors */
+  --claim-fact-bg: #e2eee5;
+  --claim-fact-text: #1b4c34;
+  --claim-fact-border: #bdd4c2;
+
+  --claim-interp-bg: #e7edf4;
+  --claim-interp-text: #22425e;
+  --claim-interp-border: #c2d2e3;
+
+  --claim-assump-bg: #faf0d8;
+  --claim-assump-text: #6d490f;
+  --claim-assump-border: #e6d19f;
+
+  --claim-unavail-bg: #ecece6;
+  --claim-unavail-text: #454d48;
+  --claim-unavail-border: #cfcfc5;
+
+  /* Typography */
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: clamp(1.5rem, 2.2vw, 2rem);
+  --text-3xl: clamp(1.9rem, 3.2vw, 2.75rem);
+  --text-hero: clamp(2.5rem, 5vw, 4.1rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Layout */
+  --container-max: 1240px;
+  --header-height: 72px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(21, 67, 52, 0.04);
+  --shadow-sm: 0 4px 14px rgba(21, 67, 52, 0.06);
+  --shadow-md: 0 14px 36px rgba(21, 67, 52, 0.12);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms var(--ease-out);
+  --transition-med: 240ms var(--ease-out);
+}
