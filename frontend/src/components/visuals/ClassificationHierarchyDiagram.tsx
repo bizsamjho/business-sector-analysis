@@ -33,6 +33,29 @@ export function ClassificationHierarchyDiagram({
         </span>
       </div>
 
+      {/* Dual-Perspective Note: Functional Ecosystem vs. Official Market Taxonomy */}
+      <div className="dual-perspective-grid">
+        <div className="dual-perspective-card is-functional">
+          <span className="hierarchy-tier">Business &amp; Functional Route (Discovery)</span>
+          <p className="dual-perspective-path">
+            Energy &amp; Power → Power Transmission &amp; Distribution → <strong>Transformers</strong>
+          </p>
+          <p className="dual-perspective-desc">
+            Where transformers actually operate in the real-world electricity grid.
+          </p>
+        </div>
+        <div className="dual-perspective-card">
+          <span className="hierarchy-tier">Official Industry Classification (Market Reporting)</span>
+          <p className="dual-perspective-path">
+            {classification.macro_sector} → {classification.parent_sector} → {classification.industry} →{' '}
+            <strong>Transformers</strong>
+          </p>
+          <p className="dual-perspective-desc">
+            How NSE/AMFI, MHI, NIC-2008 &amp; GICS typically classify electrical equipment manufacturers.
+          </p>
+        </div>
+      </div>
+
       {/* Primary visual chain */}
       <div className="hierarchy-chain" aria-label="Industry classification chain">
         {[

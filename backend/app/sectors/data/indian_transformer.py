@@ -22,8 +22,8 @@ INDIAN_TRANSFORMER_SECTOR: dict[str, object] = {
         "transformers move electrical energy between voltage levels so power travels "
         "efficiently and safely from generation stations to homes, data centres, railways, and factories."
     ),
-    "macro_sector": "Industrials",
-    "parent_sector": "Capital Goods",
+    "macro_sector": "Energy & Power (functional ecosystem)",
+    "parent_sector": "Power Transmission & Distribution",
     "industry_group": "Electrical Equipment",
     "sector_level": "sub_sector",
     "category": "Heavy Electrical Equipment",
@@ -302,6 +302,12 @@ INDIAN_TRANSFORMER_SECTOR: dict[str, object] = {
                 "and not every company making transformers shares the same GICS classification."
             ),
             "macro_sector": "Industrials",
+            "functional_ecosystem": {
+                "macro_sector": "Energy & Power",
+                "industry": "Power Transmission & Distribution",
+                "segment": "Transformers",
+                "explanation": "This describes what transformers do in the electricity system. It is a discovery lens, not a claim that equipment makers are formally classified as power utilities.",
+            },
             "parent_sector": "Capital Goods",
             "industry": "Electrical Equipment",
             "sub_sector": "Heavy Electrical Equipment → Transformers",

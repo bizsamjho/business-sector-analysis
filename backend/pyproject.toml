@@ -33,6 +33,7 @@ known-first-party = ["app"]
 
 [tool.ruff.lint.per-file-ignores]
 "app/sectors/data/*.py" = ["E501"]
+"app/companies/data/*.py" = ["E501"]
 "app/glossary/data.py" = ["E501"]
 
 [tool.pytest.ini_options]

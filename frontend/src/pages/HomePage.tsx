@@ -27,12 +27,20 @@ interface LayoutContext {
 
 const MACRO_CATEGORIES = [
   {
+    name: 'Energy & Power',
+    subtitle: 'Power generation, transmission & distribution, transformers & grid EPC',
+    icon: Zap,
+    status: 'active' as const,
+    meta: '1 guide · 1 company',
+    to: '/sectors/indian-transformer',
+  },
+  {
     name: 'Industrials',
-    subtitle: 'Capital Goods, Electrical Equipment & Infrastructure',
+    subtitle: 'Official NSE/GICS home for Capital Goods & Electrical Equipment OEMs',
     icon: Factory,
     status: 'active' as const,
-    meta: '1 interactive guide',
-    to: '/sectors/indian-transformer',
+    meta: 'Taxonomy view',
+    to: '/sectors/indian-transformer?tab=hierarchy',
   },
   {
     name: 'Automotive',
@@ -45,13 +53,6 @@ const MACRO_CATEGORIES = [
     name: 'Banking & Finance',
     subtitle: 'Deposits, lending spreads & credit cycles',
     icon: Landmark,
-    status: 'planned' as const,
-    meta: 'Coming soon',
-  },
-  {
-    name: 'Energy & Power',
-    subtitle: 'Renewables, storage & grid economics',
-    icon: Zap,
     status: 'planned' as const,
     meta: 'Coming soon',
   },
@@ -103,6 +104,12 @@ const POPULAR_EXPLORATIONS = [
     tag: 'Entry Barriers',
     to: '/sectors/indian-transformer?tab=barriers',
     description: 'Compare 9 segments across an interactive Barrier vs. Opportunity matrix.',
+  },
+  {
+    question: 'Case Study: Techno Electric (NSE: TECHNOE)',
+    tag: 'Company Deep Dive',
+    to: '/companies/techno-electric',
+    description: 'How a power EPC, smart-metering & data-centre builder differs from a transformer OEM.',
   },
   {
     question: 'EBITDA, ROCE & Working Capital in plain English',

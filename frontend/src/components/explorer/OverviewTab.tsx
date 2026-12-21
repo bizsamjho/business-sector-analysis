@@ -1,4 +1,5 @@
-import { ArrowRight, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, Building2, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { GlossaryTerm, SectorDetail } from '../../types/api';
 import { ClaimBadge } from '../ui/ClaimBadge';
 import { ExpandableCard } from '../ui/ExpandableCard';
@@ -174,6 +175,26 @@ export function OverviewTab({
               ))}
             </div>
           </ExpandableCard>
+        </section>
+      )}
+
+      {/* Featured Ecosystem Company Case Study */}
+      {sector.slug === 'indian-transformer' && (
+        <section className="featured-company-banner" aria-label="Featured company case study">
+          <div>
+            <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+              <Building2 size={13} aria-hidden="true" /> Featured Ecosystem Case Study · NSE: TECHNOE
+            </div>
+            <h3>Techno Electric &amp; Engineering Limited</h3>
+            <p>
+              See how a real <strong>power EPC, smart-metering &amp; data-centre company</strong>{' '}
+              buys and integrates transformers into grid substations — and why it is{' '}
+              <em>not</em> a pure-play transformer manufacturer.
+            </p>
+          </div>
+          <Link to="/companies/techno-electric" className="btn btn-primary">
+            Read company case study <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </section>
       )}
 

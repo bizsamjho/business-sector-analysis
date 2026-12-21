@@ -17,9 +17,17 @@ export function SectorHero({
   onAudienceChange,
   onStartExploring,
 }: SectorHeroProps) {
-  const hierarchyLabel = sector.macro_sector
+  const functionalRoute =
+    sector.slug === 'indian-transformer'
+      ? 'Energy & Power → Power T&D → Transformers'
+      : sector.macro_sector
+        ? [sector.macro_sector, sector.parent_sector, sector.industry_group]
+            .filter(Boolean)
+            .join(' → ')
+        : `Interactive Industry Explorer · ${sector.category}`;
+  const officialLabel = sector.macro_sector
     ? [sector.macro_sector, sector.parent_sector, sector.industry_group].filter(Boolean).join(' → ')
-    : `Interactive Industry Explorer · ${sector.category}`;
+    : null;
 
   return (
     <section className="detail-hero explorer-hero-v2">
@@ -27,8 +35,10 @@ export function SectorHero({
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            { label: 'Industries', to: '/sectors' },
-            ...(sector.macro_sector ? [{ label: sector.macro_sector, to: '/sectors' }] : []),
+            {
+              label: sector.slug === 'indian-transformer' ? 'Energy & Power' : 'Industries',
+              to: '/sectors',
+            },
             { label: sector.name },
           ]}
         />
@@ -37,9 +47,14 @@ export function SectorHero({
           <div className="hero-editorial-copy">
             <div className="eyebrow">
               <span className="eyebrow-dot" aria-hidden="true" />
-              {hierarchyLabel}
+              {functionalRoute}
             </div>
             <h1>{sector.name}</h1>
+            {sector.slug === 'indian-transformer' && officialLabel && (
+              <p className="detail-official-note">
+                Official market classification: <span>{officialLabel}</span>
+              </p>
+            )}
             <p className="detail-hero-summary" style={{ marginBottom: 'var(--space-4)' }}>
               {sector.tagline || sector.summary}
             </p>
