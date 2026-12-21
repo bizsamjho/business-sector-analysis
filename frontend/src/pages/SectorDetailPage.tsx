@@ -18,6 +18,7 @@ import { OverviewTab } from '../components/explorer/OverviewTab';
 import { SectorHero } from '../components/explorer/SectorHero';
 import { SegmentsTab } from '../components/explorer/SegmentsTab';
 import { TabStepFooter, type ExplorerStep } from '../components/explorer/TabStepFooter';
+import { TopSectorNav } from '../components/sectors/TopSectorNav';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { ClaimBadge } from '../components/ui/ClaimBadge';
 import { ErrorState, LoadingCards } from '../components/ui/States';
@@ -227,8 +228,14 @@ export function SectorDetailPage() {
   const nextStep = currentIdx < visibleTabs.length - 1 ? visibleTabs[currentIdx + 1] : undefined;
   const exploredCount = visibleTabs.filter((tab) => visitedTabs.has(tab.id)).length;
 
+  const activeMacroSlug = (sector.canonical_macro_sector || sector.macro_sector || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
   return (
     <div className="explorer-fade-in">
+      <TopSectorNav activeMacroId={activeMacroSlug} />
       <SectorHero
         sector={sector}
         audience={audience}

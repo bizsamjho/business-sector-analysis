@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -42,7 +42,7 @@ const mockCatalog = {
   insights: [],
 };
 
-describe('Interactive Sector Classification Explorer', () => {
+describe('Industry Explorer UI/UX', () => {
   beforeEach(() => {
     clearApiCache();
     vi.stubGlobal(
@@ -55,7 +55,7 @@ describe('Interactive Sector Classification Explorer', () => {
     vi.unstubAllGlobals();
   });
 
-  it('expands hierarchy tree, compares industries, and filters via macro-sector chips', async () => {
+  it('switches sectors via TopSectorNav, keeps detail panel in sync, toggles filters and optional compare', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/sectors']}>
@@ -63,28 +63,40 @@ describe('Interactive Sector Classification Explorer', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Interactive Sector Explorer')).toBeInTheDocument();
-    expect(screen.getByText('Power Transformers')).toBeInTheDocument();
+    const sectorNav = await screen.findByRole('navigation', { name: /Sector navigation/i });
+    expect(within(sectorNav).getByRole('button', { name: /Energy & Power/i })).toBeInTheDocument();
+    expect(within(sectorNav).getByRole('button', { name: /Industrials/i })).toBeInTheDocument();
+    expect(within(sectorNav).getByRole('button', { name: /Automotive/i })).toBeInTheDocument();
+    expect(within(sectorNav).getByRole('button', { name: /Banking & Finance/i })).toBeInTheDocument();
+    expect(within(sectorNav).getByRole('button', { name: /Pharmaceuticals/i })).toBeInTheDocument();
+    expect(within(sectorNav).getByRole('button', { name: /Technology/i })).toBeInTheDocument();
 
-    // Add Renewable Energy to comparison table
+    // Comparison table is hidden by default until user adds an industry
+    expect(screen.queryByRole('heading', { name: /Compare Industries/i })).not.toBeInTheDocument();
+
+    // Collapsible advanced filters toggle
+    expect(screen.queryByLabelText(/Filter by business activity/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Filters/i }));
+    expect(screen.getByLabelText(/Filter by business activity/i)).toBeInTheDocument();
+
+    // Switch to Automotive via top sector bar — heading AND detail panel sync immediately
+    await user.click(within(sectorNav).getByRole('button', { name: /Automotive/i }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Automotive' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('complementary', { name: /Details for Passenger & Commercial Vehicles/i }),
+    ).toBeInTheDocument();
+
+    // Add Electric Vehicles to optional comparison -> reveals table cleanly
     await user.click(
-      screen.getByRole('button', { name: /Add Renewable Energy to comparison/i }),
+      screen.getByRole('button', { name: /Add Electric Vehicles to comparison/i }),
     );
-    expect(screen.getByText('Compare Industries (2/3)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Compare Industries \(1\/3\)/i })).toBeInTheDocument();
 
-    // Filter using interactive Automotive macro-sector chip
-    await user.click(screen.getByRole('button', { name: /^Automotive$/i }));
-    expect(await screen.findByText(/Electric Vehicles/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Clear filters/i })).toBeInTheDocument();
-
-    // Clear filters restores full view
-    await user.click(screen.getByRole('button', { name: /Clear filters/i }));
-    expect(screen.getByRole('button', { name: /Expand all/i })).toBeInTheDocument();
-
-    // Switch to Branch map view
-    await user.click(screen.getByRole('button', { name: /Branch map/i }));
+    // Return to All Sectors & verify Map toggle
+    await user.click(within(sectorNav).getByRole('button', { name: /All Sectors/i }));
+    await user.click(screen.getByRole('button', { name: /^Map$/i }));
     expect(screen.getByText('1. Macro Sector')).toBeInTheDocument();
-    expect(screen.getByText('4. Sub-industry & Action')).toBeInTheDocument();
+    expect(screen.getByText('4. Sub-industry')).toBeInTheDocument();
   });
 
   it('searches taxonomy across macro-sectors, industries, and sub-industries', () => {

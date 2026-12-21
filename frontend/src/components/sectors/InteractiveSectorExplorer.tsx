@@ -63,7 +63,8 @@ export function InteractiveSectorExplorer({
   const [expandedIndustries, setExpandedIndustries] = useState<Set<string>>(
     () => new Set([selectedIndustryId || 'transformers']),
   );
-  const [compareIds, setCompareIds] = useState<string[]>(['transformers']);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'tree' | 'map'>('tree');
 
   const needle = query.trim().toLowerCase();
@@ -97,11 +98,16 @@ export function InteractiveSectorExplorer({
     }).filter((m): m is TaxonomyMacroSector => m !== null);
   }, [needle, selectedMacroId, selectedActivity]);
 
-  const totalMatchingIndustries = filteredMacros.reduce((sum, m) => sum + m.industries.length, 0);
+  const visibleIndustries = useMemo(
+    () => filteredMacros.flatMap((m) => m.industries),
+    [filteredMacros],
+  );
+  const totalMatchingIndustries = visibleIndustries.length;
 
+  // Ensure selected industry ALWAYS belongs to the currently visible hierarchy
   const activeIndustry: TaxonomyIndustry | undefined =
-    findIndustryById(selectedIndustryId) ??
-    filteredMacros[0]?.industries[0];
+    visibleIndustries.find((ind) => ind.id === selectedIndustryId) ??
+    visibleIndustries[0];
   const activeMacro = activeIndustry ? findMacroById(activeIndustry.macro_sector_id) : undefined;
   const adjacent = activeIndustry ? getAdjacentIndustries(activeIndustry.id) : {};
 
@@ -124,9 +130,9 @@ export function InteractiveSectorExplorer({
   };
 
   const expandAll = () => {
-    setExpandedMacros(new Set(BUSINESS_LANDSCAPE.map((m) => m.id)));
+    setExpandedMacros(new Set(filteredMacros.map((m) => m.id)));
     setExpandedIndustries(
-      new Set(BUSINESS_LANDSCAPE.flatMap((m) => m.industries.map((i) => i.id))),
+      new Set(filteredMacros.flatMap((m) => m.industries.map((i) => i.id))),
     );
   };
 
@@ -137,7 +143,12 @@ export function InteractiveSectorExplorer({
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.includes(id)) {
+        const next = prev.filter((item) => item !== id);
+        if (next.length === 0) setCompareOpen(false);
+        return next;
+      }
+      setCompareOpen(true);
       if (prev.length >= 3) return [...prev.slice(1), id];
       return [...prev, id];
     });
@@ -156,63 +167,67 @@ export function InteractiveSectorExplorer({
     .filter((i): i is TaxonomyIndustry => Boolean(i));
 
   return (
-    <div className="se-wrap" aria-label="Interactive Sector Classification Explorer">
-      {/* Level Legend Bar */}
-      <div className="se-level-strip">
-        <div className="se-level-chain" aria-label="Classification hierarchy levels">
-          <span className="se-tier-pill tier-macro">Macro Sector</span>
-          <ArrowRight size={12} aria-hidden="true" />
-          <span className="se-tier-pill tier-sector">Sector</span>
-          <ArrowRight size={12} aria-hidden="true" />
-          <span className="se-tier-pill tier-industry">Industry</span>
-          <ArrowRight size={12} aria-hidden="true" />
-          <span className="se-tier-pill tier-sub">Sub-industry</span>
-          <ArrowRight size={12} aria-hidden="true" />
-          <span className="se-tier-pill tier-seg">Business Segment</span>
-          <ArrowRight size={12} aria-hidden="true" />
-          <span className="se-tier-pill tier-company">Companies</span>
-        </div>
+    <div className="se-wrap" aria-label="Industry hierarchy explorer">
+      {/* Minimal Toolbar */}
+      <div className="se-compact-toolbar">
+        <span className="mono-figure se-count-label">
+          {totalMatchingIndustries} {totalMatchingIndustries === 1 ? 'industry' : 'industries'}
+          {selectedMacroId ? ` in ${findMacroById(selectedMacroId)?.name ?? 'sector'}` : ' across all sectors'}
+        </span>
+
         <div className="se-tree-controls">
-          <span className="mono-figure se-count-label">
-            {totalMatchingIndustries} {totalMatchingIndustries === 1 ? 'industry' : 'industries'} shown
-          </span>
-          <button
-            type="button"
-            className={`filter-chip ${viewMode === 'tree' ? 'active' : ''}`}
-            aria-pressed={viewMode === 'tree'}
-            onClick={() => setViewMode('tree')}
-          >
-            Tree view
-          </button>
-          <button
-            type="button"
-            className={`filter-chip ${viewMode === 'map' ? 'active' : ''}`}
-            aria-pressed={viewMode === 'map'}
-            onClick={() => setViewMode('map')}
-          >
-            Branch map
-          </button>
+          <div className="se-view-toggle" role="group" aria-label="Hierarchy view mode">
+            <button
+              type="button"
+              className={`se-toggle-btn ${viewMode === 'tree' ? 'is-active' : ''}`}
+              aria-pressed={viewMode === 'tree'}
+              onClick={() => setViewMode('tree')}
+            >
+              Tree
+            </button>
+            <button
+              type="button"
+              className={`se-toggle-btn ${viewMode === 'map' ? 'is-active' : ''}`}
+              aria-pressed={viewMode === 'map'}
+              onClick={() => setViewMode('map')}
+            >
+              Map
+            </button>
+          </div>
+
           {viewMode === 'tree' && (
             <>
               <button type="button" className="filter-chip" onClick={expandAll}>
                 Expand all
               </button>
               <button type="button" className="filter-chip" onClick={collapseAll}>
-                Collapse all
+                Collapse
               </button>
             </>
+          )}
+
+          {compareIds.length > 0 && (
+            <button
+              type="button"
+              className={`filter-chip ${compareOpen ? 'active' : ''}`}
+              aria-expanded={compareOpen}
+              onClick={() => setCompareOpen((prev) => !prev)}
+            >
+              <GitCompareArrows size={12} style={{ marginRight: 4, verticalAlign: '-1px' }} aria-hidden="true" />
+              Compare ({compareIds.length})
+            </button>
           )}
         </div>
       </div>
 
       {filteredMacros.length === 0 ? (
         <div className="info-panel" style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
-          <h3>No sectors or industries match these filters</h3>
+          <h3>No industries match your search</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-4)' }}>
-            Try clearing your search keyword, macro-sector filter, or business activity filter.
+            Try another keyword or clear your filters to browse all sectors.
           </p>
           <button type="button" className="btn btn-secondary" onClick={onClearFilters}>
-            Reset all filters
+            Reset filters
           </button>
         </div>
       ) : viewMode === 'map' ? (
@@ -229,8 +244,7 @@ export function InteractiveSectorExplorer({
                       type="button"
                       className={`bm-node ${isActive ? 'is-selected' : ''}`}
                       onClick={() => {
-                        const first = macro.industries[0];
-                        if (first) handleNavigateIndustry(first.id);
+                        onSelectMacro(macro.id);
                       }}
                     >
                       <span>{macro.name}</span>
@@ -294,7 +308,7 @@ export function InteractiveSectorExplorer({
             </div>
 
             <div>
-              <div className="bm-col-title">4. Sub-industry &amp; Action</div>
+              <div className="bm-col-title">4. Sub-industry</div>
               <div className="bm-node-stack">
                 {activeIndustry?.subIndustries.length ? (
                   activeIndustry.subIndustries.map((sub) =>
@@ -324,7 +338,7 @@ export function InteractiveSectorExplorer({
                     className="btn btn-primary"
                     style={{ marginTop: '0.4rem', justifyContent: 'center' }}
                   >
-                    Open {activeIndustry.name} Guide <ArrowRight size={14} aria-hidden="true" />
+                    Open Full Guide <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -333,7 +347,7 @@ export function InteractiveSectorExplorer({
         </div>
       ) : (
         <div className="se-split-layout">
-          {/* Left: Expandable Macro-Sector -> Industry -> Sub-industry Tree */}
+          {/* Left: Clean Expandable Hierarchy Tree */}
           <div className="se-tree-column" role="tree" aria-label="Business sector hierarchy">
             {filteredMacros.map((macro) => {
               const Icon = MACRO_ICONS[macro.iconKey];
@@ -343,60 +357,42 @@ export function InteractiveSectorExplorer({
                 Boolean(selectedActivity) ||
                 selectedMacroId === macro.id;
               const subCount = countSubIndustries(macro);
-              const isActiveMacro = selectedMacroId === macro.id;
 
               return (
-                <div
-                  key={macro.id}
-                  className={`se-macro-group ${isActiveMacro ? 'is-focused' : ''}`}
-                  role="treeitem"
-                  aria-expanded={isOpen}
-                >
-                  <div className="se-macro-row">
-                    <button
-                      type="button"
-                      className="se-macro-toggle"
-                      onClick={() => toggleMacroExpand(macro.id)}
-                      aria-expanded={isOpen}
-                      aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${macro.name}`}
+                <div key={macro.id} className="se-macro-group" role="treeitem" aria-expanded={isOpen}>
+                  <button
+                    type="button"
+                    className="se-macro-header-btn"
+                    onClick={() => toggleMacroExpand(macro.id)}
+                    aria-expanded={isOpen}
+                    aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${macro.name}`}
+                  >
+                    {isOpen ? (
+                      <ChevronDown size={15} aria-hidden="true" />
+                    ) : (
+                      <ChevronRight size={15} aria-hidden="true" />
+                    )}
+                    <span className={`ix-sector-icon accent-${macro.accent}`} aria-hidden="true">
+                      <Icon size={15} />
+                    </span>
+                    <span className="se-macro-title-block">
+                      <span className="se-macro-name">{macro.name}</span>
+                      <span className="se-macro-meta mono-figure">
+                        {macro.industries.length} industries
+                        {subCount > 0 ? ` · ${subCount} sub-industries` : ''}
+                      </span>
+                    </span>
+                    <span
+                      className={
+                        macro.status === 'published'
+                          ? 'claim-badge claim-fact'
+                          : 'claim-badge claim-unavailable'
+                      }
+                      style={{ marginLeft: 'auto' }}
                     >
-                      {isOpen ? (
-                        <ChevronDown size={16} aria-hidden="true" />
-                      ) : (
-                        <ChevronRight size={16} aria-hidden="true" />
-                      )}
-                      <span className={`ix-sector-icon accent-${macro.accent}`} aria-hidden="true">
-                        <Icon size={16} />
-                      </span>
-                      <span className="se-macro-title-block">
-                        <span className="se-macro-name">{macro.name}</span>
-                        <span className="se-macro-meta mono-figure">
-                          {macro.industries.length} industries
-                          {subCount > 0 ? ` · ${subCount} sub-industries` : ''}
-                        </span>
-                      </span>
-                    </button>
-
-                    <div className="se-macro-actions">
-                      <span
-                        className={
-                          macro.status === 'published'
-                            ? 'claim-badge claim-fact'
-                            : 'claim-badge claim-unavailable'
-                        }
-                      >
-                        {macro.status === 'published' ? 'Live' : 'Planned'}
-                      </span>
-                      <button
-                        type="button"
-                        className="filter-chip"
-                        onClick={() => onSelectMacro(isActiveMacro ? '' : macro.id)}
-                        title={isActiveMacro ? 'Show all macro-sectors' : `Focus on ${macro.name}`}
-                      >
-                        {isActiveMacro ? 'Show all' : 'Focus'}
-                      </button>
-                    </div>
-                  </div>
+                      {macro.status === 'published' ? 'Live guide' : 'Planned'}
+                    </span>
+                  </button>
 
                   {isOpen && (
                     <div className="se-industry-list" role="group">
@@ -438,19 +434,12 @@ export function InteractiveSectorExplorer({
                                 <span className="se-ind-main">
                                   <strong>{ind.name}</strong>
                                   <span className="se-ind-submeta">
-                                    {ind.sector_name ? `${ind.sector_name} · ` : ''}
-                                    {ind.businessActivity}
+                                    {ind.sector_name ?? ind.businessActivity}
                                   </span>
                                 </span>
-                                <span
-                                  className={
-                                    ind.status === 'published'
-                                      ? 'claim-badge claim-fact'
-                                      : 'claim-badge claim-unavailable'
-                                  }
-                                >
-                                  {ind.status === 'published' ? 'Guide live' : 'Planned'}
-                                </span>
+                                {ind.status === 'published' && (
+                                  <span className="claim-badge claim-fact">Guide live</span>
+                                )}
                               </button>
 
                               <button
@@ -459,9 +448,9 @@ export function InteractiveSectorExplorer({
                                 onClick={() => toggleCompare(ind.id)}
                                 aria-pressed={isCompared}
                                 aria-label={`${isCompared ? 'Remove' : 'Add'} ${ind.name} to comparison`}
-                                title="Compare industry"
+                                title={isCompared ? 'Remove from compare' : 'Add to compare'}
                               >
-                                <GitCompareArrows size={14} aria-hidden="true" />
+                                <GitCompareArrows size={13} aria-hidden="true" />
                               </button>
                             </div>
 
@@ -470,15 +459,10 @@ export function InteractiveSectorExplorer({
                                 {ind.subIndustries.map((sub) => (
                                   <li key={sub.id} className="se-sub-row">
                                     <span className="se-tier-dot tier-sub" aria-hidden="true" />
-                                    <div className="se-sub-body">
-                                      <span className="se-sub-name">{sub.name}</span>
-                                      {sub.summary && (
-                                        <span className="se-sub-desc">{sub.summary}</span>
-                                      )}
-                                    </div>
+                                    <span className="se-sub-name">{sub.name}</span>
                                     {sub.to ? (
                                       <Link to={sub.to} className="se-sub-link">
-                                        Explore <ArrowRight size={12} aria-hidden="true" />
+                                        Open <ArrowRight size={12} aria-hidden="true" />
                                       </Link>
                                     ) : (
                                       <span className="se-planned-tag">Planned</span>
@@ -497,7 +481,7 @@ export function InteractiveSectorExplorer({
             })}
           </div>
 
-          {/* Right: Selected Industry Context & Navigation Panel */}
+          {/* Right: Contextual Selected Industry Panel (strictly synced to filtered hierarchy) */}
           {activeIndustry && activeMacro && (
             <aside
               className="se-inspector-card explorer-panel-in"
@@ -518,12 +502,10 @@ export function InteractiveSectorExplorer({
                     <span>{activeIndustry.sector_name}</span>
                   </>
                 )}
-                <ChevronRight size={12} aria-hidden="true" />
-                <strong>{activeIndustry.name}</strong>
               </div>
 
-              <div className="card-top-row" style={{ marginTop: '0.65rem' }}>
-                <span className="hierarchy-path-pill">{activeIndustry.businessActivity}</span>
+              <div className="se-inspector-title-row">
+                <h3>{activeIndustry.name}</h3>
                 <span
                   className={
                     activeIndustry.status === 'published'
@@ -531,80 +513,69 @@ export function InteractiveSectorExplorer({
                       : 'claim-badge claim-unavailable'
                   }
                 >
-                  {activeIndustry.status === 'published' ? 'Published Guide' : 'Planned'}
+                  {activeIndustry.status === 'published' ? 'Published' : 'Planned'}
                 </span>
               </div>
 
-              <h3 style={{ margin: '0.65rem 0 0.4rem', fontSize: '1.3rem' }}>
-                {activeIndustry.name}
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                {activeIndustry.summary}
-              </p>
-
-              {activeIndustry.officialClassificationNote && (
-                <div className="guide-callout amber" style={{ margin: '0.9rem 0 0', padding: '0.65rem 0.85rem', fontSize: '0.8rem' }}>
-                  <strong>Official classification note:</strong>{' '}
-                  {activeIndustry.officialClassificationNote}
-                </div>
-              )}
+              <p className="se-inspector-desc">{activeIndustry.summary}</p>
 
               {activeIndustry.to && (
-                <div style={{ marginTop: '1rem' }}>
-                  <Link to={activeIndustry.to} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                    Open Full Industry Guide <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </div>
+                <Link
+                  to={activeIndustry.to}
+                  className="btn btn-primary"
+                  style={{ width: '100%', justifyContent: 'center', marginTop: '0.85rem' }}
+                >
+                  Open Full Industry Guide <ArrowRight size={15} aria-hidden="true" />
+                </Link>
               )}
 
-              {/* Business Segments */}
-              {activeIndustry.business_segments && activeIndustry.business_segments.length > 0 && (
+              {activeIndustry.subIndustries.length > 0 && (
                 <div className="se-inspector-block">
-                  <div className="eyebrow">
-                    <Layers size={12} aria-hidden="true" /> Business Segments
+                  <div className="se-block-label">
+                    <Layers size={12} aria-hidden="true" /> Sub-industries
                   </div>
-                  <div className="tag-row" style={{ marginTop: '0.45rem' }}>
-                    {activeIndustry.business_segments.map((seg) => (
-                      <span className="tag-chip" key={seg}>
-                        {seg}
-                      </span>
-                    ))}
+                  <div className="se-chip-links">
+                    {activeIndustry.subIndustries.map((sub) =>
+                      sub.to ? (
+                        <Link key={sub.id} to={sub.to} className="ix-related-chip">
+                          {sub.name} <ArrowRight size={11} aria-hidden="true" />
+                        </Link>
+                      ) : (
+                        <span key={sub.id} className="tag-chip">
+                          {sub.name}
+                        </span>
+                      ),
+                    )}
                   </div>
                 </div>
               )}
 
-              {/* Linked Companies */}
               {activeIndustry.company_slugs && activeIndustry.company_slugs.length > 0 && (
                 <div className="se-inspector-block">
-                  <div className="eyebrow">
-                    <Building2 size={12} aria-hidden="true" /> Companies in this Industry
+                  <div className="se-block-label">
+                    <Building2 size={12} aria-hidden="true" /> Companies
                   </div>
                   <div className="se-chip-links">
                     {activeIndustry.company_slugs.map((slug) => (
-                      <Link
-                        key={slug}
-                        to={`/companies/${slug}`}
-                        className="ix-related-chip"
-                      >
+                      <Link key={slug} to={`/companies/${slug}`} className="ix-related-chip">
                         {slug === 'techno-electric' ? 'Techno Electric (TECHNOE)' : slug}
-                        <ArrowRight size={12} aria-hidden="true" />
+                        <ArrowRight size={11} aria-hidden="true" />
                       </Link>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Upstream / Downstream / Related Links */}
               {(activeIndustry.upstream_ids?.length ||
                 activeIndustry.downstream_ids?.length ||
                 activeIndustry.related_industry_ids?.length) ? (
                 <div className="se-inspector-block">
-                  <div className="eyebrow">Value Chain &amp; Related Industries</div>
+                  <div className="se-block-label">Relationships</div>
                   <div className="se-rel-groups">
                     {activeIndustry.upstream_ids && activeIndustry.upstream_ids.length > 0 && (
                       <div>
                         <span className="se-rel-label">
-                          <ArrowUpRight size={12} aria-hidden="true" /> Upstream (suppliers)
+                          <ArrowUpRight size={11} aria-hidden="true" /> Upstream
                         </span>
                         <div className="se-chip-links">
                           {activeIndustry.upstream_ids.map((id) => {
@@ -628,7 +599,7 @@ export function InteractiveSectorExplorer({
                     {activeIndustry.downstream_ids && activeIndustry.downstream_ids.length > 0 && (
                       <div>
                         <span className="se-rel-label">
-                          <ArrowDownRight size={12} aria-hidden="true" /> Downstream (buyers)
+                          <ArrowDownRight size={11} aria-hidden="true" /> Downstream
                         </span>
                         <div className="se-chip-links">
                           {activeIndustry.downstream_ids.map((id) => {
@@ -651,7 +622,7 @@ export function InteractiveSectorExplorer({
 
                     {activeIndustry.related_industry_ids && activeIndustry.related_industry_ids.length > 0 && (
                       <div>
-                        <span className="se-rel-label">Related industries</span>
+                        <span className="se-rel-label">Related</span>
                         <div className="se-chip-links">
                           {activeIndustry.related_industry_ids.map((id) => {
                             const target = findIndustryById(id);
@@ -674,7 +645,12 @@ export function InteractiveSectorExplorer({
                 </div>
               ) : null}
 
-              {/* Previous / Next Industry Navigation */}
+              {activeIndustry.officialClassificationNote && (
+                <p className="se-official-footnote">
+                  <strong>Official taxonomy:</strong> {activeIndustry.officialClassificationNote}
+                </p>
+              )}
+
               <div className="se-prev-next">
                 {adjacent.prev ? (
                   <button
@@ -682,7 +658,7 @@ export function InteractiveSectorExplorer({
                     className="se-pn-btn"
                     onClick={() => handleNavigateIndustry(adjacent.prev!.id)}
                   >
-                    <ArrowLeft size={13} aria-hidden="true" />
+                    <ArrowLeft size={12} aria-hidden="true" />
                     <span>{adjacent.prev.name}</span>
                   </button>
                 ) : (
@@ -691,11 +667,11 @@ export function InteractiveSectorExplorer({
                 {adjacent.next && (
                   <button
                     type="button"
-                    className="se-pn-btn is-next"
+                    className="se-pn-btn"
                     onClick={() => handleNavigateIndustry(adjacent.next!.id)}
                   >
                     <span>{adjacent.next.name}</span>
-                    <ArrowRight size={13} aria-hidden="true" />
+                    <ArrowRight size={12} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -704,27 +680,35 @@ export function InteractiveSectorExplorer({
         </div>
       )}
 
-      {/* Side-by-Side Industry Comparison Drawer (up to 3 industries) */}
-      {comparedIndustries.length > 0 && (
-        <section className="se-compare-panel" aria-label="Compare selected industries">
+      {/* Optional Comparison Table (theme-aware dark & light contrast) */}
+      {compareOpen && comparedIndustries.length > 0 && (
+        <section className="se-compare-panel explorer-panel-in" aria-label="Compare selected industries">
           <div className="card-top-row" style={{ flexWrap: 'wrap', marginBottom: '0.85rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <GitCompareArrows size={16} color="var(--brand-primary)" aria-hidden="true" />
-              <h3 style={{ margin: 0, fontSize: '1.02rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1rem' }}>
                 Compare Industries ({comparedIndustries.length}/3)
               </h3>
             </div>
-            <button
-              type="button"
-              className="filter-chip"
-              onClick={() => setCompareIds([])}
-            >
-              Clear comparison
-            </button>
+            <div style={{ display: 'flex', gap: '0.45rem' }}>
+              <button type="button" className="filter-chip" onClick={() => setCompareOpen(false)}>
+                Hide
+              </button>
+              <button
+                type="button"
+                className="filter-chip"
+                onClick={() => {
+                  setCompareIds([]);
+                  setCompareOpen(false);
+                }}
+              >
+                Clear
+              </button>
+            </div>
           </div>
 
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table se-compare-table">
               <thead>
                 <tr>
                   <th>Attribute</th>
