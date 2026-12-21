@@ -93,6 +93,8 @@ export interface ClaimBlock {
 export interface ClassificationFramework {
   standard: string;
   code: string;
+  source_name?: string;
+  verified_date?: string | null;
   level_1: string;
   level_2: string;
   level_3: string;
@@ -108,8 +110,63 @@ export interface IndustryClassification {
   parent_sector: string;
   industry: string;
   sub_sector: string;
+  conceptual_hierarchy_note?: string;
+  source_note?: string;
+  last_verified_date?: string | null;
   frameworks: ClassificationFramework[];
   sibling_segments: string[];
+}
+
+export interface ProductJourneyStage {
+  step: number;
+  name: string;
+  short_label: string;
+  what_happens: string;
+  participants: string[];
+  inputs_required: string[];
+  cost_and_quality_drivers: string;
+  value_created: string;
+}
+
+export interface MoneyFlowParticipant {
+  id: string;
+  role: string;
+  short_title: string;
+  sells_to: string;
+  provides: string;
+  paid_by: string;
+  revenue_drivers: string;
+  profitability_drivers: string;
+  major_costs_and_risks: string;
+}
+
+export interface MoneyFlowSection {
+  overview: string;
+  commercial_note: string;
+  participants: MoneyFlowParticipant[];
+}
+
+export interface SegmentComparisonRow {
+  id: string;
+  name: string;
+  applications: string;
+  typical_customers: string;
+  manufacturing_complexity: string;
+  capital_requirements: string;
+  technical_capabilities: string;
+  testing_infrastructure: string;
+  customer_approvals: string;
+  working_capital: string;
+  new_entrant_opportunities: string;
+}
+
+export interface LearningCheckpoint {
+  id: string;
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+  related_term_slug?: string | null;
 }
 
 export interface TransformerTypeItem {
@@ -257,6 +314,10 @@ export interface SectorAnalysis {
   industry_classification?: IndustryClassification | null;
   hierarchy_tree?: HierarchyNode | null;
   segment_profiles?: SegmentProfile[];
+  segment_comparison?: SegmentComparisonRow[];
+  product_journey?: ProductJourneyStage[];
+  money_flow?: MoneyFlowSection | null;
+  learning_checkpoints?: LearningCheckpoint[];
   entry_barriers?: EntryBarrierItem[];
   entry_barriers_note?: string;
   how_it_works_steps?: string[];

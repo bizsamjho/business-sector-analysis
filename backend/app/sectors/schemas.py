@@ -120,6 +120,8 @@ class ClassificationFramework(BaseModel):
 
     standard: str
     code: str
+    source_name: str = ""
+    verified_date: date | None = None
     level_1: str
     level_2: str
     level_3: str
@@ -137,8 +139,73 @@ class IndustryClassification(BaseModel):
     parent_sector: str
     industry: str
     sub_sector: str
+    conceptual_hierarchy_note: str = ""
+    source_note: str = ""
+    last_verified_date: date | None = None
     frameworks: list[ClassificationFramework] = Field(default_factory=list)
     sibling_segments: list[str] = Field(default_factory=list)
+
+
+class ProductJourneyStage(BaseModel):
+    """Reusable stage in an interactive 'Follow the Product' journey."""
+
+    step: int = Field(ge=1)
+    name: str
+    short_label: str
+    what_happens: str
+    participants: list[str] = Field(default_factory=list)
+    inputs_required: list[str] = Field(default_factory=list)
+    cost_and_quality_drivers: str
+    value_created: str
+
+
+class MoneyFlowParticipant(BaseModel):
+    """Reusable participant node in an interactive 'Follow the Money' diagram."""
+
+    id: str
+    role: str
+    short_title: str
+    sells_to: str
+    provides: str
+    paid_by: str
+    revenue_drivers: str
+    profitability_drivers: str
+    major_costs_and_risks: str
+
+
+class MoneyFlowSection(BaseModel):
+    """Commercial flow wrapper noting industry-specific differences."""
+
+    overview: str
+    commercial_note: str
+    participants: list[MoneyFlowParticipant] = Field(default_factory=list)
+
+
+class SegmentComparisonRow(BaseModel):
+    """Structured side-by-side comparison attribute for a product segment."""
+
+    id: str
+    name: str
+    applications: str
+    typical_customers: str
+    manufacturing_complexity: str
+    capital_requirements: str
+    technical_capabilities: str
+    testing_infrastructure: str
+    customer_approvals: str
+    working_capital: str
+    new_entrant_opportunities: str
+
+
+class LearningCheckpoint(BaseModel):
+    """Optional beginner knowledge-check question with immediate explanation."""
+
+    id: str
+    question: str
+    options: list[str]
+    correct_index: int = Field(ge=0)
+    explanation: str
+    related_term_slug: str | None = None
 
 
 class TransformerTypeItem(BaseModel):
@@ -321,6 +388,10 @@ class SectorAnalysis(BaseModel):
     industry_classification: IndustryClassification | None = None
     hierarchy_tree: HierarchyNode | None = None
     segment_profiles: list[SegmentProfile] = Field(default_factory=list)
+    segment_comparison: list[SegmentComparisonRow] = Field(default_factory=list)
+    product_journey: list[ProductJourneyStage] = Field(default_factory=list)
+    money_flow: MoneyFlowSection | None = None
+    learning_checkpoints: list[LearningCheckpoint] = Field(default_factory=list)
     entry_barriers: list[EntryBarrierItem] = Field(default_factory=list)
     entry_barriers_note: str = ""
     how_it_works_steps: list[str] = Field(default_factory=list)

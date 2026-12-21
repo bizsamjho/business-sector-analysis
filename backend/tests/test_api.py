@@ -56,7 +56,14 @@ def test_sector_list_and_transformer_detail() -> None:
     assert analysis["industry_classification"]["is_standalone_sector"] is False
     assert analysis["industry_classification"]["macro_sector"] == "Industrials"
     assert analysis["hierarchy_tree"] is not None
+    assert analysis["industry_classification"]["last_verified_date"] is not None
+    assert len(analysis["industry_classification"]["frameworks"]) == 4
     assert len(analysis["segment_profiles"]) == 4
+    assert len(analysis["segment_comparison"]) == 4
+    assert len(analysis["product_journey"]) == 7
+    assert analysis["money_flow"] is not None
+    assert len(analysis["money_flow"]["participants"]) == 6
+    assert len(analysis["learning_checkpoints"]) == 4
     assert len(analysis["entry_barriers"]) == 9
     assert len(analysis["transformer_types"]) >= 8
     assert len(analysis["components"]) >= 8

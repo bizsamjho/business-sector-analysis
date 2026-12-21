@@ -10,6 +10,7 @@ interface TermTooltipProps {
 
 export function TermTooltip({ label, term }: TermTooltipProps) {
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -34,6 +35,14 @@ export function TermTooltip({ label, term }: TermTooltipProps) {
     return <strong>{label}</strong>;
   }
 
+  const toggleOpen = () => {
+    if (!open && wrapRef.current) {
+      const rect = wrapRef.current.getBoundingClientRect();
+      setAlignRight(rect.left + 350 > window.innerWidth);
+    }
+    setOpen((prev) => !prev);
+  };
+
   return (
     <span className="term-inline-wrap" ref={wrapRef}>
       <button
@@ -41,13 +50,18 @@ export function TermTooltip({ label, term }: TermTooltipProps) {
         className="term-trigger"
         aria-expanded={open}
         aria-label={`Explain ${term.term}`}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={toggleOpen}
       >
         {label}
         <Info size={13} aria-hidden="true" />
       </button>
       {open && (
-        <span className="term-popover" role="dialog" aria-label={`${term.term} explanation`}>
+        <span
+          className="term-popover"
+          role="dialog"
+          aria-label={`${term.term} explanation`}
+          style={alignRight ? { left: 'auto', right: 0 } : undefined}
+        >
           <span className="term-popover-head">
             <span className="term-popover-title">{term.term}</span>
             <button
@@ -60,13 +74,27 @@ export function TermTooltip({ label, term }: TermTooltipProps) {
             </button>
           </span>
           <span className="term-popover-simple" style={{ display: 'block' }}>
-            <strong>In plain English:</strong> {term.simple_explanation}
+            <strong>Simple:</strong> {term.simple_explanation}
           </span>
           <span className="term-popover-detail" style={{ display: 'block' }}>
-            <strong>Financial definition:</strong> {term.detailed_definition}
+            <strong>Technical:</strong> {term.detailed_definition}
           </span>
-          <Link className="term-popover-link" to={`/glossary?term=${term.slug}`} onClick={() => setOpen(false)}>
-            Read full glossary entry <ArrowRight size={13} aria-hidden="true" />
+          {term.why_it_matters && (
+            <span className="term-popover-detail" style={{ display: 'block' }}>
+              <strong>Why it matters:</strong> {term.why_it_matters}
+            </span>
+          )}
+          {term.example && (
+            <span className="term-popover-detail" style={{ display: 'block' }}>
+              <strong>Example:</strong> {term.example}
+            </span>
+          )}
+          <Link
+            className="term-popover-link"
+            to={`/glossary?term=${term.slug}`}
+            onClick={() => setOpen(false)}
+          >
+            Open glossary entry <ArrowRight size={13} aria-hidden="true" />
           </Link>
         </span>
       )}

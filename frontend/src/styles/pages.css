@@ -2264,3 +2264,211 @@ a.sector-card:hover {
     display: none;
   }
 }
+
+
+/* --- Follow the Product, Follow the Money & Learning Checkpoints --- */
+.journey-rail {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: var(--space-4);
+}
+
+.journey-step-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+  padding: 0.65rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.journey-step-btn:hover,
+.journey-step-btn.active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.journey-step-btn.active .mfg-step-circle {
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+
+.journey-step-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.journey-step-sub {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.money-flow-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.45rem;
+  margin-bottom: var(--space-4);
+}
+
+.money-node-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 150px;
+}
+
+.money-node-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.money-node-btn strong {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.money-node-btn:hover,
+.money-node-btn.active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+}
+
+.money-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.money-qa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.checkpoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.checkpoint-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  padding: var(--space-4);
+  margin: 0;
+}
+
+.checkpoint-question {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding: 0 0.25rem;
+  margin-bottom: var(--space-3);
+}
+
+.checkpoint-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.checkpoint-opt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  font-size: 0.84rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+
+.checkpoint-opt-btn:hover {
+  border-color: var(--brand-primary);
+}
+
+.checkpoint-opt-btn.is-correct {
+  background: var(--claim-fact-bg);
+  border-color: var(--claim-fact-border);
+  color: var(--claim-fact-text);
+  font-weight: 600;
+}
+
+.checkpoint-opt-btn.is-wrong {
+  background: var(--bg-rose-soft);
+  border-color: #e4bbb7;
+  color: #6b241d;
+}
+
+.checkpoint-feedback {
+  margin-top: var(--space-3);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.checkpoint-feedback.is-correct {
+  background: var(--claim-fact-bg);
+  color: var(--claim-fact-text);
+}
+
+.checkpoint-feedback.is-review {
+  background: var(--bg-amber-soft);
+  color: var(--claim-assump-text);
+}
+
+@media (max-width: 1024px) {
+  .journey-rail {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .money-qa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .journey-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .money-qa-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .money-node-wrap {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .money-arrow {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+}

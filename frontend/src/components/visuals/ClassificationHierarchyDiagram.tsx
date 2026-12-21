@@ -111,7 +111,37 @@ export function ClassificationHierarchyDiagram({
                   {active.note}
                 </p>
               )}
+
+              {(active.source_name || active.verified_date) && (
+                <p
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.68rem',
+                    color: 'var(--text-muted)',
+                    margin: '0.5rem 0 0',
+                  }}
+                >
+                  {active.source_name && `Source: ${active.source_name}`}
+                  {active.verified_date && ` · Verified ${active.verified_date}`}
+                </p>
+              )}
             </div>
+          )}
+        </div>
+      )}
+
+      {(classification.source_note || classification.conceptual_hierarchy_note) && (
+        <div className="guide-callout amber" style={{ marginTop: '1rem', marginBottom: 0 }}>
+          {classification.conceptual_hierarchy_note && (
+            <p style={{ margin: '0 0 0.35rem', fontSize: '0.82rem' }}>
+              <strong>Official vs. Conceptual:</strong> {classification.conceptual_hierarchy_note}
+            </p>
+          )}
+          {classification.source_note && (
+            <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              {classification.source_note}
+              {classification.last_verified_date ? ` (Last verified ${classification.last_verified_date})` : ''}
+            </p>
           )}
         </div>
       )}

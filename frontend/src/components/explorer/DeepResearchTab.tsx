@@ -6,6 +6,8 @@ import { TermTooltip } from '../ui/TermTooltip';
 import { CostStructureVisual } from '../visuals/CostStructureVisual';
 import { EcosystemMap } from '../visuals/EcosystemMap';
 import { FinancialLensChart } from '../visuals/FinancialLensChart';
+import { FollowTheMoney } from '../visuals/FollowTheMoney';
+import { SegmentComparisonTable } from '../visuals/SegmentComparisonTable';
 import { ValueChainFlow } from '../visuals/ValueChainFlow';
 
 interface DeepResearchTabProps {
@@ -62,6 +64,32 @@ export function DeepResearchTab({ sector, audience, glossaryBySlug }: DeepResear
           <CostStructureVisual items={analysis.cost_structure ?? []} audience={audience} />
         )}
       </section>
+
+      {analysis.money_flow && (
+        <section id="follow-the-money" className="guide-section">
+          <div className="guide-section-head">
+            <div>
+              <div className="eyebrow">02 / Commercial Ecosystem</div>
+              <h2>Follow the Money</h2>
+            </div>
+            <ClaimBadge type="interpretation" />
+          </div>
+          <FollowTheMoney data={analysis.money_flow} />
+        </section>
+      )}
+
+      {(analysis.segment_comparison?.length ?? 0) > 0 && (
+        <section id="segment-comparison" className="guide-section">
+          <div className="guide-section-head">
+            <div>
+              <div className="eyebrow">03 / Side-by-Side Matrix</div>
+              <h2>Compare Industry Segments</h2>
+            </div>
+            <ClaimBadge type="interpretation" />
+          </div>
+          <SegmentComparisonTable rows={analysis.segment_comparison ?? []} />
+        </section>
+      )}
 
       {(analysis.value_chain?.length ?? 0) > 0 && (
         <section id="value-chain" className="guide-section">

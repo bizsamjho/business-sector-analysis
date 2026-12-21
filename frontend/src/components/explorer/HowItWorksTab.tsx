@@ -2,6 +2,7 @@ import type { AudienceMode, GlossaryTerm, SectorDetail } from '../../types/api';
 import { ClaimBadge } from '../ui/ClaimBadge';
 import { ExpandableCard } from '../ui/ExpandableCard';
 import { TermTooltip } from '../ui/TermTooltip';
+import { FollowTheProduct } from '../visuals/FollowTheProduct';
 import { ManufacturingProcessFlow } from '../visuals/ManufacturingProcessFlow';
 import { TransformerCutawayDiagram } from '../visuals/TransformerCutawayDiagram';
 import { TransformerTypesTable } from '../visuals/TransformerTypesTable';
@@ -58,6 +59,19 @@ export function HowItWorksTab({ sector, audience, glossaryBySlug }: HowItWorksTa
           </ExpandableCard>
         )}
       </section>
+
+      {(analysis.product_journey?.length ?? 0) > 0 && (
+        <section id="follow-the-product" className="guide-section">
+          <div className="guide-section-head">
+            <div>
+              <div className="eyebrow">02 / End-to-End Product Journey</div>
+              <h2>Follow the Product</h2>
+            </div>
+            <ClaimBadge type="fact" />
+          </div>
+          <FollowTheProduct stages={analysis.product_journey ?? []} />
+        </section>
+      )}
 
       {(analysis.components?.length ?? 0) > 0 && (
         <section id="components" className="guide-section">

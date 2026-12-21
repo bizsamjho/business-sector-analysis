@@ -3,6 +3,7 @@ import type { BarrierLevel, GlossaryTerm, SectorDetail } from '../../types/api';
 import { ClaimBadge } from '../ui/ClaimBadge';
 import { ExpandableCard } from '../ui/ExpandableCard';
 import { TermTooltip } from '../ui/TermTooltip';
+import { LearningCheckpoints } from '../visuals/LearningCheckpoints';
 
 const BARRIER_LABEL: Record<BarrierLevel, string> = {
   low: 'Low Barrier',
@@ -172,6 +173,17 @@ export function OverviewTab({
           </ul>
         </ExpandableCard>
       </section>
+
+      {(analysis.learning_checkpoints?.length ?? 0) > 0 && (
+        <section id="learning-checkpoints">
+          <ExpandableCard
+            title="Optional: Quick Learning Checkpoints"
+            subtitle="Test your understanding with short explanations — skip anytime"
+          >
+            <LearningCheckpoints items={analysis.learning_checkpoints ?? []} />
+          </ExpandableCard>
+        </section>
+      )}
     </div>
   );
 }

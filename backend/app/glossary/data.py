@@ -206,7 +206,11 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "Global supply tightness or price swings in CRGO steel can affect both delivery "
             "schedules and manufacturing costs across transformer makers."
         ),
-        "example": "",
+        "example": (
+            "Hypothetical illustration: If a transformer needs higher core quality to meet stricter "
+            "loss limits, moving to better-grade CRGO steel lowers wasted heat over its lifetime "
+            "even though the factory's upfront material cost rises."
+        ),
         "formula": None,
         "related_sectors": ["indian-transformer"],
     },
@@ -229,7 +233,11 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "Without a PVC, a fixed-price contract can turn unprofitable if metal prices jump "
             "while equipment is still being manufactured."
         ),
-        "example": "",
+        "example": (
+            "Hypothetical illustration: On an equipment order won months before delivery, an IEEMA "
+            "price-variation formula adjusts the invoice if copper or CRGO steel indices shift "
+            "materially between order date and dispatch."
+        ),
         "formula": None,
         "related_sectors": ["indian-transformer"],
     },
@@ -276,7 +284,10 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "OLTC assemblies are precision mechanical subsystems often sourced from specialized "
             "component makers, creating supply lead times and higher reliability value."
         ),
-        "example": "",
+        "example": (
+            "Practical example: During peak evening electricity use in a city, a substation OLTC "
+            "automatically shifts taps to keep household voltage steady without shutting power off."
+        ),
         "formula": None,
         "related_sectors": ["indian-transformer"],
     },
@@ -299,7 +310,10 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "Connects remote renewable hubs (such as desert solar parks) to distant consumption "
             "centres and represents a high-barrier, technology-intensive transformer segment."
         ),
-        "example": "",
+        "example": (
+            "Practical example: Moving bulk solar electricity across long interstate corridors from "
+            "desert parks to major cities uses HVDC links flanked by HVDC converter transformers."
+        ),
         "formula": None,
         "related_sectors": ["indian-transformer"],
     },
@@ -322,7 +336,10 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "As renewable capacity expands, IDTs represent a distinct fast-evolving demand segment "
             "with stricter thermal and harmonic design requirements."
         ),
-        "example": "",
+        "example": (
+            "Practical example: A large utility-scale solar farm feeds inverter outputs into an "
+            "inverter-duty transformer first to step voltage up cleanly before entering the grid."
+        ),
         "formula": None,
         "related_sectors": ["indian-transformer"],
     },
@@ -346,7 +363,10 @@ GLOSSARY_TERMS: list[dict[str, object]] = [
             "Companies often measure factory capacity and order books in MVA rather than unit "
             "count, because one large power transformer can equal dozens of small pole units."
         ),
-        "example": "",
+        "example": (
+            "Practical example: A neighbourhood pole transformer is sized in kVA, whereas a large "
+            "interstate transmission substation transformer is sized in MVA (1 MVA = 1,000 kVA)."
+        ),
         "formula": "1 MVA = 1,000 kVA",
         "related_sectors": ["indian-transformer"],
     },
