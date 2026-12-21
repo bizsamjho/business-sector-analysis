@@ -699,3 +699,313 @@
     max-width: 100%;
   }
 }
+
+/* --------------------------------------------------------------------------
+   4. Interactive Process Flow & Ecosystem Inspector (.lk-pf-*)
+   -------------------------------------------------------------------------- */
+.lk-pf-rail,
+.lk-eco-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.lk-pf-step {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.lk-pf-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.16rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  text-align: left;
+  min-width: 122px;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.lk-pf-node:hover {
+  border-color: var(--brand-primary);
+  transform: translateY(-1px);
+}
+
+.lk-pf-node.is-reached {
+  border-color: var(--status-positive-border);
+  background: var(--bg-subtle);
+}
+
+.lk-pf-node.is-active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+  box-shadow: 0 0 0 2px rgba(34, 181, 115, 0.16);
+}
+
+.lk-pf-num {
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-secondary);
+}
+
+.lk-pf-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.lk-pf-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.lk-pf-connector {
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--transition-fast);
+}
+
+.lk-pf-connector.is-lit {
+  color: var(--brand-secondary);
+}
+
+.lk-pf-inspector {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.lk-pf-inspector-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.lk-pf-inspector-head h3 {
+  font-size: 1.04rem;
+  margin: 0.25rem 0 0;
+}
+
+.lk-pf-role-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--brand-secondary);
+  background: var(--bg-tinted);
+  border: 1px solid var(--status-positive-border);
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-pill);
+}
+
+.lk-pf-nav-btns {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.lk-pf-nav-btns .filter-chip:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lk-pf-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.lk-pf-detail-box {
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.lk-pf-detail-box.is-example {
+  background: var(--bg-subtle);
+}
+
+.lk-pf-box-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 0.28rem;
+}
+
+.lk-pf-detail-box p {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.lk-pf-finance-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  padding: 0.58rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tinted);
+  border: 1px solid var(--status-positive-border);
+}
+
+/* Interactive Margin Bridge Buttons */
+.lk-bridge-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.lk-bridge-btn:hover {
+  background: var(--bg-canvas);
+}
+
+.lk-bridge-btn.is-selected {
+  background: var(--bg-canvas);
+  border-color: var(--brand-primary);
+}
+
+/* Three Financial Statements Map */
+.lk-statements-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.lk-stmt-arrow {
+  color: var(--text-muted);
+  display: inline-flex;
+  justify-content: center;
+}
+
+/* Interactive Classification Mini Tree */
+.lk-tree-root,
+.lk-tree-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lk-tree-children {
+  margin-left: 1.15rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border-strong);
+  margin-top: 0.35rem;
+}
+
+.lk-tree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.lk-tree-row.is-highlight {
+  background: var(--bg-tinted);
+  border-color: var(--status-positive-border);
+}
+
+.lk-tree-toggle {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.lk-tree-toggle:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.lk-tree-leaf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-secondary);
+  margin: 8px 8px 0;
+  flex-shrink: 0;
+}
+
+.lk-tree-content {
+  min-width: 0;
+}
+
+.lk-tree-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lk-tree-tier {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-secondary);
+}
+
+.lk-tree-meta strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.lk-tree-content p {
+  margin: 0.18rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .lk-pf-detail-grid,
+  .lk-statements-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lk-stmt-arrow {
+    transform: rotate(90deg);
+  }
+}

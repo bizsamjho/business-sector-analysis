@@ -1,5 +1,6 @@
 export type ConceptVisualKey =
   | 'money-flow'
+  | 'supply-chain-ecosystem'
   | 'revenue-profit-calc'
   | 'manufacturing-flow'
   | 'value-vs-supply'
@@ -153,6 +154,7 @@ export const LEARN_CATEGORIES: LearnCategory[] = [
         summary:
           'Most businesses depend on a connected chain of partners — from raw-material suppliers to end buyers.',
         readingMinutes: 3,
+        visualKey: 'supply-chain-ecosystem',
         sections: [
           {
             heading: 'How does it work?',

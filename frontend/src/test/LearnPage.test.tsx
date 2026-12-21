@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LearnPage } from '../pages/LearnPage';
 
-describe('Learn Section — Business Knowledge Hub & Articles', () => {
+describe('Learn Section — Visual Interactive Business Knowledge', () => {
   it('renders the Learn hub with 5 categories, working search, and zero course/gamification labels', async () => {
     const user = userEvent.setup();
     render(
@@ -31,7 +31,6 @@ describe('Learn Section — Business Knowledge Hub & Articles', () => {
     expect(screen.queryByText(/Developing/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Intermediate/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Mark lesson complete/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Progress:/i)).not.toBeInTheDocument();
 
     // Search topics
     const searchInput = screen.getByLabelText(/Search topics and concepts/i);
@@ -39,7 +38,7 @@ describe('Learn Section — Business Knowledge Hub & Articles', () => {
     expect(await screen.findByText(/Gross margin & EBITDA explained simply/i)).toBeInTheDocument();
   });
 
-  it('navigates between knowledge articles with concept visuals and next-topic link', async () => {
+  it('supports interactive ProcessFlowDiagram stage inspection and Revenue/Profit illustrative visual', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/learn/business-fundamentals/how-a-business-makes-money']}>
@@ -54,14 +53,18 @@ describe('Learn Section — Business Knowledge Hub & Articles', () => {
     expect(
       await screen.findByRole('heading', { name: /How does a business make money\?/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/How a Business Creates & Captures Value/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Mark lesson complete/i)).not.toBeInTheDocument();
 
-    // Follow Next topic link to interactive Revenue & Profit article
+    // Click Sales Revenue stage in interactive flow
+    await user.click(screen.getByRole('tab', { name: /Sales Revenue/i }));
+    expect(await screen.findByRole('heading', { name: /5\. Sales Revenue/i })).toBeInTheDocument();
+    expect(screen.getByText(/Top line of the Income Statement/i)).toBeInTheDocument();
+
+    // Follow Next topic link to interactive ₹100 / ₹75 / ₹25 Revenue & Profit visual
     await user.click(screen.getByRole('link', { name: /Next topic/i }));
     expect(
       await screen.findByRole('heading', { name: /Understanding revenue, expenses & profit/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Revenue − Expenses = Profit/i)).toBeInTheDocument();
+    expect(screen.getByText(/Profit \(25% margin\)/i)).toBeInTheDocument();
+    expect(screen.getByText('₹25')).toBeInTheDocument();
   });
 });

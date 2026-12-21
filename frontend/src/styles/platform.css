@@ -318,7 +318,7 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
 
 .topbar-search {
   min-width: 0;
-  max-width: 280px;
+  flex: 0 1 250px;
   padding: 0.42rem 0.72rem;
   border-radius: var(--radius-md);
   background: var(--bg-canvas);
@@ -330,6 +330,17 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.topbar-search .kbd-hint {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1180px) {
+  .topbar-tagline {
+    display: none;
+  }
 }
 
 .topbar-search:hover {
