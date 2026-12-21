@@ -139,7 +139,7 @@ export function ClassificationHierarchyDiagram({
                 <p
                   style={{
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '0.68rem',
+                    fontSize: 'var(--text-xs)',
                     color: 'var(--text-muted)',
                     margin: '0.5rem 0 0',
                   }}

@@ -45,7 +45,7 @@ export function CostStructureVisual({ items, audience }: CostStructureVisualProp
               <span
                 style={{
                   fontFamily: 'var(--font-mono)',
-                  fontSize: '0.7rem',
+                  fontSize: 'var(--text-xs)',
                   color: 'var(--text-muted)',
                 }}
               >

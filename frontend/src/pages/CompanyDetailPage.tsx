@@ -306,10 +306,10 @@ export function CompanyDetailPage() {
                   <tr>
                     <th>Period</th>
                     <th>Basis</th>
-                    <th>Revenue (₹ Cr)</th>
-                    <th>EBITDA (₹ Cr)</th>
-                    <th>EBITDA Margin</th>
-                    <th>PAT (₹ Cr)</th>
+                    <th className="num-col">Revenue (₹ Cr)</th>
+                    <th className="num-col">EBITDA (₹ Cr)</th>
+                    <th className="num-col">EBITDA Margin</th>
+                    <th className="num-col">PAT (₹ Cr)</th>
                     <th>YoY Revenue</th>
                   </tr>
                 </thead>
@@ -320,14 +320,14 @@ export function CompanyDetailPage() {
                         <strong>{row.period}</strong>
                       </td>
                       <td>{row.basis}</td>
-                      <td>{row.revenue_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
-                      <td>{row.ebitda_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
-                      <td>
+                      <td className="num-col">{row.revenue_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
+                      <td className="num-col">{row.ebitda_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
+                      <td className="num-col">
                         {row.ebitda_margin_pct !== null
                           ? `${row.ebitda_margin_pct.toFixed(1)}%`
                           : 'N/A'}
                       </td>
-                      <td>{row.pat_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
+                      <td className="num-col">{row.pat_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
                       <td>{row.yoy_revenue_note || '—'}</td>
                     </tr>
                   ))}
@@ -373,9 +373,9 @@ export function CompanyDetailPage() {
                 <tr>
                   <th>Company</th>
                   <th>Period / Basis</th>
-                  <th>Revenue (₹ Cr)</th>
-                  <th>EBITDA (₹ Cr)</th>
-                  <th>EBITDA Margin</th>
+                  <th className="num-col">Revenue (₹ Cr)</th>
+                  <th className="num-col">EBITDA (₹ Cr)</th>
+                  <th className="num-col">EBITDA Margin</th>
                   <th>Order Book</th>
                   <th>Business Mix</th>
                 </tr>
@@ -393,9 +393,9 @@ export function CompanyDetailPage() {
                     <td>
                       {peer.period} · {peer.basis}
                     </td>
-                    <td>{peer.revenue_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
-                    <td>{peer.ebitda_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
-                    <td>
+                    <td className="num-col">{peer.revenue_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
+                    <td className="num-col">{peer.ebitda_cr?.toLocaleString('en-IN') ?? 'N/A'}</td>
+                    <td className="num-col">
                       <strong>
                         {peer.ebitda_margin_pct !== null
                           ? `${peer.ebitda_margin_pct.toFixed(1)}%`
@@ -473,7 +473,7 @@ export function CompanyDetailPage() {
                   <div className="barrier-qa-card" key={term.term}>
                     <h4>{term.term}</h4>
                     <p style={{ marginBottom: '0.3rem' }}>{term.simple_explanation}</p>
-                    <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                    <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
                       <strong>Example:</strong> {term.company_example}
                     </p>
                     {term.glossary_slug && (

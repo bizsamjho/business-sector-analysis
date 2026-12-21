@@ -1,63 +1,89 @@
 /* BizSamjho Design System Tokens
+ * Direction: Premium Editorial Research + Modern Financial Intelligence
  * Brand positioning: "Understand Businesses. Beyond the Numbers."
  * Color contrasts verified for WCAG 2.2 AA (>= 4.5:1 for normal text on light surfaces).
  */
 
 :root {
-  /* Palette — Editorial alabaster + deep forest green + restrained ochre accent */
+  /* Palette — Warm ivory canvas + clean white surfaces + deep forest green + restrained bronze */
   --bg-canvas: #faf9f5;
-  --bg-subtle: #f1f0ea;
+  --bg-subtle: #f2f1eb;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #ffffff;
-  --bg-tinted: #e8f0ea;
-  --bg-amber-soft: #fbf3df;
+  --bg-surface-hover: #fcfcf9;
+  --bg-tinted: #edf3ee;
+  --bg-amber-soft: #fbf4e3;
   --bg-slate-soft: #eef2f6;
-  --bg-rose-soft: #faecea;
+  --bg-rose-soft: #faeeec;
 
   --text-primary: #18221d;
-  --text-secondary: #43524a;
-  --text-muted: #5a6660; /* >= 5.5:1 AA compliant */
+  --text-secondary: #3f4e46;
+  --text-muted: #56635c; /* >= 5.7:1 AA compliant */
   --text-on-brand: #ffffff;
 
   --brand-primary: #143f31;
-  --brand-primary-hover: #0e3025;
+  --brand-primary-hover: #0d2e23;
   --brand-secondary: #245b44;
-  --brand-accent: #8b5c14; /* >= 5.1:1 AA compliant */
-  --brand-gold: #c99738; /* Decorative accent only */
+  --brand-accent: #8a5a12; /* Restrained bronze >= 5.2:1 AA compliant */
+  --brand-gold: #c6963c; /* Decorative indicator dot only */
 
-  --border-subtle: #e4e4dc;
-  --border-strong: #c9cdc3;
+  --border-subtle: #e3e3db;
+  --border-strong: #c8ccc2;
+
+  /* Semantic status palette (shared across company, explorer, and checklist views) */
+  --status-positive-bg: #e4f2e8;
+  --status-positive-text: #165934;
+  --status-positive-border: #bddcc6;
+
+  --status-warning-bg: #fdf5e1;
+  --status-warning-text: #7b4c09;
+  --status-warning-border: #ebd49a;
+
+  --status-danger-bg: #fceeed;
+  --status-danger-text: #99221d;
+  --status-danger-border: #ecc1be;
+
+  --status-neutral-bg: #eceee9;
+  --status-neutral-text: #3d4843;
+  --status-neutral-border: #d0d4cc;
 
   /* Epistemic claim-type colors */
-  --claim-fact-bg: #e2eee5;
-  --claim-fact-text: #1b4c34;
-  --claim-fact-border: #bdd4c2;
+  --claim-fact-bg: #e3efe6;
+  --claim-fact-text: #1a4b32;
+  --claim-fact-border: #bbd3c1;
 
-  --claim-interp-bg: #e7edf4;
-  --claim-interp-text: #22425e;
+  --claim-interp-bg: #e8eef5;
+  --claim-interp-text: #21405c;
   --claim-interp-border: #c2d2e3;
 
-  --claim-assump-bg: #faf0d8;
-  --claim-assump-text: #6d490f;
-  --claim-assump-border: #e6d19f;
+  --claim-assump-bg: #fbf1da;
+  --claim-assump-text: #6d470d;
+  --claim-assump-border: #e5cf9d;
 
   --claim-unavail-bg: #ecece6;
-  --claim-unavail-text: #454d48;
-  --claim-unavail-border: #cfcfc5;
+  --claim-unavail-text: #444c47;
+  --claim-unavail-border: #cecec4;
 
-  /* Typography */
+  /* Typography — DM Sans (primary reading), Playfair Display (editorial headings), DM Mono (codes/IDs) */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.3125rem;
-  --text-2xl: clamp(1.5rem, 2.2vw, 2rem);
-  --text-3xl: clamp(1.9rem, 3.2vw, 2.75rem);
-  --text-hero: clamp(2.5rem, 5vw, 4.1rem);
+  /* Fluid Type Scale (12px minimum readable metadata floor) */
+  --text-xs: 0.75rem; /* 12px — labels & metadata */
+  --text-sm: 0.875rem; /* 14px — supporting text */
+  --text-base: 1rem; /* 16px — primary body reading */
+  --text-prose: 1.03125rem; /* 16.5px — long-form editorial body */
+  --text-card-title: 1.09375rem; /* 17.5px — card headings */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: clamp(1.1875rem, 1.5vw, 1.375rem); /* 19–22px — subsection headings */
+  --text-2xl: clamp(1.5625rem, 2.3vw, 1.875rem); /* 25–30px — section headings */
+  --text-3xl: clamp(2.125rem, 3.3vw, 2.5rem); /* 34–40px — page headings */
+  --text-hero: clamp(2.375rem, 4.3vw, 2.875rem); /* 38–46px — hero heading */
+
+  --leading-tight: 1.18;
+  --leading-snug: 1.32;
+  --leading-prose: 1.7;
+  --measure-prose: 68ch;
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -73,22 +99,22 @@
   --space-20: 5rem;
 
   /* Layout */
-  --container-max: 1240px;
-  --header-height: 72px;
+  --container-max: 1200px;
+  --header-height: 68px;
 
-  /* Radii */
+  /* Radii — calm, crisp editorial corners */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
 
-  /* Shadows — restrained Linear-inspired elevation */
+  /* Shadows — restrained editorial elevation */
   --shadow-xs: 0 1px 2px rgba(20, 63, 49, 0.04);
-  --shadow-sm: 0 4px 16px rgba(20, 63, 49, 0.06);
-  --shadow-md: 0 16px 40px rgba(20, 63, 49, 0.11);
+  --shadow-sm: 0 4px 14px rgba(20, 63, 49, 0.055);
+  --shadow-md: 0 14px 36px rgba(20, 63, 49, 0.1);
 
   /* Transitions */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-fast: 160ms var(--ease-out);
-  --transition-med: 240ms var(--ease-out);
+  --transition-fast: 150ms var(--ease-out);
+  --transition-med: 220ms var(--ease-out);
 }
