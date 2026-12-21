@@ -1,16 +1,9 @@
-import { ArrowRight } from 'lucide-react';
-import type { BarrierLevel, GlossaryTerm, SectorDetail } from '../../types/api';
+import { ArrowRight, Sparkles, TrendingUp, Users } from 'lucide-react';
+import type { GlossaryTerm, SectorDetail } from '../../types/api';
 import { ClaimBadge } from '../ui/ClaimBadge';
 import { ExpandableCard } from '../ui/ExpandableCard';
-import { TermTooltip } from '../ui/TermTooltip';
+import { GridVoltageDiagram } from '../visuals/GridVoltageDiagram';
 import { LearningCheckpoints } from '../visuals/LearningCheckpoints';
-
-const BARRIER_LABEL: Record<BarrierLevel, string> = {
-  low: 'Low Barrier',
-  medium: 'Medium Barrier',
-  high: 'High Barrier',
-  very_high: 'Very High Barrier',
-};
 
 interface OverviewTabProps {
   sector: SectorDetail;
@@ -18,6 +11,8 @@ interface OverviewTabProps {
   onSelectSegment: (segmentId: string) => void;
   onSwitchTab: (tab: string) => void;
 }
+
+const KEY_TERM_SLUGS = ['crgo-steel', 'oltc', 'kva-mva-rating', 'hvdc', 'ebitda', 'roce'];
 
 export function OverviewTab({
   sector,
@@ -27,158 +22,167 @@ export function OverviewTab({
 }: OverviewTabProps) {
   const analysis = sector.analysis;
   const segments = analysis.segment_profiles ?? [];
-  const ecosystemSteps = analysis.ecosystem_flow ?? [];
+  const visibleTerms = KEY_TERM_SLUGS.map((slug) => glossaryBySlug[slug]).filter(Boolean);
 
   return (
-    <div role="tabpanel" aria-label="Overview" className="explorer-stack">
-      {segments.length > 0 && (
-        <section id="understand-industry">
-          <div className="section-header" style={{ marginBottom: 'var(--space-5)' }}>
-            <div>
-              <div className="eyebrow">Explore Core Segments</div>
-              <h2>Click any segment to drill down without leaving context</h2>
-              <p className="section-subtitle">
-                Inspect subcategories, applications, manufacturing needs, notable players, and entry
-                barriers right inside an in-context panel.
-              </p>
-            </div>
+    <div role="tabpanel" aria-label="Understand" className="explorer-stack">
+      {/* 1 & 2. Asymmetric Editorial Bento: What it is & What it makes */}
+      <section id="understand-industry" className="bento-split">
+        <article className="bento-lead-card">
+          <div className="card-top-row" style={{ marginBottom: '0.5rem' }}>
+            <span className="eyebrow">01 · What is this industry?</span>
             <ClaimBadge type="fact" />
           </div>
+          <h2>The voltage backbone of modern electricity</h2>
+          <p className="guide-lead" style={{ fontSize: '0.98rem', marginBottom: '0.75rem' }}>
+            {analysis.understand_industry?.summary ?? sector.summary}
+          </p>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: 0 }}>
+            {sector.why_it_matters}
+          </p>
+        </article>
 
-          <div className="segment-cards-grid">
+        <article className="bento-side-card">
+          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+            02 · What products does it make?
+          </span>
+          <h3>Four core voltage-control categories</h3>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+            {sector.what_it_does}
+          </p>
+          <div className="bento-mini-pills">
             {segments.map((seg) => (
               <button
                 key={seg.id}
                 type="button"
-                className="segment-explorer-card"
+                className="filter-chip"
                 onClick={() => onSelectSegment(seg.id)}
               >
-                <div className="card-top-row">
-                  <span className="card-meta-tag">{seg.short_label}</span>
-                  <span className={`barrier-pill barrier-${seg.entry_barrier}`}>
-                    {BARRIER_LABEL[seg.entry_barrier]}
-                  </span>
-                </div>
-                <h3>{seg.name}</h3>
-                <div className="segment-voltage-chip">{seg.voltage_band}</div>
-                <p>{seg.plain_summary}</p>
-                <div className="tag-row" style={{ marginTop: '0.25rem' }}>
-                  {seg.subcategories.slice(0, 3).map((sub) => (
-                    <span className="tag-chip" key={sub}>
-                      {sub}
-                    </span>
-                  ))}
-                </div>
-                <span className="sector-card-cta">
-                  Inspect segment <ArrowRight size={15} aria-hidden="true" />
-                </span>
+                {seg.name.replace(/ Transformers$/i, '')}
               </button>
             ))}
           </div>
-        </section>
-      )}
-
-      {ecosystemSteps.length > 0 && (
-        <section className="visual-frame" style={{ margin: 0 }}>
-          <div className="eyebrow" style={{ marginBottom: '0.8rem' }}>
-            <span className="eyebrow-dot" aria-hidden="true" />
-            How the Ecosystem Connects (Distinct Roles)
-          </div>
-          <div className="eco-strip">
-            {ecosystemSteps.map((step, i, arr) => (
-              <div key={step.role} className="eco-strip-wrap">
-                <div className="eco-strip-node">
-                  <span className="hierarchy-tier">{step.role}</span>
-                  <strong>{step.title}</strong>
-                  <p>{step.description}</p>
-                </div>
-                {i < arr.length - 1 && (
-                  <ArrowRight size={16} className="hierarchy-arrow" aria-hidden="true" />
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="insights-grid">
-        <button
-          type="button"
-          className="insight-card jump-card"
-          onClick={() => onSwitchTab('hierarchy')}
-        >
-          <span className="card-meta-tag">Taxonomy &amp; Structure</span>
-          <h3>See where this industry fits</h3>
-          <p>
-            Explore the expandable taxonomy separating macro-sector, parent sector, industry,
-            sub-sector, and product categories.
-          </p>
-          <span className="sector-card-cta">
-            Open Industry Hierarchy <ArrowRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="insight-card jump-card"
-          onClick={() => onSwitchTab('barriers')}
-        >
-          <span className="card-meta-tag">Moat Analysis</span>
-          <h3>Compare Entry Barriers side by side</h3>
-          <p>
-            Explore visual ratings across capital, engineering, certifications, approvals, working
-            capital, and critical input access.
-          </p>
-          <span className="sector-card-cta">
-            Open Barrier Heatmap <ArrowRight size={15} aria-hidden="true" />
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="insight-card jump-card"
-          onClick={() => onSwitchTab('how-it-works')}
-        >
-          <span className="card-meta-tag">Visual Mechanics</span>
-          <h3>Explore architecture &amp; processes</h3>
-          <p>
-            Dive into interactive cutaway diagrams, type-comparison tables, and step-by-step
-            manufacturing &amp; testing flows.
-          </p>
-          <span className="sector-card-cta">
-            Explore How It Works <ArrowRight size={15} aria-hidden="true" />
-          </span>
-        </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ paddingLeft: 0, marginTop: '0.5rem' }}
+            onClick={() => onSwitchTab('segments')}
+          >
+            Compare all {segments.length || 4} segments <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        </article>
       </section>
 
-      <section className="info-panel">
-        <div className="card-top-row" style={{ flexWrap: 'wrap', marginBottom: '0.5rem' }}>
-          <h3 style={{ margin: 0 }}>The 1-minute plain-English takeaway</h3>
-          {glossaryBySlug['kva-mva-rating'] && (
-            <TermTooltip label="What is kVA / MVA?" term={glossaryBySlug['kva-mva-rating']} />
-          )}
+      {/* Interactive 7-Stage Electricity Ecosystem */}
+      {sector.slug === 'indian-transformer' && <GridVoltageDiagram />}
+
+      {/* 3 & 4. Buyers & Demand Strip (visually distinct from lead cards) */}
+      <section className="bento-strip">
+        <div className="bento-strip-col">
+          <div className="eyebrow" style={{ marginBottom: '0.45rem' }}>
+            <Users size={13} aria-hidden="true" /> 03 · Who buys these products?
+          </div>
+          <div className="tag-row">
+            {[
+              'Central & State Utilities (DISCOMs)',
+              'Solar & Wind Developers',
+              'Substation EPC Contractors',
+              'Hyperscale Data Centres',
+              'Railways & Metros',
+              'Steel, Cement & Heavy Industry',
+            ].map((buyer) => (
+              <span className="tag-chip" key={buyer}>
+                {buyer}
+              </span>
+            ))}
+          </div>
         </div>
-        <p className="guide-lead" style={{ fontSize: '0.96rem' }}>
-          {analysis.understand_industry?.summary ?? sector.summary}
-        </p>
-        <ExpandableCard
-          title="Read deeper industry context"
-          subtitle="Additional structural notes and takeaways"
-        >
-          <p className="guide-detail-text">{analysis.understand_industry?.details}</p>
-          <ul className="clean-list">
-            {(analysis.understand_industry?.bullets ?? []).map((item) => (
-              <li key={item}>{item}</li>
+
+        <div className="bento-strip-col">
+          <div className="eyebrow" style={{ marginBottom: '0.45rem' }}>
+            <TrendingUp size={13} aria-hidden="true" /> 04 · Why does demand exist?
+          </div>
+          <ul className="clean-list" style={{ fontSize: '0.84rem' }}>
+            {analysis.growth_drivers.slice(0, 3).map((driver) => (
+              <li key={driver}>{driver}</li>
             ))}
           </ul>
-        </ExpandableCard>
+        </div>
       </section>
 
+      {/* 5 & 6. Segments + Business Opportunities Highlight */}
+      <section className="bento-split">
+        <article className="bento-side-card">
+          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+            05 · Which segments exist?
+          </span>
+          <h3>Click any segment to inspect in context</h3>
+          <div className="bento-seg-list">
+            {segments.map((seg) => (
+              <button
+                key={seg.id}
+                type="button"
+                className="bento-seg-row"
+                onClick={() => onSelectSegment(seg.id)}
+              >
+                <span>
+                  <strong>{seg.name}</strong>
+                  <small>{seg.voltage_band}</small>
+                </span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </article>
+
+        <article className="bento-lead-card is-tinted">
+          <span className="eyebrow" style={{ marginBottom: '0.35rem', display: 'block' }}>
+            <Sparkles size={13} aria-hidden="true" /> 06 · Where are the business opportunities?
+          </span>
+          <h3>Niches, localization &amp; aftermarket services</h3>
+          <ul className="clean-list" style={{ fontSize: '0.86rem', marginBottom: 'var(--space-4)' }}>
+            {analysis.opportunities.slice(0, 4).map((opp) => (
+              <li key={opp}>{opp}</li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => onSwitchTab('opportunities')}
+          >
+            Explore Entry Barriers &amp; Opportunities <ArrowRight size={15} aria-hidden="true" />
+          </button>
+        </article>
+      </section>
+
+      {/* Visible Plain-Language Key Terms (Never hidden only in tooltips) */}
+      {visibleTerms.length > 0 && (
+        <section>
+          <ExpandableCard
+            title="Plain-Language Key Terms (CRGO, OLTC, MVA, HVDC, EBITDA, ROCE)"
+            subtitle="Visible explanations — no finance or engineering background needed"
+          >
+            <div className="terms-inline-grid">
+              {visibleTerms.map((term) => (
+                <div key={term.slug} className="barrier-qa-card">
+                  <h4>{term.term}</h4>
+                  <p style={{ marginBottom: '0.35rem' }}>{term.simple_explanation}</p>
+                  {term.example && (
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{term.example}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </ExpandableCard>
+        </section>
+      )}
+
+      {/* Optional Quick Learning Checkpoints */}
       {(analysis.learning_checkpoints?.length ?? 0) > 0 && (
         <section id="learning-checkpoints">
           <ExpandableCard
             title="Optional: Quick Learning Checkpoints"
-            subtitle="Test your understanding with short explanations — skip anytime"
+            subtitle="Test your understanding with instant plain-English explanations"
           >
             <LearningCheckpoints items={analysis.learning_checkpoints ?? []} />
           </ExpandableCard>

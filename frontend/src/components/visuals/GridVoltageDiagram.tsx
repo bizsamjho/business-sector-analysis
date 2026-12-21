@@ -1,119 +1,170 @@
-/** Educational conceptual visual illustrating voltage step-up & step-down across the grid.
- * Desktop/tablet renders a crisp horizontal SVG; mobile renders a readable vertical flow.
- * Purely structural — no fabricated numeric figures are displayed.
+import { useState } from 'react';
+
+/** Interactive 7-stage Electricity Ecosystem explorer:
+ * Power Generation → Step-up Transformer → High-voltage Transmission → Substation →
+ * Step-down Transformer → Distribution → End Users
  */
 
-const FLOW_NODES = [
-  { label: 'Power Plant', sub: 'Generates AC electricity', variant: 'neutral' },
-  { label: 'Step-Up Transformer', sub: 'Raises voltage for travel', variant: 'up' },
-  { label: 'Transmission Lines', sub: 'Moves power with lower loss', variant: 'neutral' },
-  { label: 'Step-Down Transformer', sub: 'Lowers voltage for safe use', variant: 'down' },
-  { label: 'End Users', sub: 'Homes, hospitals & factories', variant: 'neutral' },
-] as const;
+interface EcosystemStage {
+  id: string;
+  step: number;
+  shortTitle: string;
+  title: string;
+  badge: string;
+  whatHappens: string;
+  whyTransformerNeeded: string;
+  voltageEffect: string;
+  participants: string;
+}
+
+const STAGES: EcosystemStage[] = [
+  {
+    id: 'generation',
+    step: 1,
+    shortTitle: 'Power Generation',
+    title: 'Power Generation Plants',
+    badge: 'Source',
+    whatHappens: 'Thermal, hydro, nuclear, solar, or wind stations generate electricity at medium plant voltages.',
+    whyTransformerNeeded: 'Raw generator voltage is too low to travel hundreds of kilometres without losing large amounts of energy as heat.',
+    voltageEffect: 'Prepares electricity to enter a Step-Up Transformer immediately outside the plant.',
+    participants: 'Power generators (Gencos), solar/wind IPPs, captive plants.',
+  },
+  {
+    id: 'step-up',
+    step: 2,
+    shortTitle: 'Step-Up Transformer',
+    title: 'Step-Up Power Transformer',
+    badge: 'Transformer',
+    whatHappens: 'Generator Step-Up (GSU) or Inverter-Duty Transformers boost voltage sharply using electromagnetic induction.',
+    whyTransformerNeeded: 'Higher voltage lets the same power flow with much lower electrical current, slashing heat loss in overhead lines.',
+    voltageEffect: 'Voltage rises sharply (e.g., into 132 kV–765 kV transmission range).',
+    participants: 'Power transformer OEMs, solar IDT makers, testing labs.',
+  },
+  {
+    id: 'transmission',
+    step: 3,
+    shortTitle: 'HV Transmission',
+    title: 'High-Voltage Transmission Lines',
+    badge: 'Corridor',
+    whatHappens: 'Electricity travels across states and regions on tall steel towers or HVDC bulk corridors.',
+    whyTransformerNeeded: 'Without step-up transformers at the start and step-down units ahead, long-distance transmission would be uneconomical.',
+    voltageEffect: 'Maintains extra-high voltage across long distances to keep losses low.',
+    participants: 'Central & state transmission utilities (PGCIL, STUs), EPC contractors.',
+  },
+  {
+    id: 'substation',
+    step: 4,
+    shortTitle: 'Substation',
+    title: 'Regional Grid Substation',
+    badge: 'Hub',
+    whatHappens: 'Auto-transformers, switchgear, and instrument transformers (CT/PT) interconnect corridors and monitor faults.',
+    whyTransformerNeeded: 'Bridges different transmission voltage tiers and safely measures current/voltage for protection relays.',
+    voltageEffect: 'Interconnects and begins stepping transmission voltages down toward regional levels.',
+    participants: 'Grid OEMs, switchgear & CT/PT makers, substation EPCs.',
+  },
+  {
+    id: 'step-down',
+    step: 5,
+    shortTitle: 'Step-Down Transformer',
+    title: 'Step-Down Distribution Transformer',
+    badge: 'Transformer',
+    whatHappens: 'Pole-mounted, pad-mounted, or indoor dry-type units drop medium voltage down to safe everyday levels.',
+    whyTransformerNeeded: 'High-voltage lines would destroy household appliances and create severe safety hazards inside buildings.',
+    voltageEffect: 'Voltage drops cleanly to usable local levels (e.g., 11 kV / 33 kV → 415 V / 230 V).',
+    participants: 'Distribution & dry-type transformer manufacturers, DISCOMs.',
+  },
+  {
+    id: 'distribution',
+    step: 6,
+    shortTitle: 'Distribution',
+    title: 'Local Distribution Network',
+    badge: 'Last Mile',
+    whatHappens: 'Overhead feeders and underground cables carry safe stepped-down power across neighbourhoods and industrial parks.',
+    whyTransformerNeeded: 'Distribution transformers sit along every feeder; BEE star ratings help utilities cut continuous no-load losses.',
+    voltageEffect: 'Delivers regulated low-voltage power stabilized by tap changers (OCTC/OLTC).',
+    participants: 'State DISCOMs, private utilities, electrical contractors.',
+  },
+  {
+    id: 'end-users',
+    step: 7,
+    shortTitle: 'End Users',
+    title: 'Homes, Data Centres, Rail & Industry',
+    badge: 'Demand',
+    whatHappens: 'Electricity powers household sockets, hospital equipment, AI data halls, steel furnaces, and electric trains.',
+    whyTransformerNeeded: 'Different end users require specialized transformers — fire-safe dry-type indoors, traction units for rail, furnace units for steel.',
+    voltageEffect: 'Consumed safely at exact application-specific voltage and current.',
+    participants: 'Consumers, data-centre operators, Indian Railways, factories.',
+  },
+];
 
 export function GridVoltageDiagram() {
+  const [selectedId, setSelectedId] = useState<string>('step-up');
+  const active = STAGES.find((s) => s.id === selectedId) ?? STAGES[1];
+
   return (
-    <div className="visual-frame">
-      <div className="eyebrow" style={{ marginBottom: '0.75rem' }}>
-        <span className="eyebrow-dot" aria-hidden="true" />
-        Conceptual Grid Flow
+    <div className="visual-frame" style={{ margin: 0 }}>
+      <div className="card-top-row" style={{ flexWrap: 'wrap', marginBottom: '0.85rem' }}>
+        <div className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          Electricity Ecosystem · Select any stage to explore
+        </div>
+        <span className="claim-badge claim-fact">Interactive Diagram</span>
       </div>
 
-      {/* Desktop / tablet crisp horizontal diagram */}
-      <div className="grid-svg-desktop">
-        <svg
-          viewBox="0 0 820 175"
-          role="img"
-          aria-label="Power flows from generation plant to step-up transformer, high-voltage transmission lines, step-down transformers, and finally homes and factories."
-          style={{ width: '100%', height: 'auto' }}
-        >
-          <rect x="0" y="0" width="820" height="175" rx="10" fill="#f6f5ef" />
-
-          {/* Directional arrows */}
-          <line x1="145" y1="82" x2="180" y2="82" stroke="#154334" strokeWidth="2.5" strokeDasharray="4 4" />
-          <polygon points="180,76 190,82 180,88" fill="#154334" />
-
-          <line x1="312" y1="82" x2="347" y2="82" stroke="#154334" strokeWidth="3" />
-          <polygon points="347,76 357,82 347,88" fill="#154334" />
-
-          <line x1="478" y1="82" x2="512" y2="82" stroke="#154334" strokeWidth="3" />
-          <polygon points="512,76 522,82 512,88" fill="#154334" />
-
-          <line x1="644" y1="82" x2="678" y2="82" stroke="#265f48" strokeWidth="2.5" strokeDasharray="4 4" />
-          <polygon points="678,76 688,82 678,88" fill="#265f48" />
-
-          {/* Node 1 */}
-          <rect x="20" y="42" width="125" height="80" rx="10" fill="#fbfbf7" stroke="#c5cac0" />
-          <text x="82.5" y="75" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="13" fontWeight="600" fill="#1c2823">
-            Power Plant
-          </text>
-          <text x="82.5" y="96" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="10" fill="#56635b">
-            Generates AC
-          </text>
-
-          {/* Node 2 */}
-          <rect x="190" y="34" width="122" height="96" rx="10" fill="#e2eee5" stroke="#154334" strokeWidth="1.5" />
-          <text x="251" y="64" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="9.5" fill="#1b4c34">
-            TRANSFORMER
-          </text>
-          <text x="251" y="84" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="13" fontWeight="700" fill="#154334">
-            Step-Up
-          </text>
-          <text x="251" y="106" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="10.5" fill="#265f48">
-            Raises voltage
-          </text>
-
-          {/* Node 3 */}
-          <rect x="357" y="42" width="121" height="80" rx="10" fill="#fbfbf7" stroke="#c5cac0" />
-          <text x="417.5" y="75" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="13" fontWeight="600" fill="#1c2823">
-            Transmission
-          </text>
-          <text x="417.5" y="96" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="10" fill="#56635b">
-            Lower line loss
-          </text>
-
-          {/* Node 4 */}
-          <rect x="522" y="34" width="122" height="96" rx="10" fill="#faf0d8" stroke="#8f6019" strokeWidth="1.5" />
-          <text x="583" y="64" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="9.5" fill="#6d490f">
-            TRANSFORMER
-          </text>
-          <text x="583" y="84" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="13" fontWeight="700" fill="#6d490f">
-            Step-Down
-          </text>
-          <text x="583" y="106" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="10.5" fill="#6d490f">
-            Lowers voltage
-          </text>
-
-          {/* Node 5 */}
-          <rect x="688" y="42" width="112" height="80" rx="10" fill="#fbfbf7" stroke="#c5cac0" />
-          <text x="744" y="75" textAnchor="middle" fontFamily="DM Sans, sans-serif" fontSize="13" fontWeight="600" fill="#1c2823">
-            End Users
-          </text>
-          <text x="744" y="96" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="10" fill="#56635b">
-            Safe usable power
-          </text>
-        </svg>
+      {/* Interactive 7-Stage Visual Flow */}
+      <div className="ecosystem-rail" role="tablist" aria-label="Electricity ecosystem stages">
+        {STAGES.map((stage) => {
+          const isSelected = stage.id === active.id;
+          const isTransformer = stage.badge === 'Transformer';
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`eco-stage-pill ${isTransformer ? 'is-transformer' : ''} ${isSelected ? 'active' : ''}`}
+              onClick={() => setSelectedId(stage.id)}
+            >
+              <span className="eco-stage-num">0{stage.step}</span>
+              <span className="eco-stage-title">{stage.shortTitle}</span>
+              <span className="eco-stage-badge">{stage.badge}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Mobile crisp vertical flow */}
-      <ol className="grid-flow-mobile" aria-label="Power grid voltage flow steps">
-        {FLOW_NODES.map((node, index) => (
-          <li key={node.label} className={`grid-flow-step variant-${node.variant}`}>
-            <span className="grid-flow-index" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <div>
-              <div className="grid-flow-label">{node.label}</div>
-              <div className="grid-flow-sub">{node.sub}</div>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {/* Selected Stage Deep Explanation */}
+      <div className="vc-detail-box" role="tabpanel" aria-label={active.title}>
+        <div className="card-top-row" style={{ flexWrap: 'wrap', marginBottom: '0.6rem' }}>
+          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>
+            0{active.step}. {active.title}
+          </h3>
+          <span className="tag-chip">{active.badge}</span>
+        </div>
+
+        <div className="two-col-grid" style={{ gap: 'var(--space-3)' }}>
+          <div className="barrier-qa-card">
+            <h4>What happens here</h4>
+            <p>{active.whatHappens}</p>
+          </div>
+          <div className="barrier-qa-card">
+            <h4>Why the transformer is needed</h4>
+            <p>{active.whyTransformerNeeded}</p>
+          </div>
+          <div className="barrier-qa-card">
+            <h4>What voltage change achieves</h4>
+            <p>{active.voltageEffect}</p>
+          </div>
+          <div className="barrier-qa-card">
+            <h4>Who participates</h4>
+            <p>{active.participants}</p>
+          </div>
+        </div>
+      </div>
 
       <p className="visual-caption">
-        <strong>What to understand from this diagram:</strong> Transformers do not create
-        electricity — they sit at key handoff points along the grid to raise voltage for
-        long-distance travel and lower it safely before reaching homes, hospitals, and factories.
+        <strong>Beginner takeaway:</strong> Transformers do not create electricity — they act as
+        essential voltage gateways at multiple points between power plants and your wall socket.
       </p>
     </div>
   );

@@ -67,7 +67,7 @@ def test_sector_list_and_transformer_detail() -> None:
     assert len(analysis["entry_barriers"]) == 9
     assert len(analysis["transformer_types"]) >= 8
     assert len(analysis["components"]) >= 8
-    assert len(analysis["manufacturing_process"]) == 7
+    assert len(analysis["manufacturing_process"]) == 9
     assert len(analysis["testing_standards"]) >= 8
     assert len(analysis["applications"]) >= 8
     assert len(analysis["ecosystem_player_groups"]) >= 4

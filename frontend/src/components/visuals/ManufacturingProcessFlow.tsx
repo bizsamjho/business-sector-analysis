@@ -26,10 +26,10 @@ export function ManufacturingProcessFlow({
       <div className="visual-frame" style={{ margin: 0 }}>
         <div className="eyebrow" style={{ marginBottom: '0.85rem' }}>
           <span className="eyebrow-dot" aria-hidden="true" />
-          7-Step Factory Process Flow · Select any step
+          {stages.length}-Step Factory Process Flow · Select any step
         </div>
 
-        <div className="mfg-stepper" role="tablist" aria-label="Manufacturing process steps">
+        <div className="mfg-stepper mfg-stepper-9" role="tablist" aria-label="Manufacturing process steps">
           {stages.map((stage) => {
             const isSelected = stage.step === active.step;
             return (

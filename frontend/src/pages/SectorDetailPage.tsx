@@ -1,10 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Compass, GitBranch, Layers, ShieldAlert, Wrench } from 'lucide-react';
+import {
+  ArrowLeft,
+  Briefcase,
+  Compass,
+  GitBranch,
+  Layers,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
 import { DeepResearchTab } from '../components/explorer/DeepResearchTab';
 import { HowItWorksTab } from '../components/explorer/HowItWorksTab';
 import { OverviewTab } from '../components/explorer/OverviewTab';
 import { SectorHero } from '../components/explorer/SectorHero';
+import { SegmentsTab } from '../components/explorer/SegmentsTab';
 import { TabStepFooter, type ExplorerStep } from '../components/explorer/TabStepFooter';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { ClaimBadge } from '../components/ui/ClaimBadge';
@@ -19,35 +28,56 @@ import { fetchGlossary } from '../services/glossaryApi';
 import { fetchSectorDetail } from '../services/sectorsApi';
 import type { AudienceMode, GlossaryTerm } from '../types/api';
 
-type ExplorerTab = 'overview' | 'hierarchy' | 'barriers' | 'how-it-works' | 'deep-dive';
+type ExplorerTab =
+  | 'understand'
+  | 'hierarchy'
+  | 'segments'
+  | 'how-it-works'
+  | 'business'
+  | 'opportunities';
 
 const TABS: (ExplorerStep & { id: ExplorerTab; icon: typeof Compass })[] = [
-  { id: 'overview', label: 'Overview', hint: 'Big picture', icon: Compass },
-  { id: 'hierarchy', label: 'Hierarchy', hint: 'Where it fits', icon: GitBranch },
-  { id: 'barriers', label: 'Entry Barriers', hint: 'Moats & openings', icon: ShieldAlert },
-  { id: 'how-it-works', label: 'How It Works', hint: 'Diagrams & build', icon: Wrench },
-  { id: 'deep-dive', label: 'Deep Research', hint: 'Economics & sources', icon: Layers },
+  { id: 'understand', label: 'Understand', hint: '6-question overview', icon: Compass },
+  { id: 'hierarchy', label: 'Explore the industry', hint: 'Hierarchy & taxonomy', icon: GitBranch },
+  { id: 'segments', label: 'Explore segments', hint: '4 core categories', icon: Layers },
+  { id: 'how-it-works', label: 'See how it works', hint: 'Architecture & build', icon: Wrench },
+  { id: 'business', label: 'Understand the business', hint: 'Money, costs & ratios', icon: Briefcase },
+  { id: 'opportunities', label: 'Discover opportunities', hint: 'Barriers & outlook', icon: Sparkles },
 ];
 
-const VALID_TABS = new Set<string>(TABS.map((t) => t.id));
+const TAB_ALIASES: Record<string, ExplorerTab> = {
+  understand: 'understand',
+  overview: 'understand',
+  hierarchy: 'hierarchy',
+  segments: 'segments',
+  'how-it-works': 'how-it-works',
+  business: 'business',
+  'deep-dive': 'business',
+  opportunities: 'opportunities',
+  barriers: 'opportunities',
+};
 
 const HASH_TO_TAB: Record<string, ExplorerTab> = {
-  'understand-industry': 'overview',
+  'understand-industry': 'understand',
+  'learning-checkpoints': 'understand',
   'industry-classification': 'hierarchy',
-  'entry-barriers': 'barriers',
+  'segment-comparison': 'segments',
   'how-it-works': 'how-it-works',
-  'transformer-types': 'how-it-works',
+  'follow-the-product': 'how-it-works',
   components: 'how-it-works',
+  'transformer-types': 'how-it-works',
   'manufacturing-process': 'how-it-works',
-  'raw-materials-costs': 'deep-dive',
-  'value-chain': 'deep-dive',
-  applications: 'deep-dive',
-  'major-players': 'deep-dive',
-  'financial-performance': 'deep-dive',
-  'demand-opportunities': 'deep-dive',
-  'emerging-trends': 'deep-dive',
-  'risks-outlook': 'deep-dive',
-  sources: 'deep-dive',
+  'raw-materials-costs': 'business',
+  'follow-the-money': 'business',
+  'value-chain': 'business',
+  'major-players': 'business',
+  applications: 'business',
+  'financial-performance': 'business',
+  'entry-barriers': 'opportunities',
+  'demand-opportunities': 'opportunities',
+  'emerging-trends': 'opportunities',
+  'risks-outlook': 'opportunities',
+  sources: 'opportunities',
 };
 
 export function SectorDetailPage() {
@@ -57,8 +87,8 @@ export function SectorDetailPage() {
   const [audience, setAudience] = useState<AudienceMode>('beginner');
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
 
-  const rawTab = searchParams.get('tab') ?? 'overview';
-  const activeTab: ExplorerTab = VALID_TABS.has(rawTab) ? (rawTab as ExplorerTab) : 'overview';
+  const rawTab = searchParams.get('tab') ?? 'understand';
+  const activeTab: ExplorerTab = TAB_ALIASES[rawTab] ?? 'understand';
 
   const sectorState = useAsyncData((signal) => fetchSectorDetail(slug, signal), [slug]);
   const glossaryState = useAsyncData((signal) => fetchGlossary({ sector: slug }, signal), [slug]);
@@ -74,12 +104,13 @@ export function SectorDetailPage() {
   }, [glossaryState.data]);
 
   const setTab = (next: string, scrollToBar = false) => {
-    if (!VALID_TABS.has(next)) return;
+    const mapped = TAB_ALIASES[next];
+    if (!mapped) return;
     const params = new URLSearchParams(searchParams);
-    if (next === 'overview') {
+    if (mapped === 'understand') {
       params.delete('tab');
     } else {
-      params.set('tab', next);
+      params.set('tab', mapped);
     }
     setSearchParams(params, { replace: false });
     if (scrollToBar) {
@@ -92,14 +123,13 @@ export function SectorDetailPage() {
     }
   };
 
-  // Honor legacy or insight URL hash anchors cleanly by syncing the owning tab.
   useEffect(() => {
     if (!hash) return;
     const id = hash.replace('#', '');
     const targetTab = HASH_TO_TAB[id];
     if (targetTab && targetTab !== activeTab) {
       const params = new URLSearchParams(searchParams);
-      if (targetTab === 'overview') params.delete('tab');
+      if (targetTab === 'understand') params.delete('tab');
       else params.set('tab', targetTab);
       setSearchParams(params, { replace: true });
     }
@@ -124,7 +154,7 @@ export function SectorDetailPage() {
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            { label: 'Explore Sectors', to: '/sectors' },
+            { label: 'Industries', to: '/sectors' },
             { label: 'Industry Unavailable' },
           ]}
         />
@@ -152,11 +182,16 @@ export function SectorDetailPage() {
 
   return (
     <>
-      <SectorHero sector={sector} audience={audience} onAudienceChange={setAudience} />
+      <SectorHero
+        sector={sector}
+        audience={audience}
+        onAudienceChange={setAudience}
+        onStartExploring={() => setTab('segments', true)}
+      />
 
       <div id="explorer-tabs-anchor" className="explorer-tabs-bar">
         <div className="container">
-          <div className="explorer-tabs" role="tablist" aria-label="Industry explorer stages">
+          <div className="explorer-tabs" role="tablist" aria-label="Guided exploration stages">
             {TABS.map((tab, index) => {
               const Icon = tab.icon;
               const isSelected = activeTab === tab.id;
@@ -182,7 +217,7 @@ export function SectorDetailPage() {
       </div>
 
       <div className="container explorer-content-area">
-        {activeTab === 'overview' && (
+        {activeTab === 'understand' && (
           <OverviewTab
             sector={sector}
             glossaryBySlug={glossaryBySlug}
@@ -192,7 +227,7 @@ export function SectorDetailPage() {
         )}
 
         {activeTab === 'hierarchy' && (
-          <div role="tabpanel" aria-label="Hierarchy" className="explorer-stack">
+          <div role="tabpanel" aria-label="Explore the industry" className="explorer-stack">
             <section id="industry-classification">
               <div className="guide-section-head">
                 <div>
@@ -225,13 +260,25 @@ export function SectorDetailPage() {
           </div>
         )}
 
-        {activeTab === 'barriers' && (
-          <div role="tabpanel" aria-label="Entry Barriers" className="explorer-stack">
+        {activeTab === 'segments' && (
+          <SegmentsTab sector={sector} onSelectSegment={(id) => setSelectedSegmentId(id)} />
+        )}
+
+        {activeTab === 'how-it-works' && (
+          <HowItWorksTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
+        )}
+
+        {activeTab === 'business' && (
+          <DeepResearchTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
+        )}
+
+        {activeTab === 'opportunities' && (
+          <div role="tabpanel" aria-label="Discover opportunities" className="explorer-stack">
             <section id="entry-barriers">
               <div className="guide-section-head">
                 <div>
                   <div className="eyebrow">Competitive Moats &amp; Entrant Openings</div>
-                  <h2>Entry Barriers Across Ecosystem Segments</h2>
+                  <h2>Entry Barriers vs. Business Opportunities</h2>
                 </div>
                 <ClaimBadge type="interpretation" />
               </div>
@@ -242,15 +289,51 @@ export function SectorDetailPage() {
                 onInspectSegment={(segId) => setSelectedSegmentId(segId)}
               />
             </section>
+
+            <section id="demand-opportunities" className="guide-section">
+              <div className="guide-section-head">
+                <div>
+                  <div className="eyebrow">Growth, Trends &amp; Outlook</div>
+                  <h2>Demand Drivers, Emerging Tech &amp; Future Outlook</h2>
+                </div>
+                <ClaimBadge type="assumption" />
+              </div>
+              <div className="two-col-grid" style={{ marginBottom: 'var(--space-4)' }}>
+                <div className="info-panel">
+                  <h3>Growth Opportunities</h3>
+                  <ul className="clean-list">
+                    {analysis.opportunities.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="info-panel">
+                  <h3>Risks &amp; Bottlenecks</h3>
+                  <ul className="clean-list">
+                    {analysis.risks.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              {(analysis.emerging_trends?.length ?? 0) > 0 && (
+                <div className="trends-grid">
+                  {(analysis.emerging_trends ?? []).map((trend) => (
+                    <article key={trend.title} className="info-panel">
+                      <div className="card-top-row" style={{ marginBottom: '0.4rem' }}>
+                        <span className="tag-chip">{trend.category}</span>
+                        <ClaimBadge type={trend.claim_type} />
+                      </div>
+                      <h3>{trend.title}</h3>
+                      <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+                        {trend.summary}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
-        )}
-
-        {activeTab === 'how-it-works' && (
-          <HowItWorksTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
-        )}
-
-        {activeTab === 'deep-dive' && (
-          <DeepResearchTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
         )}
 
         <TabStepFooter
@@ -265,7 +348,7 @@ export function SectorDetailPage() {
         allSegments={segments}
         onSelectSegment={(id) => setSelectedSegmentId(id)}
         onClose={() => setSelectedSegmentId(null)}
-        onJumpToBarriers={() => setTab('barriers', true)}
+        onJumpToBarriers={() => setTab('opportunities', true)}
       />
     </>
   );

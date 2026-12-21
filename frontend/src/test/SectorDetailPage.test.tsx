@@ -224,20 +224,20 @@ describe('SectorDetailPage Interactive Explorer', () => {
     expect(
       await screen.findByRole('heading', { name: 'Indian Transformer Industry' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Voltage-control hardware/i)).toBeInTheDocument();
+    expect(screen.getByText(/The voltage backbone of modern electricity/i)).toBeInTheDocument();
 
-    // Clicking a segment card opens the in-context drawer
+    // Clicking a segment row on Understand opens the in-context drawer
     await user.click(screen.getByRole('button', { name: /Power Transformers/i }));
     const drawer = await screen.findByRole('dialog', { name: /Power Transformers detailed profile/i });
     expect(drawer).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Close segment details/i }));
 
-    // Switch to Hierarchy tab
-    await user.click(screen.getByRole('tab', { name: /Hierarchy/i }));
+    // Switch to Explore the industry (Hierarchy tab)
+    await user.click(screen.getByRole('tab', { name: /Explore the industry/i }));
     expect(await screen.findByRole('tree')).toBeInTheDocument();
 
-    // Switch to Entry Barriers heatmap tab and filter
-    await user.click(screen.getByRole('tab', { name: /Entry Barriers/i }));
+    // Switch to Discover opportunities (Entry Barriers heatmap tab and filter)
+    await user.click(screen.getByRole('tab', { name: /Discover opportunities/i }));
     expect(
       await screen.findByRole('heading', { name: 'Repair & Diagnostics' }),
     ).toBeInTheDocument();
@@ -247,8 +247,8 @@ describe('SectorDetailPage Interactive Explorer', () => {
       screen.getByRole('heading', { name: 'Power Transformers (132–765 kV)' }),
     ).toBeInTheDocument();
 
-    // Switch to Deep Research & toggle Analyst View
-    await user.click(screen.getByRole('tab', { name: /Deep Research/i }));
+    // Switch to Understand the business & toggle Analyst View
+    await user.click(screen.getByRole('tab', { name: /Understand the business/i }));
     expect(screen.queryByText(/EBIT divided by Capital Employed/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/EBIT divided by Capital Employed/i)).toBeInTheDocument();

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BarrierLevel, SegmentProfile } from '../../types/api';
+import { SegmentIllustration } from './SegmentIllustration';
 
 const BARRIER_LABEL: Record<BarrierLevel, string> = {
   low: 'Low Entry Barrier',
@@ -116,6 +117,9 @@ export function SegmentDetailDrawer({
         )}
 
         <div className="drawer-body">
+          <div className="segment-card-illus" style={{ marginBottom: 0 }}>
+            <SegmentIllustration variant={segment.id} compact />
+          </div>
           <p className="guide-lead" style={{ marginBottom: 'var(--space-2)' }}>
             {segment.plain_summary}
           </p>
