@@ -954,7 +954,7 @@ a.sector-card:hover {
 }
 
 .data-table tbody tr:nth-child(even) {
-  background: #fbfbf8;
+  background: var(--bg-subtle);
 }
 
 .data-table tbody tr:hover {
