@@ -135,5 +135,8 @@ def build_summary(detail: SectorDetail) -> SectorSummary:
 def extract_insights(sectors: list[SectorDetail]) -> list[SectorInsight]:
     insights: list[SectorInsight] = []
     for sector in sectors:
-        insights.extend(sector.analysis.insights)
+        for insight in sector.analysis.insights:
+            insights.append(
+                insight.model_copy(update={"sector_slug": insight.sector_slug or sector.slug})
+            )
     return insights

@@ -52,6 +52,15 @@ const mockDetail = {
       claim_type: 'fact',
       bullets: ['Power transformers'],
     },
+    at_a_glance: [
+      {
+        id: 'what',
+        label: 'What is it?',
+        value: 'Voltage-control hardware',
+        detail: 'Steps AC voltage up or down.',
+        icon: 'factory',
+      },
+    ],
     hierarchy_tree: {
       id: 'industrials',
       name: 'Industrials',
@@ -238,8 +247,8 @@ describe('SectorDetailPage Interactive Explorer', () => {
       screen.getByRole('heading', { name: 'Power Transformers (132–765 kV)' }),
     ).toBeInTheDocument();
 
-    // Switch to Deep Dive & toggle Analyst View
-    await user.click(screen.getByRole('tab', { name: /Deep Dive/i }));
+    // Switch to Deep Research & toggle Analyst View
+    await user.click(screen.getByRole('tab', { name: /Deep Research/i }));
     expect(screen.queryByText(/EBIT divided by Capital Employed/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/EBIT divided by Capital Employed/i)).toBeInTheDocument();

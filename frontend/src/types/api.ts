@@ -6,6 +6,20 @@ export type BarrierLevel = 'low' | 'medium' | 'high' | 'very_high';
 export type BarrierScore = 1 | 2 | 3 | 4;
 export type AudienceMode = 'beginner' | 'analyst';
 
+export interface AtAGlanceItem {
+  id: string;
+  label: string;
+  value: string;
+  detail: string;
+  icon: string;
+}
+
+export interface EcosystemStep {
+  role: string;
+  title: string;
+  description: string;
+}
+
 export interface HierarchyNode {
   id: string;
   name: string;
@@ -221,6 +235,7 @@ export interface SectorInsight {
   title: string;
   summary: string;
   section_anchor: string;
+  sector_slug?: string;
   audience: 'beginner' | 'analyst' | 'both';
   claim_type: ClaimType;
 }
@@ -236,6 +251,9 @@ export interface SectorAnalysis {
   sources: SourceReference[];
   data_note: string;
   understand_industry?: ClaimBlock | null;
+  at_a_glance?: AtAGlanceItem[];
+  ecosystem_flow?: EcosystemStep[];
+  visual_key?: string | null;
   industry_classification?: IndustryClassification | null;
   hierarchy_tree?: HierarchyNode | null;
   segment_profiles?: SegmentProfile[];

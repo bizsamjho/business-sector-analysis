@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Factory, Globe2, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { PlannedSectorCard, PublishedSectorCard } from '../components/sectors/SectorCard';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { EmptyState, ErrorState, LoadingCards } from '../components/ui/States';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { fetchSectorCatalog, type SectorQueryParams } from '../services/sectorsApi';
 
 export function SectorsPage() {
-  useDocumentTitle('Explore Sectors');
+  useDocumentTitle('Explore Industries');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [region, setRegion] = useState('');
@@ -37,29 +37,29 @@ export function SectorsPage() {
   return (
     <div className="container">
       <section className="page-header-block">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Explore Sectors' }]} />
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Explore Industries' }]} />
         <div className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
-          Sector Explorer
+          Industry Explorer
         </div>
         <h1>Explore industries from the ground up</h1>
         <p className="section-subtitle">
-          Browse published sector field guides designed for both first-time learners and experienced
+          Browse interactive industry guides designed for both first-time learners and experienced
           researchers. Filter by region, category, or keyword.
         </p>
       </section>
 
       <section className="page-band">
-        <div className="filter-toolbar" role="search" aria-label="Filter sector guides">
+        <div className="filter-toolbar" role="search" aria-label="Filter industry guides">
           <div className="filter-input-wrap">
             <Search size={16} color="var(--text-muted)" aria-hidden="true" />
             <label htmlFor="sector-search" className="sr-only">
-              Search sectors
+              Search industries
             </label>
             <input
               id="sector-search"
               type="search"
-              placeholder="Search by industry, trend, or topic…"
+              placeholder="Search by industry, hierarchy, trend, or topic…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -102,11 +102,11 @@ export function SectorsPage() {
           </select>
 
           <label htmlFor="sector-sort" className="sr-only">
-            Sort sectors
+            Sort industries
           </label>
           <select
             id="sector-sort"
-            aria-label="Sort sectors"
+            aria-label="Sort industries"
             className="filter-select"
             value={sort}
             onChange={(event) => setSort(event.target.value as NonNullable<SectorQueryParams['sort']>)}
@@ -119,7 +119,7 @@ export function SectorsPage() {
           </select>
         </div>
 
-        {catalog.loading && <LoadingCards count={3} label="Loading sectors…" />}
+        {catalog.loading && <LoadingCards count={3} label="Loading industries…" />}
 
         {catalog.error && (
           <ErrorState message={catalog.error.message} onRetry={catalog.reload} />
@@ -127,7 +127,7 @@ export function SectorsPage() {
 
         {!catalog.loading && !catalog.error && (catalog.data?.items.length ?? 0) === 0 && (
           <EmptyState
-            title="No published sectors match your filters"
+            title="No published industries match your filters"
             description="Try clearing your search keyword or selecting all categories and regions."
             actionLabel="Reset filters"
             onAction={resetFilters}
@@ -136,81 +136,13 @@ export function SectorsPage() {
 
         {!catalog.loading && !catalog.error && (catalog.data?.items.length ?? 0) > 0 && (
           <div className={catalog.data?.items.length === 1 ? 'sector-single-wrap' : 'sector-grid'}>
-            {catalog.data?.items.map((sector) => {
-              const isSingle = catalog.data?.items.length === 1;
-              return (
-                <Link
-                  key={sector.id}
-                  to={`/sectors/${sector.slug}`}
-                  className={`sector-card ${isSingle ? 'sector-card-featured' : ''}`}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                    <div className="card-top-row">
-                      <span className="card-icon" aria-hidden="true">
-                        <Factory size={20} />
-                      </span>
-                      <span className="claim-badge claim-fact">Published</span>
-                    </div>
-
-                    <div>
-                      <div className="hierarchy-path-pill" style={{ marginBottom: '0.3rem' }}>
-                        {sector.macro_sector
-                          ? `${sector.macro_sector} · ${sector.parent_sector} · ${sector.industry_group}`
-                          : sector.category}
-                      </div>
-                      <h3 style={isSingle ? { fontSize: '1.55rem' } : undefined}>{sector.name}</h3>
-                    </div>
-
-                    <p>{sector.summary}</p>
-
-                    {sector.why_it_matters && (
-                      <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                        <strong style={{ color: 'var(--text-secondary)' }}>Why it matters:</strong>{' '}
-                        {sector.why_it_matters}
-                      </p>
-                    )}
-
-                    <div className="sector-card-meta">
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <Globe2 size={14} aria-hidden="true" /> {sector.region}
-                      </span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <Clock size={14} aria-hidden="true" /> {sector.reading_time_minutes} min
-                      </span>
-                      {sector.last_reviewed_date && <span>Reviewed {sector.last_reviewed_date}</span>}
-                    </div>
-
-                    <span className="sector-card-cta">
-                      Read 15-section guide <ArrowRight size={15} aria-hidden="true" />
-                    </span>
-                  </div>
-
-                  {isSingle && sector.highlights.length > 0 && (
-                    <div className="featured-highlights">
-                      <div>
-                        <div className="eyebrow" style={{ marginBottom: '0.65rem' }}>
-                          Key takeaways inside
-                        </div>
-                        <ul>
-                          {sector.highlights.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      {sector.tags.length > 0 && (
-                        <div className="tag-row">
-                          {sector.tags.slice(0, 5).map((tag) => (
-                            <span className="tag-chip" key={tag}>
-                              {tag.replace(/-/g, ' ')}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Link>
-              );
-            })}
+            {catalog.data?.items.map((sector) => (
+              <PublishedSectorCard
+                key={sector.id}
+                sector={sector}
+                featured={catalog.data?.items.length === 1}
+              />
+            ))}
           </div>
         )}
 
@@ -220,21 +152,11 @@ export function SectorsPage() {
               Research Pipeline
             </div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 500, marginBottom: 'var(--space-5)' }}>
-              Upcoming sectors in preparation
+              Upcoming industries in preparation
             </h2>
-            <div className="sector-grid">
+            <div className="roadmap-grid">
               {catalog.data?.upcoming_sectors.map((sector) => (
-                <div key={sector.id} className="sector-card sector-card-planned">
-                  <div className="card-top-row">
-                    <span className="card-meta-tag">{sector.category}</span>
-                    <span className="claim-badge claim-unavailable">Planned</span>
-                  </div>
-                  <h3>{sector.name}</h3>
-                  <p>{sector.summary}</p>
-                  <div className="sector-card-meta" style={{ marginTop: 'auto' }}>
-                    <span>{sector.region}</span>
-                  </div>
-                </div>
+                <PlannedSectorCard sector={sector} key={sector.id} />
               ))}
             </div>
           </div>

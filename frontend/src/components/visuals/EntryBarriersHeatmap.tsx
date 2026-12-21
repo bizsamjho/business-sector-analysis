@@ -53,10 +53,54 @@ export function EntryBarriersHeatmap({
   const active =
     visible.find((item) => item.id === selectedId) ?? visible[0] ?? items[0] ?? null;
 
+  const ranked = useMemo(() => {
+    return [...visible]
+      .map((item) => {
+        const vals = Object.values(item.scores);
+        const avg = vals.reduce((acc, v) => acc + v, 0) / vals.length;
+        return { item, avg };
+      })
+      .sort((a, b) => b.avg - a.avg);
+  }, [visible]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
       <div className="guide-callout amber" role="note">
         <strong>Independent assessment principle:</strong> {note}
+      </div>
+
+      {/* Visual Barrier Strength Comparison Chart */}
+      <div className="visual-frame" style={{ margin: 0 }}>
+        <div className="eyebrow" style={{ marginBottom: '0.85rem' }}>
+          <span className="eyebrow-dot" aria-hidden="true" />
+          Visual Comparison · Relative Entry Difficulty (1.0 Low → 4.0 Very High)
+        </div>
+        <div className="barrier-chart-list" role="list" aria-label="Relative entry barrier comparison">
+          {ranked.map(({ item, avg }) => {
+            const pct = (avg / 4) * 100;
+            const isSelected = active?.id === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="listitem"
+                className={`barrier-chart-row ${isSelected ? 'selected' : ''}`}
+                onClick={() => setSelectedId(item.id)}
+              >
+                <span className="barrier-chart-name">{item.segment}</span>
+                <span className="barrier-chart-track" aria-hidden="true">
+                  <span
+                    className={`barrier-chart-fill rating-${item.overall_rating}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </span>
+                <span className={`barrier-pill barrier-${item.overall_rating}`}>
+                  {avg.toFixed(1)} · {OVERALL_LABEL[item.overall_rating]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="visual-frame" style={{ margin: 0 }}>

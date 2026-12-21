@@ -13,6 +13,24 @@ BarrierLevel = Literal["low", "medium", "high", "very_high"]
 BarrierScore = Literal[1, 2, 3, 4]
 
 
+class AtAGlanceItem(BaseModel):
+    """Concise summary card answering one core question in the first 60 seconds."""
+
+    id: str
+    label: str
+    value: str
+    detail: str
+    icon: str = "layers"
+
+
+class EcosystemStep(BaseModel):
+    """High-level ecosystem layer connecting suppliers, OEMs, channels, and customers."""
+
+    role: str
+    title: str
+    description: str
+
+
 class HierarchyNode(BaseModel):
     """Recursive node strictly separating taxonomy levels, product categories & subcategories."""
 
@@ -276,6 +294,7 @@ class SectorInsight(BaseModel):
     title: str
     summary: str
     section_anchor: str
+    sector_slug: str = ""
     audience: Literal["beginner", "analyst", "both"] = "both"
     claim_type: ClaimType = "interpretation"
 
@@ -296,6 +315,9 @@ class SectorAnalysis(BaseModel):
 
     # --- Extended structured research ---
     understand_industry: ClaimBlock | None = None
+    at_a_glance: list[AtAGlanceItem] = Field(default_factory=list)
+    ecosystem_flow: list[EcosystemStep] = Field(default_factory=list)
+    visual_key: str | None = None
     industry_classification: IndustryClassification | None = None
     hierarchy_tree: HierarchyNode | None = None
     segment_profiles: list[SegmentProfile] = Field(default_factory=list)

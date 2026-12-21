@@ -199,7 +199,74 @@ INDIAN_TRANSFORMER_SECTOR: dict[str, object] = {
             "sources. Always verify market sizes, prices, order books, and company financials from "
             "dated primary filings before making decisions."
         ),
-        # --- Section 1: Industry Overview ---
+        # --- Section 1: Industry Overview & Reusable Explorer Summary ---
+        "visual_key": "transformer_grid",
+        "at_a_glance": [
+            {
+                "id": "what",
+                "label": "What is it?",
+                "value": "Voltage-control hardware",
+                "detail": "Steps AC voltage up or down so power travels safely from plants to users.",
+                "icon": "factory",
+            },
+            {
+                "id": "importance",
+                "label": "Importance & Size",
+                "value": "Grid-critical backbone",
+                "detail": "Numeric INR/MVA market size marked pending verified primary filings.",
+                "icon": "shield",
+            },
+            {
+                "id": "segments",
+                "label": "Major Segments",
+                "value": "4 product categories",
+                "detail": "Power, Distribution, Instrument & Special-Purpose transformers.",
+                "icon": "layers",
+            },
+            {
+                "id": "drivers",
+                "label": "Key Demand Drivers",
+                "value": "T&D, Solar & Data Centres",
+                "detail": "Grid upgrades, renewable parks, HVDC corridors & rail electrification.",
+                "icon": "trending",
+            },
+            {
+                "id": "barriers",
+                "label": "Entry Barriers",
+                "value": "Low → Very High",
+                "detail": "Low in servicing; High in OLTC/IDT; Very High in 400 kV+ & HVDC.",
+                "icon": "alert",
+            },
+            {
+                "id": "openings",
+                "label": "Where Openings Exist",
+                "value": "Niches & Localization",
+                "detail": "Dry-type, ester-oil, solar IDTs, component localization & DGA services.",
+                "icon": "sparkles",
+            },
+        ],
+        "ecosystem_flow": [
+            {
+                "role": "Upstream Inputs",
+                "title": "Raw Materials & Parts",
+                "description": "CRGO steel, copper, aluminium, oil, bushings & OLTCs.",
+            },
+            {
+                "role": "Manufacturers",
+                "title": "Transformer OEMs",
+                "description": "Global grid leaders, PSU (BHEL), Indian OEMs, specialists & MSMEs.",
+            },
+            {
+                "role": "Channel",
+                "title": "EPC & Heavy Logistics",
+                "description": "Substation contractors, tender boards & multi-axle transport.",
+            },
+            {
+                "role": "Customers",
+                "title": "End-User Industries",
+                "description": "Utilities, solar/wind parks, data centres, railways & factories.",
+            },
+        ],
         "understand_industry": {
             "title": "The quiet backbone of every modern power grid",
             "summary": (

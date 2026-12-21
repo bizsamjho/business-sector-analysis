@@ -108,10 +108,13 @@ describe('BizSamjho app navigation and home experience', () => {
     );
 
     expect(
-      await screen.findByText(/Understand Businesses\. Beyond the Numbers\./i),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /Understand industries in minutes, not days\./i,
+      }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Indian Transformer Sector')).toBeInTheDocument();
-    expect(await screen.findByText('EBITDA')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'EBITDA' })).toBeInTheDocument();
     expect(screen.getByText('Automotive')).toBeInTheDocument();
   });
 
