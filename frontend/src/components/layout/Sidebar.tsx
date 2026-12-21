@@ -23,6 +23,7 @@ interface SidebarProps {
 const LEARN_TRACKS = [
   { label: 'Business fundamentals', to: '/learn/business-fundamentals' },
   { label: 'How businesses work', to: '/learn/how-businesses-work' },
+  { label: 'Industry fundamentals', to: '/learn/industry-fundamentals' },
   { label: 'Business economics', to: '/learn/business-economics' },
   { label: 'Financial fundamentals', to: '/learn/financial-fundamentals' },
 ];
@@ -139,7 +140,8 @@ export function Sidebar({
             {!collapsed && learnOpen && (
               <div className="sb-sublist">
                 {LEARN_TRACKS.map((track) => {
-                  const active = pathname === track.to;
+                  const active =
+                    pathname === track.to || pathname.startsWith(`${track.to}/`);
                   return (
                     <Link
                       key={track.to}

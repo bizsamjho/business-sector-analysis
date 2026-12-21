@@ -1,271 +1,547 @@
-export type LearningLevel = 'Beginner' | 'Developing' | 'Intermediate';
+export type ConceptVisualKey =
+  | 'money-flow'
+  | 'revenue-profit-calc'
+  | 'manufacturing-flow'
+  | 'value-vs-supply'
+  | 'industry-hierarchy'
+  | 'fixed-variable-costs'
+  | 'margin-bridge'
+  | 'working-capital-cycle';
 
-export interface LearningLesson {
-  id: string;
-  title: string;
-  durationMinutes: number;
-  objective: string;
-  explanation: string[];
-  exampleTitle: string;
-  exampleBody: string;
-  takeaways: string[];
-  exploreLink?: { label: string; to: string };
-  quiz?: {
-    question: string;
-    options: string[];
-    correctIndex: number;
-    explanation: string;
-  };
+export interface LearnTopicLink {
+  label: string;
+  to: string;
+  kind?: 'topic' | 'industry' | 'company' | 'glossary';
 }
 
-export interface LearningTrack {
+export interface LearnTopicSection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
+export interface LearnTopic {
   id: string;
   title: string;
-  level: LearningLevel;
   summary: string;
-  lessons: LearningLesson[];
+  readingMinutes: number;
+  visualKey?: ConceptVisualKey;
+  sections: LearnTopicSection[];
+  example?: {
+    title: string;
+    body: string;
+    note?: string;
+  };
+  industryExample?: {
+    title: string;
+    body: string;
+    link?: LearnTopicLink;
+  };
+  keyPoints: string[];
+  relatedLinks: LearnTopicLink[];
 }
 
-export const LEARNING_TRACKS: LearningTrack[] = [
+export type LearnIconKey = 'compass' | 'factory' | 'layers' | 'scale' | 'bar-chart';
+
+export interface LearnCategory {
+  id: string;
+  title: string;
+  description: string;
+  iconKey: LearnIconKey;
+  topics: LearnTopic[];
+}
+
+export const LEARN_CATEGORIES: LearnCategory[] = [
   {
     id: 'business-fundamentals',
     title: 'Business Fundamentals',
-    level: 'Beginner',
-    summary: 'Start from zero: what businesses do, how they earn money, and how industries are organized.',
-    lessons: [
+    description:
+      'What a business does, how money flows in and out, products versus services, and how profit is created.',
+    iconKey: 'compass',
+    topics: [
       {
-        id: 'what-is-a-business',
-        title: 'What is a business & how does it make money?',
-        durationMinutes: 4,
-        objective: 'Understand the basic exchange of value between a company and its customers.',
-        explanation: [
-          'A business solves a real problem by turning inputs (materials, labour, software, or capital) into a product or service that customers willingly pay for.',
-          'At its simplest, a business earns Revenue (money coming in from sales), pays Expenses (money going out to run operations), and keeps Profit (what remains).',
+        id: 'how-a-business-makes-money',
+        title: 'How does a business make money?',
+        summary:
+          'Every business turns inputs into something customers value, earns revenue from sales, covers its expenses, and keeps the difference as profit.',
+        readingMinutes: 4,
+        visualKey: 'money-flow',
+        sections: [
+          {
+            heading: 'What does this concept mean?',
+            paragraphs: [
+              'At its core, a business exists to solve a problem or fulfil a need for someone else. It combines inputs — such as raw materials, skilled people, machinery, or software — and turns them into a product or service customers are willing to pay for.',
+              'The money collected from customers is called revenue. The money spent to run operations is called expenses. Whatever remains after expenses are paid is profit.',
+            ],
+          },
+          {
+            heading: 'Why is it important?',
+            paragraphs: [
+              'Understanding this simple loop prevents you from confusing high sales with a healthy business. A company can sell huge volumes and still struggle if its costs grow faster than its revenue.',
+            ],
+          },
+          {
+            heading: 'Products versus services',
+            bullets: [
+              'Products are physical goods you can touch and store, such as cars, medicines, or power transformers.',
+              'Services deliver work, expertise, or access without handing over a physical object, such as banking, consulting, or electricity maintenance.',
+              'Many modern companies combine both — selling equipment once and earning recurring service fees afterward.',
+            ],
+          },
         ],
-        exampleTitle: 'Real-world example: A bakery vs. a transformer maker',
-        exampleBody:
-          'A bakery buys flour and butter, bakes bread, and sells loaves directly to households. A transformer manufacturer buys CRGO steel and copper, builds voltage-control equipment, and sells units to power utilities. The scale is vastly different, but the core loop is identical.',
-        takeaways: [
+        example: {
+          title: 'Simple everyday example: A neighbourhood bakery',
+          body: 'A bakery purchases flour, sugar, and electricity (inputs), bakes loaves of bread (operations), sells them to local families (customers), collects daily cash (revenue), pays rent and wages (expenses), and keeps what is left (profit).',
+        },
+        industryExample: {
+          title: 'In the Transformer Industry',
+          body: 'A transformer manufacturer runs the exact same loop at industrial scale: it buys CRGO electrical steel, copper, and oil; builds and tests heavy voltage-control equipment; and sells finished units to power utilities and factories.',
+          link: {
+            label: 'Explore the Indian Transformer Industry',
+            to: '/sectors/indian-transformer',
+            kind: 'industry',
+          },
+        },
+        keyPoints: [
+          'Revenue is total money coming in from sales — not profit.',
+          'Profit is what remains after subtracting all business expenses.',
+          'Long-term survival depends on creating genuine customer value at a sustainable cost.',
+        ],
+        relatedLinks: [
+          { label: 'Understanding revenue & profit', to: '/learn/business-fundamentals/revenue-expenses-profit', kind: 'topic' },
+          { label: 'Suppliers, manufacturers & customers', to: '/learn/business-fundamentals/suppliers-and-customers', kind: 'topic' },
+          { label: 'Revenue & EBITDA in Glossary', to: '/glossary?term=ebitda', kind: 'glossary' },
+        ],
+      },
+      {
+        id: 'revenue-expenses-profit',
+        title: 'Understanding revenue, expenses & profit',
+        summary:
+          'See how selling price, units sold, and operating costs combine to determine whether a business earns a profit.',
+        readingMinutes: 4,
+        visualKey: 'revenue-profit-calc',
+        sections: [
+          {
+            heading: 'What does this concept mean?',
+            paragraphs: [
+              'Revenue (often called the top line) equals the selling price per unit multiplied by the number of units sold. Expenses include raw materials, salaries, rent, logistics, and financing costs.',
+              'Profit (often called the bottom line) is simply Revenue minus Expenses. Use the interactive illustration below to see how small shifts in price, volume, or cost change profit.',
+            ],
+          },
+          {
+            heading: 'How can a business increase profit?',
+            bullets: [
+              'Sell more units at the same price (volume growth).',
+              'Raise selling prices without losing too many customers (pricing power).',
+              'Reduce waste, improve efficiency, or negotiate lower input costs (cost control).',
+            ],
+          },
+        ],
+        keyPoints: [
+          'Revenue = Selling Price × Units Sold.',
           'Profit = Revenue − Expenses.',
-          'Products are physical items you can hold; services deliver work, expertise, or access.',
-          'Sustainable businesses consistently earn more from customers than it costs to deliver.',
+          'A small percentage drop in costs can sometimes boost profit as much as selling many more units.',
         ],
-        exploreLink: { label: 'See this in the Transformer Industry', to: '/sectors/indian-transformer' },
-        quiz: {
-          question: 'Which formula describes basic business profit?',
-          options: ['Revenue + Expenses', 'Revenue − Expenses', 'Assets − Customers'],
-          correctIndex: 1,
-          explanation: 'Profit is what remains after subtracting all business expenses from sales revenue.',
-        },
+        relatedLinks: [
+          { label: 'Gross margin & EBITDA', to: '/learn/financial-fundamentals/gross-margin-ebitda', kind: 'topic' },
+          { label: 'Fixed vs. variable costs', to: '/learn/business-economics/fixed-vs-variable-costs', kind: 'topic' },
+        ],
       },
       {
-        id: 'suppliers-customers',
+        id: 'suppliers-and-customers',
         title: 'Suppliers, manufacturers & customers',
-        durationMinutes: 4,
-        objective: 'See how companies depend on upstream suppliers and downstream buyers.',
-        explanation: [
-          'Almost no company builds everything from raw earth. Most sit in the middle of a chain: suppliers provide materials, manufacturers transform them, distributors or contractors deliver them, and end customers use them.',
-          'Understanding who a company buys from and who it sells to immediately reveals where its risks and pricing power live.',
+        summary:
+          'Most businesses depend on a connected chain of partners — from raw-material suppliers to end buyers.',
+        readingMinutes: 3,
+        sections: [
+          {
+            heading: 'How does it work?',
+            paragraphs: [
+              'Almost no company builds everything from scratch. Suppliers sit upstream and provide raw materials or specialized parts. Manufacturers combine those inputs into finished products. Distributors or contractors move them to market, and end customers buy and use them.',
+            ],
+          },
+          {
+            heading: 'Why these relationships matter',
+            bullets: [
+              'If a key supplier raises prices or runs out of stock, production slows immediately.',
+              'If a company relies on only one or two large buyers, losing one contract can sharply hit revenue.',
+              'Strong businesses balance reliable sourcing with diversified customer relationships.',
+            ],
+          },
         ],
-        exampleTitle: 'Follow a power transformer',
-        exampleBody:
-          'Steel mills supply CRGO steel → Component makers supply bushings and oil → Transformer OEMs assemble and test units → EPC contractors or utilities install them → Homes, factories, and data centres receive electricity.',
-        takeaways: [
-          'Upstream = raw material and component suppliers.',
-          'Downstream = distributors, contractors, and end customers.',
-          'Strong businesses understand both supplier reliability and customer concentration.',
-        ],
-        exploreLink: { label: 'Explore the 6-level Industry Tree', to: '/sectors' },
-      },
-      {
-        id: 'what-is-an-industry',
-        title: 'What is an industry & how are they classified?',
-        durationMinutes: 5,
-        objective: 'Distinguish macro-sectors, sectors, industries, and sub-industries.',
-        explanation: [
-          'An industry is a group of companies that sell similar products or solve the same core customer need. Related industries are grouped into broader sectors and macro-sectors so analysts can compare peers fairly.',
-          'Watch out for dual perspectives: a business can be explored by where its product is used (Energy & Power) even if official market taxonomies (GICS, AMFI, NIC-2008) classify it by what it manufactures (Industrials → Electrical Equipment).',
-        ],
-        exampleTitle: 'Why transformers are not a standalone sector',
-        exampleBody:
-          'Stock exchanges and classification systems group transformer manufacturers under Electrical Equipment alongside switchgear and cables — rather than creating a separate "Transformer" macro-sector.',
-        takeaways: [
-          'Hierarchy moves from broad to specific: Macro Sector → Sector → Industry → Sub-industry.',
-          'Never confuse functional ecosystem links with official reporting classifications.',
-        ],
-        exploreLink: {
-          label: 'Inspect official classifications in Transformer guide',
-          to: '/sectors/indian-transformer?tab=structure',
+        industryExample: {
+          title: 'Power equipment ecosystem',
+          body: 'Steel mills supply CRGO sheets, component makers build bushings and tap changers, OEMs assemble transformers, EPC contractors like Techno Electric build substations, and utilities deliver electricity to homes and data centres.',
+          link: {
+            label: 'See Techno Electric Company Profile',
+            to: '/companies/techno-electric',
+            kind: 'company',
+          },
         },
+        keyPoints: [
+          'Upstream refers to suppliers and input providers.',
+          'Downstream refers to distributors, contractors, and end customers.',
+        ],
+        relatedLinks: [
+          { label: 'Value chains vs. supply chains', to: '/learn/how-businesses-work/value-chain-vs-supply-chain', kind: 'topic' },
+          { label: 'Explore the Industry Tree', to: '/sectors', kind: 'industry' },
+        ],
       },
     ],
   },
   {
     id: 'how-businesses-work',
     title: 'How Businesses Work',
-    level: 'Developing',
-    summary: 'Follow real products from raw materials through manufacturing, supply chains, and delivery.',
-    lessons: [
+    description:
+      'Follow products from raw materials through manufacturing, quality control, value chains, and distribution.',
+    iconKey: 'factory',
+    topics: [
       {
-        id: 'value-chains',
-        title: 'Value chains & supply chains explained',
-        durationMinutes: 5,
-        objective: 'Trace how value is added at each stage between raw input and final user.',
-        explanation: [
-          'A supply chain focuses on physical movement and sourcing. A value chain looks at the economic value added at every step — and which participants capture the highest share of profits.',
-          'Companies that perform hard-to-replicate engineering, testing, or brand building usually capture more value than companies selling interchangeable commodities.',
+        id: 'how-manufacturing-works',
+        title: 'How does a manufacturing business work?',
+        summary:
+          'Trace how raw materials become tested, finished products ready for delivery to customers.',
+        readingMinutes: 4,
+        visualKey: 'manufacturing-flow',
+        sections: [
+          {
+            heading: 'What happens inside a manufacturing business?',
+            paragraphs: [
+              'Unlike software or digital services, a manufacturing business transforms physical inputs inside a factory. Every unit takes time, machinery capacity, skilled labour, and strict quality inspection before it can be shipped and billed.',
+            ],
+          },
+          {
+            heading: 'Why capacity & testing matter',
+            bullets: [
+              'A factory cannot double output overnight — new machines, space, and approvals take months or years.',
+              'Quality control gates protect customers and prevent costly warranty failures.',
+              'Revenue is recognized only after goods are completed, tested, and delivered under contract terms.',
+            ],
+          },
         ],
-        exampleTitle: 'Where value concentrates in power equipment',
-        exampleBody:
-          'Standard low-voltage distribution units attract many competitors and thinner margins. Extra-high-voltage power transformers require specialized vacuum drying autoclaves, impulse test labs, and multi-year utility approvals — raising value capture for qualified OEMs.',
-        takeaways: [
-          'Supply chain = how goods move.',
-          'Value chain = how profit and differentiation are created at each step.',
-        ],
-        exploreLink: {
-          label: 'Open Interactive Value Chain',
-          to: '/sectors/indian-transformer?tab=business#value-chain',
+        industryExample: {
+          title: 'Transformer manufacturing flow',
+          body: 'A power transformer passes through core stacking, copper winding, insulation drying, tank fabrication, oil filling, and mandatory high-voltage dielectric tests before leaving the factory gate.',
+          link: {
+            label: 'Explore the 9-step Transformer Factory Flow',
+            to: '/sectors/indian-transformer?tab=how-it-works#manufacturing-process',
+            kind: 'industry',
+          },
         },
+        keyPoints: [
+          'Physical production creates lead times between receiving an order and booking revenue.',
+          'Factory utilization strongly influences profitability.',
+        ],
+        relatedLinks: [
+          { label: 'Value chains vs. supply chains', to: '/learn/how-businesses-work/value-chain-vs-supply-chain', kind: 'topic' },
+          { label: 'Working capital cycle', to: '/learn/financial-fundamentals/working-capital', kind: 'topic' },
+        ],
       },
       {
-        id: 'manufacturing-processes',
-        title: 'Inside a factory: manufacturing & testing gates',
-        durationMinutes: 5,
-        objective: 'Understand why lead times, quality checks, and factory capacity drive execution.',
-        explanation: [
-          'Industrial businesses cannot simply sell more units overnight. They must buy materials, schedule factory bays, assemble components, pass mandatory quality tests, and arrange heavy transport.',
-          'Testing bottlenecks (such as routine and prototype type tests) often decide how fast an order book converts into real revenue.',
+        id: 'value-chain-vs-supply-chain',
+        title: 'Value chains vs. supply chains',
+        summary:
+          'Understand the difference between moving physical materials and capturing economic value at each stage.',
+        readingMinutes: 4,
+        visualKey: 'value-vs-supply',
+        sections: [
+          {
+            heading: 'Two lenses for the same journey',
+            paragraphs: [
+              'A supply chain focuses on logistics, procurement, and keeping materials flowing smoothly so production never stops. A value chain examines where expertise, differentiation, and profit margins are actually created.',
+            ],
+          },
+          {
+            heading: 'Where profit tends to concentrate',
+            bullets: [
+              'Interchangeable commodities usually earn thinner margins because buyers can switch easily.',
+              'Specialized engineering, mandatory certifications, and trusted brands tend to capture higher value.',
+            ],
+          },
         ],
-        exampleTitle: '9-step transformer manufacturing flow',
-        exampleBody:
-          'Core cutting and stacking, copper winding, insulation drying, tank fabrication, oil filling, and high-voltage dielectric testing must happen in strict sequence before a utility accepts delivery.',
-        takeaways: [
-          'Order book only becomes revenue after production, testing, and dispatch.',
-          'Capacity utilization determines how efficiently a factory spreads fixed overhead.',
+        keyPoints: [
+          'Supply chain = physical flow and efficiency.',
+          'Value chain = economic value and margin capture.',
         ],
-        exploreLink: {
-          label: 'Walk through the 9-step Factory Flow',
-          to: '/sectors/indian-transformer?tab=how-it-works#manufacturing-process',
+        relatedLinks: [
+          { label: 'Transformer Industry Value Chain', to: '/sectors/indian-transformer?tab=business#value-chain', kind: 'industry' },
+          { label: 'Demand, supply & entry barriers', to: '/learn/business-economics/demand-supply-barriers', kind: 'topic' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'industry-fundamentals',
+    title: 'Industry Fundamentals',
+    description:
+      'Learn what defines an industry and how macro-sectors, sectors, industries, and sub-industries connect.',
+    iconKey: 'layers',
+    topics: [
+      {
+        id: 'how-industries-are-classified',
+        title: 'How industries are classified',
+        summary:
+          'See how economists, stock exchanges, and investors organize the business world from broad macro-sectors down to product categories.',
+        readingMinutes: 4,
+        visualKey: 'industry-hierarchy',
+        sections: [
+          {
+            heading: 'What is an industry?',
+            paragraphs: [
+              'An industry groups together companies that produce similar products or solve the same core customer need. Grouping related industries into broader sectors helps analysts compare competitors fairly.',
+            ],
+          },
+          {
+            heading: 'Functional discovery vs. official classification',
+            bullets: [
+              'Functional view follows where a product is used in the real world (for example, exploring transformers under Energy & Power).',
+              'Official market taxonomies (such as GICS, AMFI/NSE, and NIC-2008) classify businesses by manufacturing activity (for example, placing transformer OEMs under Industrials → Electrical Equipment).',
+              'Keeping both views clearly separated avoids confusion when reading company filings.',
+            ],
+          },
+        ],
+        industryExample: {
+          title: 'Why transformers are not a standalone sector',
+          body: 'Official classification systems group transformer manufacturers alongside switchgear, cables, and motors inside Electrical Equipment rather than treating transformers as an isolated sector.',
+          link: {
+            label: 'Inspect Official Classifications in Transformer Guide',
+            to: '/sectors/indian-transformer?tab=structure',
+            kind: 'industry',
+          },
         },
+        keyPoints: [
+          'Always move from broad to specific: Macro Sector → Sector → Industry → Sub-industry.',
+          'Never confuse related end-user sectors with official reporting classifications.',
+        ],
+        relatedLinks: [
+          { label: 'Interactive Sector Explorer', to: '/sectors', kind: 'industry' },
+          { label: 'Suppliers, manufacturers & customers', to: '/learn/business-fundamentals/suppliers-and-customers', kind: 'topic' },
+        ],
       },
     ],
   },
   {
     id: 'business-economics',
     title: 'Business Economics',
-    level: 'Developing',
-    summary: 'Learn how pricing, raw material swings, fixed vs. variable costs, and competition shape profits.',
-    lessons: [
+    description:
+      'Explore fixed and variable costs, pricing protection, demand drivers, competition, and entry barriers.',
+    iconKey: 'scale',
+    topics: [
       {
-        id: 'fixed-variable-costs',
-        title: 'Fixed vs. variable costs & pricing protection',
-        durationMinutes: 5,
-        objective: 'Identify how costs behave when sales rise or commodity prices swing.',
-        explanation: [
-          'Variable costs rise and fall with every unit sold (like copper, CRGO steel, and transformer oil). Fixed costs stay broadly the same regardless of output (like factory rent, permanent engineers, and test-lab depreciation).',
-          'When raw material prices jump, manufacturers rely on Price Variation Clauses (PVC) in contracts to pass commodity swings through to buyers and protect margins.',
+        id: 'fixed-vs-variable-costs',
+        title: 'Fixed vs. variable costs & pricing',
+        summary:
+          'Understand how a company’s costs behave when output rises or when raw-material prices fluctuate.',
+        readingMinutes: 4,
+        visualKey: 'fixed-variable-costs',
+        sections: [
+          {
+            heading: 'How do costs behave?',
+            paragraphs: [
+              'Variable costs change directly with every unit produced — such as copper wire, electrical steel, or packaging. Fixed costs stay broadly stable over the short term whether the factory makes 10 units or 100 units — such as rent, permanent engineering teams, and factory depreciation.',
+            ],
+          },
+          {
+            heading: 'Protecting margins when raw materials swing',
+            paragraphs: [
+              'In long-duration B2B manufacturing contracts, metal prices can jump between order signing and delivery. Many contracts include a Price Variation Clause (PVC) so final billing adjusts automatically using published commodity indices.',
+            ],
+          },
         ],
-        exampleTitle: 'Fixed-price vs. PVC contracts',
-        exampleBody:
-          'If copper jumps sharply during a 9-month build, a fixed-price contract squeezes the manufacturer’s profit. A PVC-linked contract adjusts the final invoice using published metal price indices.',
-        takeaways: [
-          'Operating leverage happens when higher sales spread fixed costs over more units.',
-          'Always check whether a manufacturer carries raw-material price risk or passes it through.',
+        keyPoints: [
+          'Higher output spreads fixed costs across more units, lifting operating margins.',
+          'Always check whether a business absorbs commodity risk or passes it through via PVC.',
         ],
-        exploreLink: {
-          label: 'Explore Cost Structure & PVC',
-          to: '/sectors/indian-transformer?tab=business#raw-materials-costs',
-        },
-        quiz: {
-          question: 'Which cost is typically a variable cost for a transformer OEM?',
-          options: ['Factory building lease', 'Copper windings per unit', 'Annual audit fee'],
-          correctIndex: 1,
-          explanation: 'Copper usage scales directly with each transformer manufactured.',
-        },
+        relatedLinks: [
+          { label: 'Price Variation Clause in Glossary', to: '/glossary?term=price-variation-clause', kind: 'glossary' },
+          { label: 'Transformer Cost Structure', to: '/sectors/indian-transformer?tab=business#raw-materials-costs', kind: 'industry' },
+        ],
       },
       {
-        id: 'demand-supply-competition',
-        title: 'Demand drivers, supply constraints & entry barriers',
-        durationMinutes: 5,
-        objective: 'Evaluate why some industries stay profitable while others face brutal price wars.',
-        explanation: [
-          'Strong demand growth helps everyone temporarily, but lasting profitability depends on supply discipline and entry barriers — the hurdles a newcomer must clear to compete credibly.',
-          'In industrial B2B sectors, entry barriers often come from testing infrastructure, customer approval track records, specialized machinery, and working capital scale.',
+        id: 'demand-supply-barriers',
+        title: 'Demand drivers, competition & entry barriers',
+        summary:
+          'Learn why some industries sustain strong returns while others compete intensely on price.',
+        readingMinutes: 4,
+        sections: [
+          {
+            heading: 'Why entry barriers matter',
+            paragraphs: [
+              'Rising demand helps companies sell more products, but lasting profitability depends on how easily new competitors can enter. Entry barriers are the practical hurdles — capital, technical expertise, testing labs, and customer trust — that protect established players.',
+            ],
+          },
+          {
+            heading: 'Examples of real-world entry barriers',
+            bullets: [
+              'High upfront investment in specialized machinery and test facilities.',
+              'Multi-year approval cycles with utilities, hospitals, or aviation regulators.',
+              'Established distribution networks and brand reputation.',
+              'Scale advantages that lower cost per unit.',
+            ],
+          },
         ],
-        exampleTitle: 'Two sides of the same sector',
-        exampleBody:
-          'Repair and diagnostic services require lower capital and allow quicker regional entry, whereas 765 kV power transformers demand years of qualifications and heavy capex.',
-        takeaways: [
-          'High demand attracts new competitors unless meaningful entry barriers exist.',
-          'Always distinguish between temporary shortages and structural competitive advantages.',
-        ],
-        exploreLink: {
-          label: 'Inspect Entry Barriers Heatmap',
-          to: '/sectors/indian-transformer?tab=opportunities#entry-barriers',
+        industryExample: {
+          title: 'Two ends of the transformer market',
+          body: 'Repair and diagnostic services require modest equipment and allow faster regional entry. Extra-high-voltage (765 kV) power transformers demand large autoclaves, impulse labs, and years of proven utility reliability.',
+          link: {
+            label: 'Compare Entry Barriers Heatmap',
+            to: '/sectors/indian-transformer?tab=opportunities#entry-barriers',
+            kind: 'industry',
+          },
         },
+        keyPoints: [
+          'High demand without entry barriers often attracts oversupply and price wars.',
+          'Different segments within the same industry can have very different barriers.',
+        ],
+        relatedLinks: [
+          { label: 'Value chains vs. supply chains', to: '/learn/how-businesses-work/value-chain-vs-supply-chain', kind: 'topic' },
+          { label: 'Gross margin & EBITDA', to: '/learn/financial-fundamentals/gross-margin-ebitda', kind: 'topic' },
+        ],
       },
     ],
   },
   {
     id: 'financial-fundamentals',
     title: 'Financial Fundamentals',
-    level: 'Intermediate',
-    summary: 'Bridge business operations to key financial metrics: EBITDA, ROCE, working capital, and risk.',
-    lessons: [
+    description:
+      'Translate business operations into plain-language financial concepts: margins, EBITDA, ROCE, and working capital.',
+    iconKey: 'bar-chart',
+    topics: [
       {
-        id: 'margins-ebitda',
-        title: 'Gross margin & EBITDA in plain English',
-        durationMinutes: 5,
-        objective: 'Read operating profitability before financing and tax choices.',
-        explanation: [
-          'Gross Margin shows how much revenue remains after paying for direct materials and production inputs. EBITDA (Earnings Before Interest, Taxes, Depreciation, and Amortisation) measures core operating earnings before debt structure and accounting schedules.',
-          'Margins should always be compared against peers with similar business models — a pure-play equipment OEM naturally has a different margin profile than an EPC contractor.',
+        id: 'gross-margin-ebitda',
+        title: 'Gross margin & EBITDA explained simply',
+        summary:
+          'See how analysts step down from total revenue to core operating profitability.',
+        readingMinutes: 4,
+        visualKey: 'margin-bridge',
+        sections: [
+          {
+            heading: 'What do these terms mean?',
+            paragraphs: [
+              'Gross Profit is what remains from revenue after paying direct production costs (raw materials and direct manufacturing inputs).',
+              'EBITDA (Earnings Before Interest, Taxes, Depreciation, and Amortisation) goes one step further — subtracting day-to-day operating expenses like staff salaries and selling costs, before accounting for loans, taxes, or equipment depreciation.',
+            ],
+          },
+          {
+            heading: 'How to read margins wisely',
+            bullets: [
+              'Always compare margins against peers with similar business models.',
+              'Track trends across multiple years rather than reacting to a single quarter.',
+              'Remember that EBITDA excludes real capital expenditure required to maintain factories.',
+            ],
+          },
         ],
-        exampleTitle: 'Comparing business models fairly',
-        exampleBody:
-          'A grid EPC builder like Techno Electric manages turnkey projects, substations, and smart-metering rollouts — so evaluating it purely like a transformer factory can lead to wrong conclusions.',
-        takeaways: [
-          'Compare margins over multiple cycles, not a single quarter.',
-          'EBITDA is useful for operations, but never ignore cash flow and capex.',
+        keyPoints: [
+          'Gross Margin shows pricing strength over direct input costs.',
+          'EBITDA helps compare core operating performance across companies.',
         ],
-        exploreLink: { label: 'Open EBITDA in Glossary', to: '/glossary?term=ebitda' },
+        relatedLinks: [
+          { label: 'EBITDA in Glossary', to: '/glossary?term=ebitda', kind: 'glossary' },
+          { label: 'Working capital cycle', to: '/learn/financial-fundamentals/working-capital', kind: 'topic' },
+        ],
       },
       {
-        id: 'roce-working-capital',
-        title: 'ROCE, capital intensity & working capital',
-        durationMinutes: 6,
-        objective: 'Understand how much cash is tied up to generate each rupee of profit.',
-        explanation: [
-          'ROCE (Return on Capital Employed) asks a simple question: for every ₹100 invested in the business (equity plus debt), how much operating profit (EBIT) does it generate each year?',
-          'Working capital measures money trapped in inventory (raw materials and finished units awaiting testing) and receivables (customers who haven’t paid yet) minus supplier credit.',
+        id: 'working-capital',
+        title: 'Working capital & cash conversion',
+        summary:
+          'Why a profitable company can still feel tight on cash when inventory or customer payments stretch out.',
+        readingMinutes: 4,
+        visualKey: 'working-capital-cycle',
+        sections: [
+          {
+            heading: 'What is working capital?',
+            paragraphs: [
+              'Working capital measures the cash tied up in everyday operations: buying raw materials (inventory), holding finished units awaiting delivery, and waiting for customers to pay invoices (receivables) — offset by credit given by suppliers (payables).',
+            ],
+          },
+          {
+            heading: 'Why it matters in real businesses',
+            bullets: [
+              'Faster production and prompt customer collections free up cash for growth.',
+              'If revenue grows while unpaid receivables balloon, the business may need to borrow just to stay running.',
+            ],
+          },
         ],
-        exampleTitle: 'Why execution speed protects cash',
-        exampleBody:
-          'Even a profitable factory can feel cash-starved if finished transformers sit waiting for utility inspections or receivables stretch beyond 120 days.',
-        takeaways: [
-          'High ROCE indicates efficient use of shareholder and lender capital.',
-          'Rising revenue paired with ballooning receivables is an early warning sign.',
+        keyPoints: [
+          'Working Capital = Inventory + Receivables − Payables (operating focus).',
+          'Cash flow matters just as much as accounting profit.',
         ],
-        exploreLink: { label: 'Explore ROCE in Glossary', to: '/glossary?term=roce' },
-        quiz: {
-          question: 'What does a rising receivable days figure usually signal?',
-          options: [
-            'Customers are paying faster',
-            'Cash is taking longer to come back from customers',
-            'Raw material prices fell',
-          ],
-          correctIndex: 1,
-          explanation: 'Higher receivable days mean more cash stays tied up in unpaid customer invoices.',
-        },
+        relatedLinks: [
+          { label: 'Working Capital in Glossary', to: '/glossary?term=working-capital', kind: 'glossary' },
+          { label: 'ROCE in Glossary', to: '/glossary?term=roce', kind: 'glossary' },
+          { label: 'Techno Electric Case Study', to: '/companies/techno-electric', kind: 'company' },
+        ],
       },
     ],
   },
 ];
 
-export function findLearningTrack(trackId?: string): LearningTrack {
-  return LEARNING_TRACKS.find((t) => t.id === trackId) ?? LEARNING_TRACKS[0];
+export interface LearnSearchHit {
+  categoryId: string;
+  categoryTitle: string;
+  topicId: string;
+  title: string;
+  summary: string;
+  to: string;
 }
 
-export function countAllLessons(): number {
-  return LEARNING_TRACKS.reduce((sum, t) => sum + t.lessons.length, 0);
+export function findLearnCategory(categoryId?: string): LearnCategory | undefined {
+  if (!categoryId) return undefined;
+  return LEARN_CATEGORIES.find((c) => c.id === categoryId);
 }
+
+export function findLearnTopic(categoryId?: string, topicId?: string): {
+  category: LearnCategory;
+  topic: LearnTopic;
+  prev?: { categoryId: string; topic: LearnTopic };
+  next?: { categoryId: string; topic: LearnTopic };
+} | undefined {
+  const category = findLearnCategory(categoryId);
+  if (!category) return undefined;
+  const topic = topicId
+    ? category.topics.find((t) => t.id === topicId) ?? category.topics[0]
+    : category.topics[0];
+  if (!topic) return undefined;
+
+  const flat = LEARN_CATEGORIES.flatMap((cat) =>
+    cat.topics.map((t) => ({ categoryId: cat.id, topic: t })),
+  );
+  const idx = flat.findIndex((item) => item.categoryId === category.id && item.topic.id === topic.id);
+
+  return {
+    category,
+    topic,
+    prev: idx > 0 ? flat[idx - 1] : undefined,
+    next: idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined,
+  };
+}
+
+export function searchLearnTopics(query: string): LearnSearchHit[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const hits: LearnSearchHit[] = [];
+
+  for (const cat of LEARN_CATEGORIES) {
+    for (const topic of cat.topics) {
+      const sectionText = topic.sections
+        .map((s) => `${s.heading} ${(s.paragraphs ?? []).join(' ')} ${(s.bullets ?? []).join(' ')}`)
+        .join(' ');
+      const haystack = `${cat.title} ${topic.title} ${topic.summary} ${sectionText}`.toLowerCase();
+      if (haystack.includes(needle)) {
+        hits.push({
+          categoryId: cat.id,
+          categoryTitle: cat.title,
+          topicId: topic.id,
+          title: topic.title,
+          summary: topic.summary,
+          to: `/learn/${cat.id}/${topic.id}`,
+        });
+      }
+    }
+  }
+  return hits;
+}
+
+// Backward-compatible aliases so no existing imports break
+export const LEARNING_TRACKS = LEARN_CATEGORIES;
+export const findLearningTrack = (id?: string) => findLearnCategory(id) ?? LEARN_CATEGORIES[0];

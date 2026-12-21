@@ -71,6 +71,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path="/learn/:trackId/:topicId"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <LearnPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/companies"
           element={
             <Suspense fallback={<RouteFallback />}>

@@ -312,15 +312,24 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 .topbar-search {
-  min-width: 240px;
+  min-width: 0;
+  max-width: 280px;
   padding: 0.42rem 0.72rem;
   border-radius: var(--radius-md);
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
+}
+
+.topbar-search .search-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbar-search:hover {
@@ -360,13 +369,14 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
+  flex-shrink: 0;
 }
 
 .theme-switch-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.32rem;
-  padding: 0.32rem 0.62rem;
+  padding: 0.32rem 0.58rem;
   border-radius: calc(var(--radius-md) - 3px);
   border: 0;
   background: transparent;
@@ -374,6 +384,7 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   font-size: 0.78rem;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 
@@ -420,7 +431,6 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   padding: 0.9rem 0.75rem;
   z-index: 45;
   overflow-y: auto;
-  overflow-x: visible;
 }
 
 .app-sidebar.is-collapsed {
@@ -434,6 +444,7 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   justify-content: space-between;
   margin-bottom: 0.85rem;
   padding-inline: 0.35rem;
+  padding-right: 2rem;
 }
 
 .sb-workspace-label {
@@ -471,20 +482,24 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
 
 .sb-collapse-handle {
   position: absolute;
-  top: 16px;
-  right: -13px;
+  top: 12px;
+  right: 10px;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-xs);
   z-index: 50;
   transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.app-sidebar.is-collapsed .sb-collapse-handle {
+  position: static;
+  margin-bottom: 0.6rem;
 }
 
 .sb-collapse-handle:hover {
