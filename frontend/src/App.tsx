@@ -28,6 +28,9 @@ const CompaniesPage = lazy(() =>
 const CompanyDetailPage = lazy(() =>
   import('./pages/CompanyDetailPage').then((mod) => ({ default: mod.CompanyDetailPage })),
 );
+const LearnPage = lazy(() =>
+  import('./pages/LearnPage').then((mod) => ({ default: mod.LearnPage })),
+);
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -51,6 +54,22 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        <Route
+          path="/learn"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <LearnPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/learn/:trackId"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <LearnPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/companies"
           element={

@@ -103,7 +103,8 @@ describe('BizSamjho app navigation and home experience', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders industry explorer home with positioning, business landscape, and featured sector', async () => {
+  it('renders minimal business learning home with sidebar, start learning, and theme toggle', async () => {
+    const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/']}>
         <AppRoutes />
@@ -113,12 +114,27 @@ describe('BizSamjho app navigation and home experience', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /Understand Businesses\. Beyond the Numbers\./i,
+        name: /Understand How Businesses Really Work\./i,
       }),
     ).toBeInTheDocument();
-    expect(await screen.findByText('Indian Transformer Sector')).toBeInTheDocument();
-    expect(screen.getByText('Explore industries by sector & hierarchy')).toBeInTheDocument();
-    expect(screen.getAllByText('Automotive').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/New to Business\? Start Here\./i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Start Learning/i })).toBeInTheDocument();
+    expect(screen.getByText('Indian Transformer Industry')).toBeInTheDocument();
+
+    // Theme selector allows choosing Light and Dark explicitly
+    const lightBtn = screen.getByRole('button', { name: /^Light$/i });
+    const darkBtn = screen.getByRole('button', { name: /^Dark$/i });
+    expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
+    await user.click(lightBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
+    await user.click(darkBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    // Sidebar collapse works
+    const collapseBtn = screen.getByRole('button', { name: /Collapse sidebar/i });
+    await user.click(collapseBtn);
+    expect(screen.getByRole('button', { name: /Expand sidebar/i })).toBeInTheDocument();
   });
 
   it('opens search overlay and displays sector & glossary results', async () => {

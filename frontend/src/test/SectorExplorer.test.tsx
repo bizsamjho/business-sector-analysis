@@ -80,6 +80,11 @@ describe('Interactive Sector Classification Explorer', () => {
     // Clear filters restores full view
     await user.click(screen.getByRole('button', { name: /Clear filters/i }));
     expect(screen.getByRole('button', { name: /Expand all/i })).toBeInTheDocument();
+
+    // Switch to Branch map view
+    await user.click(screen.getByRole('button', { name: /Branch map/i }));
+    expect(screen.getByText('1. Macro Sector')).toBeInTheDocument();
+    expect(screen.getByText('4. Sub-industry & Action')).toBeInTheDocument();
   });
 
   it('searches taxonomy across macro-sectors, industries, and sub-industries', () => {

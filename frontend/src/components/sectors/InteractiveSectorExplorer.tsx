@@ -64,6 +64,7 @@ export function InteractiveSectorExplorer({
     () => new Set([selectedIndustryId || 'transformers']),
   );
   const [compareIds, setCompareIds] = useState<string[]>(['transformers']);
+  const [viewMode, setViewMode] = useState<'tree' | 'map'>('tree');
 
   const needle = query.trim().toLowerCase();
 
@@ -175,12 +176,32 @@ export function InteractiveSectorExplorer({
           <span className="mono-figure se-count-label">
             {totalMatchingIndustries} {totalMatchingIndustries === 1 ? 'industry' : 'industries'} shown
           </span>
-          <button type="button" className="filter-chip" onClick={expandAll}>
-            Expand all
+          <button
+            type="button"
+            className={`filter-chip ${viewMode === 'tree' ? 'active' : ''}`}
+            aria-pressed={viewMode === 'tree'}
+            onClick={() => setViewMode('tree')}
+          >
+            Tree view
           </button>
-          <button type="button" className="filter-chip" onClick={collapseAll}>
-            Collapse all
+          <button
+            type="button"
+            className={`filter-chip ${viewMode === 'map' ? 'active' : ''}`}
+            aria-pressed={viewMode === 'map'}
+            onClick={() => setViewMode('map')}
+          >
+            Branch map
           </button>
+          {viewMode === 'tree' && (
+            <>
+              <button type="button" className="filter-chip" onClick={expandAll}>
+                Expand all
+              </button>
+              <button type="button" className="filter-chip" onClick={collapseAll}>
+                Collapse all
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -193,6 +214,122 @@ export function InteractiveSectorExplorer({
           <button type="button" className="btn btn-secondary" onClick={onClearFilters}>
             Reset all filters
           </button>
+        </div>
+      ) : viewMode === 'map' ? (
+        <div className="bm-wrap explorer-panel-in" aria-label="Interactive branching taxonomy map">
+          <div className="bm-columns">
+            <div>
+              <div className="bm-col-title">1. Macro Sector</div>
+              <div className="bm-node-stack">
+                {BUSINESS_LANDSCAPE.map((macro) => {
+                  const isActive = (activeMacro?.id ?? 'energy-power') === macro.id;
+                  return (
+                    <button
+                      key={macro.id}
+                      type="button"
+                      className={`bm-node ${isActive ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        const first = macro.industries[0];
+                        if (first) handleNavigateIndustry(first.id);
+                      }}
+                    >
+                      <span>{macro.name}</span>
+                      <ChevronRight size={13} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="bm-col-title">2. Sector</div>
+              <div className="bm-node-stack">
+                {Array.from(
+                  new Map(
+                    (activeMacro?.industries ?? []).map((ind) => [
+                      ind.sector_id ?? ind.id,
+                      ind.sector_name ?? ind.name,
+                    ]),
+                  ).entries(),
+                ).map(([secId, secName]) => {
+                  const isSelected = (activeIndustry?.sector_id ?? activeIndustry?.id) === secId;
+                  return (
+                    <button
+                      key={secId}
+                      type="button"
+                      className={`bm-node ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        const match = activeMacro?.industries.find(
+                          (ind) => (ind.sector_id ?? ind.id) === secId,
+                        );
+                        if (match) handleNavigateIndustry(match.id);
+                      }}
+                    >
+                      <span>{secName}</span>
+                      <ChevronRight size={13} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="bm-col-title">3. Industry</div>
+              <div className="bm-node-stack">
+                {(activeMacro?.industries ?? []).map((ind) => {
+                  const isSelected = activeIndustry?.id === ind.id;
+                  return (
+                    <button
+                      key={ind.id}
+                      type="button"
+                      className={`bm-node ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => handleNavigateIndustry(ind.id)}
+                    >
+                      <span>{ind.name}</span>
+                      <ChevronRight size={13} aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="bm-col-title">4. Sub-industry &amp; Action</div>
+              <div className="bm-node-stack">
+                {activeIndustry?.subIndustries.length ? (
+                  activeIndustry.subIndustries.map((sub) =>
+                    sub.to ? (
+                      <Link key={sub.id} to={sub.to} className="bm-node is-selected">
+                        <span>{sub.name}</span>
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <div key={sub.id} className="bm-node">
+                        <span>{sub.name}</span>
+                        <span className="se-planned-tag">Planned</span>
+                      </div>
+                    ),
+                  )
+                ) : (
+                  <div className="info-panel" style={{ padding: '0.85rem' }}>
+                    <strong style={{ fontSize: '0.88rem' }}>{activeIndustry?.name}</strong>
+                    <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      {activeIndustry?.summary}
+                    </p>
+                  </div>
+                )}
+                {activeIndustry?.to && (
+                  <Link
+                    to={activeIndustry.to}
+                    className="btn btn-primary"
+                    style={{ marginTop: '0.4rem', justifyContent: 'center' }}
+                  >
+                    Open {activeIndustry.name} Guide <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="se-split-layout">
