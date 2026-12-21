@@ -203,9 +203,16 @@ export function OverviewTab({
                 </span>
                 <h4>{rel.target_name}</h4>
                 <p>{rel.explanation}</p>
-                {rel.target_slug && (
+                {rel.target_slug ? (
                   <Link to={`/sectors/${rel.target_slug}`} className="sector-card-cta">
                     Explore guide <ArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link
+                    to={`/sectors?q=${encodeURIComponent(rel.target_name)}`}
+                    className="sector-card-cta"
+                  >
+                    Explore in taxonomy <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 )}
               </article>

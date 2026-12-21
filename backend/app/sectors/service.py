@@ -34,12 +34,17 @@ def _matches_query(sector: SectorDetail, query: str) -> bool:
     needle = query.strip().lower()
     if not needle:
         return True
+    segment_text = " ".join(
+        f"{seg.name} {seg.short_label} {' '.join(seg.subcategories)}"
+        for seg in sector.analysis.segment_profiles
+    )
     haystack = " ".join(
         [
             sector.name,
             sector.tagline,
             sector.summary,
             sector.macro_sector,
+            sector.canonical_macro_sector,
             sector.parent_sector,
             sector.industry_group,
             sector.category,
@@ -48,9 +53,15 @@ def _matches_query(sector: SectorDetail, query: str) -> bool:
             sector.why_it_matters,
             " ".join(sector.tags),
             " ".join(sector.key_trends),
+            " ".join(sector.analysis.functional_route),
+            segment_text,
         ]
     ).lower()
     return needle in haystack
+
+
+def _normalize_key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
 
 
 def _sort_sectors(items: list[SectorDetail], sort: SortOption) -> list[SectorDetail]:
@@ -94,11 +105,12 @@ class SectorService:
             cat_lower = category.strip().lower()
             filtered = [item for item in filtered if item.category.lower() == cat_lower]
         if macro_sector:
-            macro_lower = macro_sector.strip().lower()
+            macro_norm = _normalize_key(macro_sector)
             filtered = [
                 item
                 for item in filtered
-                if (item.canonical_macro_sector or item.macro_sector).lower() == macro_lower
+                if _normalize_key(item.canonical_macro_sector or item.macro_sector) == macro_norm
+                or _normalize_key(item.macro_sector) == macro_norm
             ]
         if region:
             reg_lower = region.strip().lower()

@@ -1,55 +1,92 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Search } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Clock, Search, X } from 'lucide-react';
+import { InteractiveSectorExplorer } from '../components/sectors/InteractiveSectorExplorer';
 import { PlannedSectorCard, PublishedSectorCard } from '../components/sectors/SectorCard';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { EmptyState, ErrorState, LoadingCards } from '../components/ui/States';
-import { BUSINESS_LANDSCAPE } from '../data/industryTaxonomy';
+import {
+  BUSINESS_ACTIVITIES,
+  BUSINESS_LANDSCAPE,
+  findMacroById,
+  type BusinessActivity,
+} from '../data/industryTaxonomy';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useRecentIndustries } from '../hooks/useRecentIndustries';
 import { fetchSectorCatalog, type SectorQueryParams } from '../services/sectorsApi';
 
+function normalizeMacroParam(raw: string): string {
+  if (!raw) return '';
+  const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return BUSINESS_LANDSCAPE.some((m) => m.id === cleaned) ? cleaned : '';
+}
+
 export function SectorsPage() {
   useDocumentTitle('Explore Industries');
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('');
-  const [region, setRegion] = useState('');
-  const [sort, setSort] = useState<NonNullable<SectorQueryParams['sort']>>('featured');
+  const [searchParams, setSearchParams] = useSearchParams();
   const { recent } = useRecentIndustries();
+
+  const query = searchParams.get('q') ?? '';
+  const rawMacro = searchParams.get('macro_sector') ?? '';
+  const selectedMacroId = normalizeMacroParam(rawMacro);
+  const selectedIndustryId = searchParams.get('industry') ?? 'transformers';
+  const selectedActivity = (searchParams.get('activity') ?? '') as BusinessActivity | '';
+  const category = searchParams.get('category') ?? '';
+  const region = searchParams.get('region') ?? '';
+  const sort = (searchParams.get('sort') ?? 'featured') as NonNullable<SectorQueryParams['sort']>;
+
+  const updateParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value.trim()) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace: true });
+  };
+
+  const resetFilters = () => {
+    setSearchParams({}, { replace: true });
+  };
+
+  const hasActiveFilters = Boolean(query || selectedMacroId || selectedActivity || category || region);
+
+  const selectedMacroObj = selectedMacroId ? findMacroById(selectedMacroId) : undefined;
 
   const params = useMemo<SectorQueryParams>(
     () => ({
       q: query || undefined,
+      macro_sector: selectedMacroObj?.name || undefined,
       category: category || undefined,
       region: region || undefined,
       sort,
       limit: 50,
     }),
-    [query, category, region, sort],
+    [query, selectedMacroObj?.name, category, region, sort],
   );
 
   const catalog = useAsyncData((signal) => fetchSectorCatalog(params, signal), [params]);
 
-  const resetFilters = () => {
-    setQuery('');
-    setCategory('');
-    setRegion('');
-    setSort('featured');
-  };
-
   return (
     <div className="container explorer-fade-in">
       <section className="page-header-block">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Industry Directory' }]} />
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            ...(selectedMacroObj
+              ? [
+                  { label: 'Industries', to: '/sectors' },
+                  { label: selectedMacroObj.name },
+                ]
+              : [{ label: 'Industry Directory' }]),
+          ]}
+        />
         <div className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
-          Industry Explorer Directory
+          Interactive Sector Explorer
         </div>
         <h1>Explore the business landscape</h1>
         <p className="section-subtitle">
-          Browse interactive industry guides, trace how sub-industries fit into broader sectors, and
-          jump directly into business models and value chains.
+          Navigate macro-sectors, sectors, industries, sub-industries, business segments, and
+          companies — or filter published research guides below.
         </p>
       </section>
 
@@ -68,20 +105,39 @@ export function SectorsPage() {
           </div>
         )}
 
-        <div className="filter-toolbar" role="search" aria-label="Filter industry guides">
+        {/* Unified Search & Filter Toolbar (URL-synced) */}
+        <div className="filter-toolbar" role="search" aria-label="Filter sectors and industry guides">
           <div className="filter-input-wrap">
             <Search size={16} color="var(--text-muted)" aria-hidden="true" />
             <label htmlFor="sector-search" className="sr-only">
-              Search industries
+              Search sectors, industries, or sub-industries
             </label>
             <input
               id="sector-search"
               type="search"
-              placeholder="Search by industry, hierarchy, trend, or topic…"
+              placeholder="Search sectors, industries, sub-industries (e.g. Solar, Transformers, EV)…"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateParam('q', event.target.value)}
             />
           </div>
+
+          <label htmlFor="sector-activity" className="sr-only">
+            Filter by business activity
+          </label>
+          <select
+            id="sector-activity"
+            aria-label="Filter by business activity"
+            className="filter-select"
+            value={selectedActivity}
+            onChange={(event) => updateParam('activity', event.target.value)}
+          >
+            <option value="">All activities</option>
+            {BUSINESS_ACTIVITIES.map((act) => (
+              <option value={act} key={act}>
+                {act}
+              </option>
+            ))}
+          </select>
 
           <label htmlFor="sector-category" className="sr-only">
             Filter by category
@@ -91,7 +147,7 @@ export function SectorsPage() {
             aria-label="Filter by category"
             className="filter-select"
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) => updateParam('category', event.target.value)}
           >
             <option value="">All categories</option>
             {(catalog.data?.categories ?? []).map((cat) => (
@@ -109,7 +165,7 @@ export function SectorsPage() {
             aria-label="Filter by region"
             className="filter-select"
             value={region}
-            onChange={(event) => setRegion(event.target.value)}
+            onChange={(event) => updateParam('region', event.target.value)}
           >
             <option value="">All regions</option>
             {(catalog.data?.regions ?? []).map((reg) => (
@@ -127,7 +183,7 @@ export function SectorsPage() {
             aria-label="Sort industries"
             className="filter-select"
             value={sort}
-            onChange={(event) => setSort(event.target.value as NonNullable<SectorQueryParams['sort']>)}
+            onChange={(event) => updateParam('sort', event.target.value)}
           >
             <option value="featured">Sort: Featured</option>
             <option value="name">Sort: Name (A–Z)</option>
@@ -137,29 +193,82 @@ export function SectorsPage() {
           </select>
         </div>
 
-        {/* Macro-sector taxonomy overview chips */}
+        {/* Interactive Macro-Sector Filter Chips */}
         <div
           className="chip-filters"
           role="group"
-          aria-label="Macro-sector landscape overview"
-          style={{ marginBottom: 'var(--space-6)' }}
+          aria-label="Filter by macro-sector"
+          style={{ marginBottom: 'var(--space-5)', alignItems: 'center' }}
         >
-          {BUSINESS_LANDSCAPE.map((macro) =>
-            macro.to ? (
-              <Link key={macro.id} to={macro.to} className="filter-chip active">
-                {macro.name} · {macro.publishedGuides} live
-              </Link>
-            ) : (
-              <span
+          <button
+            type="button"
+            className={`filter-chip ${selectedMacroId === '' ? 'active' : ''}`}
+            aria-pressed={selectedMacroId === ''}
+            onClick={() => updateParam('macro_sector', '')}
+          >
+            All macro-sectors
+          </button>
+          {BUSINESS_LANDSCAPE.map((macro) => {
+            const isSelected = selectedMacroId === macro.id;
+            return (
+              <button
                 key={macro.id}
-                className="filter-chip"
-                aria-disabled="true"
-                style={{ opacity: 0.72, cursor: 'default' }}
+                type="button"
+                className={`filter-chip ${isSelected ? 'active' : ''}`}
+                aria-pressed={isSelected}
+                onClick={() => updateParam('macro_sector', isSelected ? '' : macro.id)}
               >
-                {macro.name} · Planned
-              </span>
-            ),
+                {macro.name}
+                {macro.publishedGuides > 0 ? ` · ${macro.publishedGuides} live` : ''}
+              </button>
+            );
+          })}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="filter-chip"
+              onClick={resetFilters}
+              style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+            >
+              <X size={12} aria-hidden="true" /> Clear filters
+            </button>
           )}
+        </div>
+
+        {/* Interactive 6-Level Sector Explorer Tree & Comparison */}
+        <InteractiveSectorExplorer
+          query={query}
+          selectedMacroId={selectedMacroId}
+          selectedActivity={selectedActivity}
+          selectedIndustryId={selectedIndustryId}
+          onSelectMacro={(macroId) => updateParam('macro_sector', macroId)}
+          onSelectIndustry={(industryId, macroId) => {
+            const next = new URLSearchParams(searchParams);
+            next.set('industry', industryId);
+            if (macroId && selectedMacroId && selectedMacroId !== macroId) {
+              next.set('macro_sector', macroId);
+            }
+            setSearchParams(next, { replace: true });
+          }}
+          onClearFilters={resetFilters}
+        />
+
+        {/* Published Research Guides Section */}
+        <div className="se-published-divider">
+          <div className="eyebrow" style={{ marginBottom: '0.35rem' }}>
+            Published Research Guides
+          </div>
+          <h2 style={{ fontSize: '1.45rem', marginBottom: 'var(--space-4)' }}>
+            Full interactive sector dossiers
+            {!catalog.loading && !catalog.error && (
+              <span
+                className="mono-figure"
+                style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginLeft: '0.6rem', fontWeight: 500 }}
+              >
+                ({catalog.data?.total ?? 0} matching)
+              </span>
+            )}
+          </h2>
         </div>
 
         {catalog.loading && <LoadingCards count={3} label="Loading industries…" />}
@@ -170,8 +279,8 @@ export function SectorsPage() {
 
         {!catalog.loading && !catalog.error && (catalog.data?.items.length ?? 0) === 0 && (
           <EmptyState
-            title="No published industries match your filters"
-            description="Try clearing your search keyword or selecting all categories and regions."
+            title="No published industry guides match your filters"
+            description="Try clearing your search keyword, macro-sector, or category filter. You can still browse planned industries in the interactive tree above."
             actionLabel="Reset filters"
             onAction={resetFilters}
           />
@@ -194,7 +303,7 @@ export function SectorsPage() {
             <div className="eyebrow" style={{ marginBottom: '0.5rem' }}>
               Research Pipeline
             </div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: 'var(--space-5)' }}>
+            <h2 style={{ fontSize: '1.45rem', fontWeight: 600, marginBottom: 'var(--space-5)' }}>
               Upcoming industries in preparation
             </h2>
             <div className="roadmap-grid">

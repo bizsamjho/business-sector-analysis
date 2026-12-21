@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Building2, Factory, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Building2, Factory, GitBranch, Search, X } from 'lucide-react';
+import { searchTaxonomy } from '../../data/industryTaxonomy';
 import { fetchCompanies } from '../../services/companiesApi';
 import { fetchGlossary } from '../../services/glossaryApi';
 import { fetchSectors } from '../../services/sectorsApi';
@@ -85,7 +86,9 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     navigate(path);
   };
 
-  const hasResults = sectors.length > 0 || companies.length > 0 || terms.length > 0;
+  const taxonomyHits = query.trim() ? searchTaxonomy(query).slice(0, 6) : [];
+  const hasResults =
+    sectors.length > 0 || taxonomyHits.length > 0 || companies.length > 0 || terms.length > 0;
 
   return (
     <div
@@ -102,10 +105,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search industries, companies (e.g. TECHNOE), or terms (e.g. EBITDA)…"
+            placeholder="Search sectors, industries, sub-industries, companies, or terms…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search industries, companies, and business terms"
+            aria-label="Search sectors, industries, companies, and business terms"
           />
           <button
             type="button"
@@ -119,19 +122,20 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
 
         <div className="search-results">
           {loading && (
-            <div className="search-empty">Searching industries, companies, and glossary…</div>
+            <div className="search-empty">Searching industries, taxonomy, companies, and glossary…</div>
           )}
 
           {!loading && !hasResults && (
             <div className="search-empty">
               No matching results found for &ldquo;{query}&rdquo;. Try searching for
-              &ldquo;transformer&rdquo;, &ldquo;Techno Electric&rdquo;, or &ldquo;EBITDA&rdquo;.
+              &ldquo;transformer&rdquo;, &ldquo;Solar&rdquo;, &ldquo;Techno Electric&rdquo;, or
+              &ldquo;EBITDA&rdquo;.
             </div>
           )}
 
           {!loading && sectors.length > 0 && (
             <div>
-              <div className="search-group-title">Industry Guides</div>
+              <div className="search-group-title">Published Industry Guides</div>
               {sectors.map((sector) => (
                 <button
                   key={sector.id}
@@ -147,6 +151,31 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                     <ArrowRight size={14} aria-hidden="true" />
                   </span>
                   <span className="search-result-desc">{sector.summary}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!loading && taxonomyHits.length > 0 && (
+            <div>
+              <div className="search-group-title">Sector Taxonomy (Sectors, Industries &amp; Sub-industries)</div>
+              {taxonomyHits.map((hit) => (
+                <button
+                  key={`${hit.level}-${hit.id}`}
+                  type="button"
+                  className="search-result-item"
+                  onClick={() => go(hit.to)}
+                >
+                  <span className="search-result-title">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <GitBranch size={14} color="var(--brand-secondary)" aria-hidden="true" />
+                      {hit.name}
+                    </span>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                      {hit.level}
+                    </span>
+                  </span>
+                  <span className="search-result-desc">{hit.path}</span>
                 </button>
               ))}
             </div>

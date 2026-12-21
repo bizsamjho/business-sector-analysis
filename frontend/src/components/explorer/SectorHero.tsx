@@ -45,7 +45,22 @@ export function SectorHero({
             { label: 'Home', to: '/' },
             { label: 'Industries', to: '/sectors' },
             ...(canonicalMacro
-              ? [{ label: canonicalMacro, to: `/sectors?macro_sector=${encodeURIComponent(canonicalMacro)}` }]
+              ? [
+                  {
+                    label: canonicalMacro,
+                    to: `/sectors?macro_sector=${encodeURIComponent(
+                      canonicalMacro.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+                    )}`,
+                  },
+                ]
+              : []),
+            ...(sector.analysis.functional_route && sector.analysis.functional_route.length > 2
+              ? [
+                  {
+                    label: sector.analysis.functional_route[1],
+                    to: `/sectors?q=${encodeURIComponent(sector.analysis.functional_route[1])}`,
+                  },
+                ]
               : []),
             { label: sector.name },
           ]}

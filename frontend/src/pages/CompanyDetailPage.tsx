@@ -92,7 +92,15 @@ export function CompanyDetailPage() {
           <Breadcrumbs
             items={[
               { label: 'Home', to: '/' },
-              { label: 'Energy & Power', to: '/sectors/indian-transformer' },
+              { label: 'Companies', to: '/companies' },
+              ...(company.related_sector_slug
+                ? [
+                    {
+                      label: 'Linked Industry',
+                      to: `/sectors/${company.related_sector_slug}`,
+                    },
+                  ]
+                : []),
               { label: company.name },
             ]}
           />
