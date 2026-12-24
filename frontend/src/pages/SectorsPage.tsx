@@ -118,6 +118,22 @@ export function SectorsPage() {
           </div>
         </section>
 
+        <div className="vs-atlas-banner" role="region" aria-label="Visual Sector Segregation Atlas">
+          <div>
+            <span className="vs-badge is-emerald" style={{ marginBottom: 6 }}>NEW · VISUAL SEGREGATION ATLAS</span>
+            <h2 className="vs-card-title" style={{ margin: '4px 0 4px', fontSize: '1.15rem' }}>
+              Explore Sectors Visually With Diagrams, Artwork &amp; Money Flows
+            </h2>
+            <p className="vs-card-sub" style={{ fontSize: '0.88rem' }}>
+              Switch between Interactive Tree Maps, Circular Ecosystems, Treemaps, and Cross-Sector Dependencies.
+            </p>
+          </div>
+          <Link to="/sectors/atlas" className="vs-btn-primary">
+            <span>Open Visual Atlas</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+
         {/* 3. Prominent Search + Collapsible Advanced Filters */}
         <section className="se-search-section" role="search" aria-label="Search and filter industries">
           <div className="se-search-bar-row">

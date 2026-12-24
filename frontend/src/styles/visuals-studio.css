@@ -1,0 +1,930 @@
+/* BizSamjho Visual Learning Studio — Theme-Aware Styles (Dark Default + Editorial Light) */
+
+.vs-page {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+}
+
+/* Header & Eyebrow */
+.vs-topbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.vs-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.vs-breadcrumb:hover {
+  color: var(--brand-primary);
+}
+
+.vs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.vs-badge.is-emerald {
+  background: var(--status-positive-bg);
+  color: var(--status-positive-text);
+  border-color: var(--status-positive-border);
+}
+
+.vs-badge.is-amber {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+}
+
+.vs-badge.is-slate {
+  background: var(--claim-interp-bg);
+  color: var(--claim-interp-text);
+  border-color: var(--claim-interp-border);
+}
+
+.vs-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.vs-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  flex-shrink: 0;
+}
+
+.vs-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.vs-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  max-width: 18ch;
+}
+
+.vs-hero-subtitle {
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* Segmented Pill Switcher */
+.vs-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.vs-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.vs-pill-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.vs-pill-btn.is-active {
+  background: var(--bg-tinted);
+  color: var(--status-positive-text);
+  border-color: var(--status-positive-border);
+}
+
+/* Surfaces / Cards */
+.vs-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.vs-card.is-interactive:hover {
+  border-color: var(--brand-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.vs-card-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.vs-card-sub {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.vs-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vs-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.vs-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.vs-btn-primary:hover {
+  background: var(--brand-primary-hover);
+  transform: translateY(-1px);
+}
+
+.vs-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.vs-btn-secondary:hover {
+  border-color: var(--brand-primary);
+  background: var(--bg-surface-hover);
+}
+
+.vs-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--brand-secondary);
+  text-decoration: none;
+  transition: gap var(--transition-fast), color var(--transition-fast);
+}
+
+.vs-link-cta:hover {
+  gap: 9px;
+  color: var(--brand-primary);
+}
+
+/* 01 · Hub Journey Strip */
+.vs-journey-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.vs-journey-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
+}
+
+.vs-journey-step:hover {
+  border-color: var(--brand-primary);
+  transform: translateY(-2px);
+  background: var(--bg-surface-hover);
+}
+
+.vs-journey-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brand-secondary);
+}
+
+.vs-journey-step.is-amber .vs-journey-num {
+  color: var(--brand-accent);
+}
+
+.vs-journey-step.is-slate .vs-journey-num {
+  color: var(--claim-interp-text);
+}
+
+.vs-journey-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.vs-journey-desc {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Hub Featured Grid */
+.vs-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.vs-hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.vs-hub-preview {
+  height: 112px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.vs-hub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+/* Horizontal Stage Pipelines (02 Story, 03 Process, 05 Ecosystem) */
+.vs-pipeline-wrap {
+  overflow-x: auto;
+  padding: 10px 4px 14px;
+}
+
+.vs-pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 780px;
+}
+
+.vs-node-btn {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.vs-node-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+  transform: translateY(-2px);
+}
+
+.vs-node-btn.is-active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 18%, transparent);
+}
+
+.vs-node-btn.is-active.is-amber {
+  background: var(--bg-amber-soft);
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 20%, transparent);
+}
+
+.vs-node-num {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.vs-node-title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.vs-node-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.vs-node-metric {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--brand-secondary);
+}
+
+.vs-node-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  flex-shrink: 0;
+  color: var(--brand-primary);
+  opacity: 0.8;
+}
+
+/* Detail Inspector Split */
+.vs-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.vs-impact-box {
+  background: var(--bg-tinted);
+  border: 1px solid var(--status-positive-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.vs-impact-value {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--status-positive-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-investor-strip {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-amber-soft);
+  border: 1px solid var(--status-warning-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.vs-investor-strip strong {
+  color: var(--status-warning-text);
+}
+
+/* Two-Column Panels */
+.vs-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.vs-two-col-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.vs-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vs-four-col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* KPI Strip */
+.vs-kpi-card {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-kpi-card.is-highlight {
+  background: var(--bg-tinted);
+  border-color: var(--status-positive-border);
+}
+
+.vs-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.vs-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-kpi-card.is-highlight .vs-kpi-val {
+  color: var(--status-positive-text);
+}
+
+.vs-kpi-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Simulator Sliders */
+.vs-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.vs-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vs-slider-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vs-slider-value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--brand-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-slider-value.is-amber {
+  color: var(--brand-accent);
+}
+
+.vs-range {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.vs-range.is-amber {
+  accent-color: var(--brand-accent);
+}
+
+.vs-slider-hint {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Cutaway Blueprint */
+.vs-cutaway-wrap {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-cutaway-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vs-cutaway-part-rect {
+  cursor: pointer;
+  transition: fill-opacity 180ms ease, stroke-width 180ms ease, filter 180ms ease;
+}
+
+.vs-cutaway-part-rect:hover {
+  fill-opacity: 0.36;
+}
+
+/* Progress / Share Bars */
+.vs-share-row {
+  margin-bottom: 14px;
+}
+
+.vs-share-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.vs-share-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.vs-share-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 360ms var(--ease-out);
+}
+
+/* Sector Atlas Artwork & Cards */
+.vs-sector-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.vs-atlas-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vs-atlas-card.is-selected {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 28%, transparent);
+}
+
+.vs-tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vs-tier-chip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+
+.vs-tier-chip.is-macro {
+  background: var(--status-positive-bg);
+  color: var(--status-positive-text);
+  border-color: var(--status-positive-border);
+}
+
+.vs-tier-chip.is-sector {
+  background: var(--claim-interp-bg);
+  color: var(--claim-interp-text);
+  border-color: var(--claim-interp-border);
+}
+
+.vs-tier-chip.is-sub {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+}
+
+/* Animated SVG Flow Lines */
+.vs-flow-line {
+  stroke-dasharray: 6 6;
+  animation: vs-flow-dash 1.8s linear infinite;
+}
+
+@keyframes vs-flow-dash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.vs-pulse-node {
+  animation: vs-pulse-ring 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes vs-pulse-ring {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.22);
+  }
+}
+
+/* Tree Flow Map (08 Sector Atlas) */
+.vs-tree-canvas {
+  display: grid;
+  grid-template-columns: 185px 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.vs-tree-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-tree-node {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.vs-tree-node:hover {
+  border-color: var(--brand-primary);
+}
+
+.vs-tree-node.is-active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+  color: var(--status-positive-text);
+}
+
+.vs-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.vs-sub-node {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-amber-soft);
+  border: 1px solid var(--status-warning-border);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Sankey Diagram SVG Wrapper */
+.vs-sankey-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+/* Recharts tooltip theme polish */
+.vs-chart-tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.vs-chart-tooltip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+}
+
+/* Money Flow Mini Strip */
+.vs-mini-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vs-mini-flow-step {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  position: relative;
+}
+
+/* Cross-Sector Matrix Links */
+.vs-cross-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vs-cross-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Sector Atlas Banner on /sectors */
+.vs-atlas-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(125deg, var(--bg-tinted) 0%, var(--bg-surface) 60%, var(--bg-amber-soft) 100%);
+  border: 1px solid var(--status-positive-border);
+}
+
+/* Responsive */
+@media (max-width: 1040px) {
+  .vs-journey-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vs-four-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vs-three-col,
+  .vs-cross-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vs-tree-canvas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .vs-page {
+    padding: 20px 16px 56px;
+  }
+  .vs-hub-grid,
+  .vs-detail-grid,
+  .vs-two-col,
+  .vs-two-col-even,
+  .vs-three-col,
+  .vs-cross-grid {
+    grid-template-columns: 1fr;
+  }
+  .vs-journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vs-mini-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-flow-line,
+  .vs-pulse-node {
+    animation: none;
+  }
+}

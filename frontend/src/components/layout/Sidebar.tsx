@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Home,
   Info,
+  Sparkles,
   X,
 } from 'lucide-react';
 
@@ -19,6 +20,16 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
 }
+
+const VISUAL_LINKS = [
+  { label: 'Visual Business Stories', to: '/visuals/stories' },
+  { label: 'Animated Process Explorer', to: '/visuals/processes' },
+  { label: 'Business Simulation Lab', to: '/visuals/simulator' },
+  { label: 'Industry Ecosystems', to: '/visuals/ecosystems' },
+  { label: 'Technical Cutaways', to: '/visuals/cutaways' },
+  { label: 'Govt. Capex & Flows', to: '/visuals/govt-capex' },
+  { label: 'Sector Visual Atlas', to: '/sectors/atlas' },
+];
 
 const LEARN_TRACKS = [
   { label: 'Business fundamentals', to: '/learn/business-fundamentals' },
@@ -35,7 +46,8 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { pathname } = useLocation();
-  const [learnOpen, setLearnOpen] = useState(true);
+  const [visualsOpen, setVisualsOpen] = useState(true);
+  const [learnOpen, setLearnOpen] = useState(false);
 
   const isActive = (to: string) => {
     if (to === '/') return pathname === '/';
@@ -106,6 +118,56 @@ export function Sidebar({
             <Home size={18} className="sb-icon" aria-hidden="true" />
             {!collapsed && <span className="sb-label">Home</span>}
           </Link>
+
+          {/* 1b. Visual Learning (Stitch Studio — 7 visual views) */}
+          <div className="sb-group">
+            <div className="sb-group-head">
+              <Link
+                to="/visuals"
+                className={`sb-item sb-group-link ${isActive('/visuals') || pathname === '/sectors/atlas' ? 'is-active' : ''}`}
+                aria-current={pathname === '/visuals' ? 'page' : undefined}
+                onClick={handleNavClick}
+                title={collapsed ? 'Visual Learning' : undefined}
+              >
+                <Sparkles size={18} className="sb-icon" aria-hidden="true" />
+                {!collapsed && <span className="sb-label">Visual Learning</span>}
+              </Link>
+              {!collapsed && (
+                <button
+                  type="button"
+                  className="sb-caret-btn"
+                  aria-expanded={visualsOpen}
+                  aria-label={visualsOpen ? 'Collapse Visual Learning links' : 'Expand Visual Learning links'}
+                  onClick={() => setVisualsOpen((prev) => !prev)}
+                >
+                  {visualsOpen ? (
+                    <ChevronDown size={14} aria-hidden="true" />
+                  ) : (
+                    <ChevronRight size={14} aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            {!collapsed && visualsOpen && (
+              <div className="sb-sublist">
+                {VISUAL_LINKS.map((item) => {
+                  const active = pathname === item.to;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className={`sb-subitem ${active ? 'is-active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={handleNavClick}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* 2. Learn (collapsible 4 tracks) */}
           <div className="sb-group">

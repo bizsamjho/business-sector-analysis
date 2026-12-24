@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Layout } from './components/layout/Layout';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LoadingCards } from './components/ui/States';
@@ -30,6 +31,30 @@ const CompanyDetailPage = lazy(() =>
 );
 const LearnPage = lazy(() =>
   import('./pages/LearnPage').then((mod) => ({ default: mod.LearnPage })),
+);
+const VisualHubPage = lazy(() =>
+  import('./pages/visuals/VisualHubPage').then((mod) => ({ default: mod.VisualHubPage })),
+);
+const VisualCarStoryPage = lazy(() =>
+  import('./pages/visuals/VisualCarStoryPage').then((mod) => ({ default: mod.VisualCarStoryPage })),
+);
+const ProcessExplorerPage = lazy(() =>
+  import('./pages/visuals/ProcessExplorerPage').then((mod) => ({ default: mod.ProcessExplorerPage })),
+);
+const SimulationLabPage = lazy(() =>
+  import('./pages/visuals/SimulationLabPage').then((mod) => ({ default: mod.SimulationLabPage })),
+);
+const EcosystemExplorerPage = lazy(() =>
+  import('./pages/visuals/EcosystemExplorerPage').then((mod) => ({ default: mod.EcosystemExplorerPage })),
+);
+const TechnicalCutawayPage = lazy(() =>
+  import('./pages/visuals/TechnicalCutawayPage').then((mod) => ({ default: mod.TechnicalCutawayPage })),
+);
+const GovtCapexPage = lazy(() =>
+  import('./pages/visuals/GovtCapexPage').then((mod) => ({ default: mod.GovtCapexPage })),
+);
+const SectorAtlasPage = lazy(() =>
+  import('./pages/visuals/SectorAtlasPage').then((mod) => ({ default: mod.SectorAtlasPage })),
 );
 
 function ScrollToTop() {
@@ -103,6 +128,70 @@ export function AppRoutes() {
           }
         />
         <Route
+          path="/visuals"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <VisualHubPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/stories"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <VisualCarStoryPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/processes"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <ProcessExplorerPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/simulator"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <SimulationLabPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/ecosystems"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <EcosystemExplorerPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/cutaways"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <TechnicalCutawayPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visuals/govt-capex"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <GovtCapexPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/sectors/atlas"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <SectorAtlasPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/sectors"
           element={
             <Suspense fallback={<RouteFallback />}>
@@ -150,10 +239,12 @@ export function AppRoutes() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <ScrollToTop />
-        <AppRoutes />
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ScrollToTop />
+          <AppRoutes />
+        </BrowserRouter>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }
