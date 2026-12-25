@@ -119,8 +119,10 @@ describe('BizSamjho app navigation and home experience', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/New to Business\? Start Here\./i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Start Learning/i })).toBeInTheDocument();
-    expect(screen.getByText('Energy & Power')).toBeInTheDocument();
+    expect(screen.getAllByText('Energy & Power').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Flagship guide/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Business Sectors/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Visual Learning/i })).not.toBeInTheDocument();
 
     // Theme selector allows choosing Light and Dark explicitly
     const lightBtn = screen.getByRole('button', { name: /^Light$/i });

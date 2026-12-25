@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
@@ -48,6 +48,16 @@ type LearningMode = 'beginner' | 'analyst';
 
 export function EnergyPowerLandingPage() {
   useDocumentTitle('Energy & Power Sector — Interactive Visual Guide');
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const targetId = hash.replace('#', '');
+    const timer = setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   const [activeStageId, setActiveStageId] = useState<EnergyStageId>('generation');
   const [segmentFilter, setSegmentFilter] = useState<SegmentFilter>('all');
@@ -76,7 +86,7 @@ export function EnergyPowerLandingPage() {
   return (
     <div className="ep-page">
       {/* 1. Industry Introduction (Hero) */}
-      <section className="ep-hero" aria-label="Energy and Power sector introduction">
+      <section id="ep-overview" className="ep-hero" aria-label="Energy and Power sector introduction">
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
@@ -578,6 +588,49 @@ export function EnergyPowerLandingPage() {
               )}
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* 7. Sub-industries & Deep-Dive Tools */}
+      <section id="ep-sub-industries" className="ep-section" aria-labelledby="ep-sub-heading">
+        <div className="ep-section-head">
+          <div>
+            <span className="ep-eyebrow">06 · Sub-industries &amp; Deep Dives</span>
+            <h2 id="ep-sub-heading">Go deeper into real sub-sectors &amp; businesses</h2>
+            <p className="ep-section-sub">
+              Explore published sub-industry guides, company case studies, and interactive tools
+              connected to the Energy &amp; Power ecosystem.
+            </p>
+          </div>
+        </div>
+
+        <div className="ep-drivers-grid">
+          <Link to="/sectors/indian-transformer" className="ep-driver-card is-active" style={{ textDecoration: 'none' }}>
+            <div className="ep-driver-top">
+              <Zap size={16} aria-hidden="true" />
+              <span className="ep-driver-badge">Published Guide</span>
+            </div>
+            <strong>Indian Transformer Industry</strong>
+            <p>Cutaway diagrams, 9-step manufacturing process, raw materials, and entry barriers.</p>
+          </Link>
+
+          <Link to="/companies/techno-electric" className="ep-driver-card" style={{ textDecoration: 'none' }}>
+            <div className="ep-driver-top">
+              <Factory size={16} aria-hidden="true" />
+              <span className="ep-driver-badge">Company Case Study</span>
+            </div>
+            <strong>Techno Electric (NSE: TECHNOE)</strong>
+            <p>How a power EPC, smart-metering, and data-centre builder turns orders into cash.</p>
+          </Link>
+
+          <Link to="/visuals/govt-capex" className="ep-driver-card" style={{ textDecoration: 'none' }}>
+            <div className="ep-driver-top">
+              <TrendingUp size={16} aria-hidden="true" />
+              <span className="ep-driver-badge">Interactive Tool</span>
+            </div>
+            <strong>Govt. Capex &amp; Money Flows</strong>
+            <p>Trace how national power &amp; infrastructure budgets flow into real sectors.</p>
+          </Link>
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
@@ -7,12 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
-  GraduationCap,
   Home,
   Info,
-  Sparkles,
   X,
 } from 'lucide-react';
+import { SIDEBAR_SECTORS } from '../../data/sidebarNav';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -21,33 +20,22 @@ interface SidebarProps {
   onCloseMobile: () => void;
 }
 
-const VISUAL_LINKS = [
-  { label: 'Visual Business Stories', to: '/visuals/stories' },
-  { label: 'Animated Process Explorer', to: '/visuals/processes' },
-  { label: 'Business Simulation Lab', to: '/visuals/simulator' },
-  { label: 'Industry Ecosystems', to: '/visuals/ecosystems' },
-  { label: 'Technical Cutaways', to: '/visuals/cutaways' },
-  { label: 'Govt. Capex & Flows', to: '/visuals/govt-capex' },
-  { label: 'Sector Visual Atlas', to: '/sectors/atlas' },
-];
-
-const LEARN_TRACKS = [
-  { label: 'Business fundamentals', to: '/learn/business-fundamentals' },
-  { label: 'How businesses work', to: '/learn/how-businesses-work' },
-  { label: 'Industry fundamentals', to: '/learn/industry-fundamentals' },
-  { label: 'Business economics', to: '/learn/business-economics' },
-  { label: 'Financial fundamentals', to: '/learn/financial-fundamentals' },
-];
-
 export function Sidebar({
   collapsed,
   mobileOpen,
   onToggleCollapse,
   onCloseMobile,
 }: SidebarProps) {
-  const { pathname } = useLocation();
-  const [visualsOpen, setVisualsOpen] = useState(true);
-  const [learnOpen, setLearnOpen] = useState(false);
+  const { pathname, hash, search } = useLocation();
+  const inSectors = pathname === '/sectors' || pathname.startsWith('/sectors/');
+  const [sectorsOpen, setSectorsOpen] = useState(true);
+
+  // Automatically expand Business Sectors when navigating into any sector route
+  useEffect(() => {
+    if (inSectors) {
+      setSectorsOpen(true);
+    }
+  }, [inSectors]);
 
   const isActive = (to: string) => {
     if (to === '/') return pathname === '/';
@@ -56,6 +44,13 @@ export function Sidebar({
 
   const handleNavClick = () => {
     if (mobileOpen) onCloseMobile();
+  };
+
+  const isSectorActive = (sectorId: string, sectorTo: string) => {
+    if (pathname === sectorTo) return true;
+    if (sectorId === 'energy-power' && pathname === '/sectors/indian-transformer') return true;
+    if (pathname === '/sectors' && search.includes(`macro_sector=${sectorId}`)) return true;
+    return false;
   };
 
   return (
@@ -77,8 +72,8 @@ export function Sidebar({
         <div className="sb-top-row">
           {!collapsed && (
             <div className="sb-workspace-label">
-              <span className="sb-workspace-title">Learning Hub</span>
-              <span className="sb-workspace-pill">Platform</span>
+              <span className="sb-workspace-title">BizSamjho</span>
+              <span className="sb-workspace-pill">Research</span>
             </div>
           )}
           <button
@@ -119,28 +114,30 @@ export function Sidebar({
             {!collapsed && <span className="sb-label">Home</span>}
           </Link>
 
-          {/* 1b. Visual Learning (Stitch Studio — 7 visual views) */}
+          {/* 2. Unified Business Sectors (replaces overlapping Visual Learning & Learn groups) */}
           <div className="sb-group">
             <div className="sb-group-head">
               <Link
-                to="/visuals"
-                className={`sb-item sb-group-link ${isActive('/visuals') || pathname === '/sectors/atlas' ? 'is-active' : ''}`}
-                aria-current={pathname === '/visuals' ? 'page' : undefined}
+                to="/sectors"
+                className={`sb-item sb-group-link ${inSectors ? 'is-active' : ''}`}
+                aria-current={pathname === '/sectors' ? 'page' : undefined}
                 onClick={handleNavClick}
-                title={collapsed ? 'Visual Learning' : undefined}
+                title={collapsed ? 'Business Sectors' : undefined}
               >
-                <Sparkles size={18} className="sb-icon" aria-hidden="true" />
-                {!collapsed && <span className="sb-label">Visual Learning</span>}
+                <Compass size={18} className="sb-icon" aria-hidden="true" />
+                {!collapsed && <span className="sb-label">Business Sectors</span>}
               </Link>
               {!collapsed && (
                 <button
                   type="button"
                   className="sb-caret-btn"
-                  aria-expanded={visualsOpen}
-                  aria-label={visualsOpen ? 'Collapse Visual Learning links' : 'Expand Visual Learning links'}
-                  onClick={() => setVisualsOpen((prev) => !prev)}
+                  aria-expanded={sectorsOpen}
+                  aria-label={
+                    sectorsOpen ? 'Collapse Business Sectors' : 'Expand Business Sectors'
+                  }
+                  onClick={() => setSectorsOpen((prev) => !prev)}
                 >
-                  {visualsOpen ? (
+                  {sectorsOpen ? (
                     <ChevronDown size={14} aria-hidden="true" />
                   ) : (
                     <ChevronRight size={14} aria-hidden="true" />
@@ -149,90 +146,72 @@ export function Sidebar({
               )}
             </div>
 
-            {!collapsed && visualsOpen && (
+            {!collapsed && sectorsOpen && (
               <div className="sb-sublist">
-                {VISUAL_LINKS.map((item) => {
-                  const active = pathname === item.to;
+                {SIDEBAR_SECTORS.map((sector) => {
+                  const active = isSectorActive(sector.id, sector.to);
+                  const showTopics =
+                    active && sector.status === 'published' && (sector.topics?.length ?? 0) > 0;
+
+                  if (sector.status === 'planned') {
+                    return (
+                      <div key={sector.id} className="sb-subrow is-planned" aria-disabled="true">
+                        <span>{sector.name}</span>
+                        <span className="sb-soon-pill">Soon</span>
+                      </div>
+                    );
+                  }
+
                   return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`sb-subitem ${active ? 'is-active' : ''}`}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={handleNavClick}
-                    >
-                      {item.label}
-                    </Link>
+                    <div key={sector.id} className="sb-sector-branch">
+                      <Link
+                        to={sector.to}
+                        className={`sb-subitem sb-subrow ${active ? 'is-active' : ''}`}
+                        aria-current={pathname === sector.to ? 'page' : undefined}
+                        onClick={handleNavClick}
+                      >
+                        <span>{sector.name}</span>
+                      </Link>
+
+                      {showTopics && (
+                        <div
+                          className="sb-topic-list"
+                          aria-label={`${sector.name} learning topics`}
+                        >
+                          {sector.topics!.map((topic, idx) => {
+                            const isTopicActive =
+                              pathname === sector.to &&
+                              (hash === topic.hash || (!hash && idx === 0));
+                            return (
+                              <Link
+                                key={topic.id}
+                                to={`${sector.to}${topic.hash}`}
+                                className={`sb-topic-item ${isTopicActive ? 'is-active' : ''}`}
+                                aria-current={isTopicActive ? 'location' : undefined}
+                                onClick={handleNavClick}
+                              >
+                                {topic.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </div>
-            )}
-          </div>
 
-          {/* 2. Learn (collapsible 4 tracks) */}
-          <div className="sb-group">
-            <div className="sb-group-head">
-              <Link
-                to="/learn"
-                className={`sb-item sb-group-link ${isActive('/learn') ? 'is-active' : ''}`}
-                aria-current={pathname === '/learn' ? 'page' : undefined}
-                onClick={handleNavClick}
-                title={collapsed ? 'Learn' : undefined}
-              >
-                <GraduationCap size={18} className="sb-icon" aria-hidden="true" />
-                {!collapsed && <span className="sb-label">Learn</span>}
-              </Link>
-              {!collapsed && (
-                <button
-                  type="button"
-                  className="sb-caret-btn"
-                  aria-expanded={learnOpen}
-                  aria-label={learnOpen ? 'Collapse Learn tracks' : 'Expand Learn tracks'}
-                  onClick={() => setLearnOpen((prev) => !prev)}
+                <Link
+                  to="/sectors"
+                  className={`sb-subitem ${pathname === '/sectors' && !search ? 'is-active' : ''}`}
+                  onClick={handleNavClick}
                 >
-                  {learnOpen ? (
-                    <ChevronDown size={14} aria-hidden="true" />
-                  ) : (
-                    <ChevronRight size={14} aria-hidden="true" />
-                  )}
-                </button>
-              )}
-            </div>
-
-            {!collapsed && learnOpen && (
-              <div className="sb-sublist">
-                {LEARN_TRACKS.map((track) => {
-                  const active =
-                    pathname === track.to || pathname.startsWith(`${track.to}/`);
-                  return (
-                    <Link
-                      key={track.to}
-                      to={track.to}
-                      className={`sb-subitem ${active ? 'is-active' : ''}`}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={handleNavClick}
-                    >
-                      {track.label}
-                    </Link>
-                  );
-                })}
+                  Other sectors…
+                </Link>
               </div>
             )}
           </div>
 
-          {/* 3. Explore Industries */}
-          <Link
-            to="/sectors"
-            className={`sb-item ${isActive('/sectors') ? 'is-active' : ''}`}
-            aria-current={isActive('/sectors') ? 'page' : undefined}
-            onClick={handleNavClick}
-            title={collapsed ? 'Explore Industries' : undefined}
-          >
-            <Compass size={18} className="sb-icon" aria-hidden="true" />
-            {!collapsed && <span className="sb-label">Explore Industries</span>}
-          </Link>
-
-          {/* 4. Companies */}
+          {/* 3. Companies */}
           <Link
             to="/companies"
             className={`sb-item ${isActive('/companies') ? 'is-active' : ''}`}
@@ -246,7 +225,7 @@ export function Sidebar({
 
           <div className="sb-divider" role="separator" />
 
-          {/* 5. Business Glossary */}
+          {/* 4. Business Glossary */}
           <Link
             to="/glossary"
             className={`sb-item ${isActive('/glossary') ? 'is-active' : ''}`}
@@ -258,7 +237,7 @@ export function Sidebar({
             {!collapsed && <span className="sb-label">Business Glossary</span>}
           </Link>
 
-          {/* 6. Methodology */}
+          {/* 5. Methodology */}
           <Link
             to="/methodology"
             className={`sb-item ${isActive('/methodology') ? 'is-active' : ''}`}
@@ -273,8 +252,8 @@ export function Sidebar({
 
         {!collapsed && (
           <div className="sb-footer-note">
-            <span className="sb-footer-eyebrow">Educational Platform</span>
-            <p>From zero background to intermediate business clarity.</p>
+            <span className="sb-footer-eyebrow">Sector-First Learning</span>
+            <p>Pick a sector to explore how its value chain, economics, and businesses work.</p>
           </div>
         )}
       </aside>
