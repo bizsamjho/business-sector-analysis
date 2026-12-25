@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ChevronRight, GitBranch, Layers } from 'lucide-react';
 import { ResponsiveContainer, Tooltip, Treemap } from 'recharts';
-import { SectorArtwork } from '../../components/visualStudio/SectorArtwork';
 import { BUSINESS_LANDSCAPE } from '../../data/industryTaxonomy';
 import {
   ATLAS_SECTOR_META,
@@ -323,60 +322,23 @@ export function SectorAtlasPage() {
         </AnimatePresence>
       </div>
 
-      {/* Illustrated 6-Macro-Sector Gallery */}
-      <div className="vs-section-head">
-        <div>
-          <span className="vs-section-label">ILLUSTRATED SECTOR GALLERY</span>
-          <h2 className="vs-card-title" style={{ marginTop: 4 }}>6 Macro Sectors at a Glance</h2>
-        </div>
-        <span className="vs-section-label">Click any card to focus</span>
-      </div>
-
-      <div className="vs-three-col" style={{ marginBottom: 24 }}>
-        {ATLAS_SECTOR_META.map((meta) => {
-          const landscapeObj = BUSINESS_LANDSCAPE.find((m) => m.id === meta.id);
-          const indCount = landscapeObj?.industries.length ?? 0;
-          const subCount =
-            landscapeObj?.industries.reduce((acc, i) => acc + i.subIndustries.length, 0) ?? 0;
-          const isSelected = meta.id === selectedMacroId;
-
-          return (
+      {/* Compact sector focus switcher (illustrated cards now live on Home → Explore Industries) */}
+      <div className="vs-section-head" style={{ marginBottom: 14 }}>
+        <span className="vs-section-label">FOCUS MACRO SECTOR</span>
+        <div className="vs-pills" role="tablist" aria-label="Focus a macro sector">
+          {ATLAS_SECTOR_META.map((meta) => (
             <button
               key={meta.id}
               type="button"
+              role="tab"
+              aria-selected={meta.id === selectedMacroId}
+              className={`vs-pill-btn ${meta.id === selectedMacroId ? 'is-active' : ''}`}
               onClick={() => handleSelectMacro(meta.id)}
-              className={`vs-card is-interactive vs-atlas-card ${isSelected ? 'is-selected' : ''}`}
             >
-              <SectorArtwork sectorId={meta.id} />
-
-              <div>
-                <div className="vs-section-head" style={{ marginBottom: 6 }}>
-                  <h3 className="vs-card-title" style={{ margin: 0, fontSize: '1.12rem' }}>{meta.name}</h3>
-                  <span className="vs-badge">{meta.capitalIntensity} Capex</span>
-                </div>
-
-                <div className="vs-tier-row">
-                  <span className="vs-tier-chip is-sector">{indCount} Industries</span>
-                  <span className="vs-tier-chip is-sub">{subCount} Sub-Industries</span>
-                </div>
-              </div>
-
-              <div className="vs-share-row" style={{ marginBottom: 0 }}>
-                <div className="vs-share-head" style={{ fontSize: '0.78rem' }}>
-                  <span>Typical Margin / Return</span>
-                  <strong style={{ fontFamily: 'var(--font-mono)' }}>{meta.ebitdaRange}</strong>
-                </div>
-                <div className="vs-share-track" style={{ height: 7 }}>
-                  <div className="vs-share-fill" style={{ width: `${meta.marginBarPct}%`, background: meta.accentColor }} />
-                </div>
-              </div>
-
-              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                <strong style={{ color: 'var(--text-secondary)' }}>Investor Lens:</strong> {meta.investorLens}
-              </p>
+              {meta.name}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       {/* Selected Sector Treemap + Money Flow */}
