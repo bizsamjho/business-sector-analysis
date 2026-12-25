@@ -20,10 +20,15 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
           landscapeObj?.industries.reduce((acc, i) => acc + i.subIndustries.length, 0) ?? 0;
         const isLive = landscapeObj?.status === 'published';
 
+        const targetTo =
+          meta.id === 'energy-power'
+            ? '/sectors/energy-power'
+            : `/sectors?macro_sector=${encodeURIComponent(meta.id)}`;
+
         return (
           <Link
             key={meta.id}
-            to={`/sectors?macro_sector=${encodeURIComponent(meta.id)}`}
+            to={targetTo}
             className={`vs-card is-interactive vs-atlas-card ${isLive ? 'is-selected' : ''}`}
             style={{ textDecoration: 'none', color: 'inherit' }}
           >
