@@ -250,12 +250,11 @@ describe('SectorDetailPage Interactive Explorer', () => {
       screen.getByRole('heading', { name: 'Power Transformers (132–765 kV)' }),
     ).toBeInTheDocument();
 
-    // Switch to Business Economics & toggle Analyst View
+    // Switch to Business Economics — full analytical details visible without a toggle
     await user.click(screen.getByRole('tab', { name: /Business Economics/i }));
-    expect(screen.queryByText(/EBIT divided by Capital Employed/i)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/EBIT divided by Capital Employed/i)).toBeInTheDocument();
     expect(screen.getByText(/Cost driver:/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Analyst View/i })).not.toBeInTheDocument();
   });
 
   it('shows accessible error state when API fails', async () => {

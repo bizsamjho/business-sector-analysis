@@ -25,11 +25,21 @@ const SECTOR_TOPICS: Record<string, SectorNavTopic[]> = {
     { id: 'drivers', label: 'Industry Drivers & Risks', hash: '#ep-drivers' },
     { id: 'sub-industries', label: 'Sub-industries', hash: '#ep-sub-industries' },
   ],
+  'automotive': [
+    { id: 'overview', label: 'Overview & FY26 Scale', hash: '#auto-overview' },
+    { id: 'segments', label: 'Vehicle Segments', hash: '#auto-segments' },
+    { id: 'value-chain', label: 'Assembly & Value Chain', hash: '#auto-value-chain' },
+    { id: 'ev-ice', label: 'EV vs. ICE Architecture', hash: '#auto-ev-ice' },
+    { id: 'components', label: 'Components & Disruption', hash: '#auto-components' },
+    { id: 'economics', label: 'Business Models & Costs', hash: '#auto-economics' },
+    { id: 'regulations', label: 'Metrics & Regulations', hash: '#auto-regulations' },
+  ],
 };
 
 /** Route overrides for macro-sectors with dedicated interactive landing pages. */
 const SECTOR_ROUTES: Record<string, string> = {
   'energy-power': '/sectors/energy-power',
+  'automotive': '/sectors/automotive',
 };
 
 /** Data-driven Business Sectors tree for the unified Sidebar navigation. */
@@ -37,6 +47,6 @@ export const SIDEBAR_SECTORS: SectorNavItem[] = BUSINESS_LANDSCAPE.map((macro) =
   id: macro.id,
   name: macro.name,
   to: SECTOR_ROUTES[macro.id] ?? `/sectors?macro_sector=${encodeURIComponent(macro.id)}`,
-  status: macro.status,
+  status: SECTOR_ROUTES[macro.id] ? 'published' : macro.status,
   topics: SECTOR_TOPICS[macro.id],
 }));

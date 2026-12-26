@@ -202,7 +202,7 @@ export function ElectricityJourneyMap() {
         </div>
       </div>
 
-      {/* Editorial Stage Story Panel */}
+      {/* Polished Connected Editorial Story Panel (replaces stacked boxes) */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeStage.id}
@@ -210,56 +210,56 @@ export function ElectricityJourneyMap() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.22 }}
-          className="ep-story-panel"
+          className="ep-story-v2"
+          style={{ ['--stage-accent' as string]: activeStage.color }}
           role="tabpanel"
           aria-label={`${activeStage.title} stage details`}
         >
-          <div className="ep-story-lead">
-            <span className="ep-eyebrow" style={{ color: activeStage.color }}>
-              Stage {activeStage.step} · {activeStage.shortTag} · {activeStage.voltage}
-            </span>
-            <h3>{activeStage.title}</h3>
-            <p className="ep-analogy-line">
-              <strong>Everyday analogy:</strong> {activeStage.analogy}
-            </p>
-            <p className="ep-story-copy">{activeStage.whatHappens}</p>
+          <div className="ep-story-v2-head">
+            <div className="ep-story-v2-intro">
+              <span className="ep-eyebrow" style={{ color: activeStage.color }}>
+                Stage {activeStage.step} · {activeStage.shortTag} · {activeStage.voltage}
+              </span>
+              <h3>{activeStage.title}</h3>
+              <p className="ep-story-v2-copy">{activeStage.whatHappens}</p>
+            </div>
+            <div className="ep-story-v2-analogy">
+              <span className="ep-mini-label">Everyday Analogy</span>
+              <p>{activeStage.analogy}</p>
+            </div>
           </div>
 
-          <div className="ep-story-pillars">
-            <div className="ep-story-item">
+          <div className="ep-story-v2-flow">
+            <div className="ep-flow-col">
               <div className="ep-story-item-head">
                 <Cpu size={15} style={{ color: activeStage.color }} aria-hidden="true" />
-                <span>Infrastructure Involved</span>
+                <span>01 · Infrastructure Involved</span>
               </div>
-              <div className="ep-chip-row">
+              <ul className="ep-clean-bullets">
                 {activeStage.infrastructure.map((infra) => (
-                  <span key={infra} className="ep-chip">
-                    {infra}
-                  </span>
+                  <li key={infra}>{infra}</li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            <div className="ep-story-item">
+            <div className="ep-flow-col">
               <div className="ep-story-item-head">
                 <Building2 size={15} style={{ color: activeStage.color }} aria-hidden="true" />
-                <span>Businesses Operating Here</span>
+                <span>02 · Businesses Operating Here</span>
               </div>
-              <div className="ep-chip-row">
+              <ul className="ep-clean-bullets">
                 {activeStage.businesses.map((biz) => (
-                  <span key={biz} className="ep-chip">
-                    {biz}
-                  </span>
+                  <li key={biz}>{biz}</li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            <div className="ep-story-item">
+            <div className="ep-flow-col is-revenue">
               <div className="ep-story-item-head">
                 <Coins size={15} style={{ color: activeStage.color }} aria-hidden="true" />
-                <span>How Companies Make Money</span>
+                <span>03 · How Companies Make Money</span>
               </div>
-              <p>{activeStage.howTheyEarn}</p>
+              <p className="ep-revenue-copy">{activeStage.howTheyEarn}</p>
             </div>
           </div>
         </motion.div>

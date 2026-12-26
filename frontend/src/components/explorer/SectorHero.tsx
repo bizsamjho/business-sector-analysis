@@ -1,20 +1,15 @@
 import { ArrowDown, Calendar, Clock, Globe2 } from 'lucide-react';
-import type { AudienceMode, SectorDetail } from '../../types/api';
-import { AudienceToggle } from '../ui/AudienceToggle';
+import type { SectorDetail } from '../../types/api';
 import { Breadcrumbs } from '../ui/Breadcrumbs';
 import { SegmentIllustration } from '../visuals/SegmentIllustration';
 
 interface SectorHeroProps {
   sector: SectorDetail;
-  audience: AudienceMode;
-  onAudienceChange: (mode: AudienceMode) => void;
   onStartExploring: () => void;
 }
 
 export function SectorHero({
   sector,
-  audience,
-  onAudienceChange,
   onStartExploring,
 }: SectorHeroProps) {
   const canonicalMacro = sector.canonical_macro_sector || sector.macro_sector || '';
@@ -100,7 +95,6 @@ export function SectorHero({
               <button type="button" className="btn btn-primary" onClick={onStartExploring}>
                 Start exploring <ArrowDown size={15} aria-hidden="true" />
               </button>
-              <AudienceToggle mode={audience} onChange={onAudienceChange} />
             </div>
           </div>
 

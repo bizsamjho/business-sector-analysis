@@ -53,6 +53,11 @@ const TechnicalCutawayPage = lazy(() =>
 const GovtCapexPage = lazy(() =>
   import('./pages/visuals/GovtCapexPage').then((mod) => ({ default: mod.GovtCapexPage })),
 );
+const AutomotiveLandingPage = lazy(() =>
+  import('./pages/AutomotiveLandingPage').then((mod) => ({
+    default: mod.AutomotiveLandingPage,
+  })),
+);
 const EnergyPowerLandingPage = lazy(() =>
   import('./pages/EnergyPowerLandingPage').then((mod) => ({
     default: mod.EnergyPowerLandingPage,
@@ -185,6 +190,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <GovtCapexPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/sectors/automotive"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <AutomotiveLandingPage />
             </Suspense>
           }
         />

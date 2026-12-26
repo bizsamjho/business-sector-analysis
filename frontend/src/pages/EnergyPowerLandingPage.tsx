@@ -42,7 +42,6 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import '../styles/energyPower.css';
 
 type SegmentFilter = 'all' | EnergySegmentCategory;
-type LearningMode = 'beginner' | 'analyst';
 
 export function EnergyPowerLandingPage() {
   useDocumentTitle('Energy & Power Sector — Interactive Visual Guide');
@@ -62,7 +61,6 @@ export function EnergyPowerLandingPage() {
   const [activeEconId, setActiveEconId] = useState<string>(ILLUSTRATIVE_ECONOMICS[0].id);
   const [activePillarId, setActivePillarId] = useState<string>(MONEY_PILLARS[0].id);
   const [activeDriverId, setActiveDriverId] = useState<string>(INDUSTRY_DRIVERS[0].id);
-  const [learningMode, setLearningMode] = useState<LearningMode>('beginner');
 
   const filteredSegments =
     segmentFilter === 'all'
@@ -487,34 +485,16 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
-      {/* 7. Learning Journey (Beginner ↔ Analyst Toggle) */}
+      {/* 7. Learning Journey (Unified plain-language + expandable deeper insight) */}
       <section id="ep-journey" className="ep-section" aria-labelledby="ep-journey-heading">
         <div className="ep-section-head">
           <div>
             <span className="ep-eyebrow">06 · Guided Learning Journey</span>
             <h2 id="ep-journey-heading">6 big ideas to master the sector</h2>
             <p className="ep-section-sub">
-              Switch between plain-language Beginner takeaways and deeper Analyst insights anytime.
+              Start with the simple explanation, then expand any card for deeper technical and
+              financial context.
             </p>
-          </div>
-
-          <div className="audience-toggle" role="group" aria-label="Choose reading depth">
-            <button
-              type="button"
-              className={`audience-btn ${learningMode === 'beginner' ? 'active' : ''}`}
-              aria-pressed={learningMode === 'beginner'}
-              onClick={() => setLearningMode('beginner')}
-            >
-              Beginner View
-            </button>
-            <button
-              type="button"
-              className={`audience-btn ${learningMode === 'analyst' ? 'active' : ''}`}
-              aria-pressed={learningMode === 'analyst'}
-              onClick={() => setLearningMode('analyst')}
-            >
-              Analyst View
-            </button>
           </div>
         </div>
 
@@ -532,9 +512,11 @@ export function EnergyPowerLandingPage() {
                 </div>
               </div>
               <h3>{topic.title}</h3>
-              <p>
-                {learningMode === 'beginner' ? topic.beginnerSummary : topic.analystInsight}
-              </p>
+              <p>{topic.beginnerSummary}</p>
+              <details className="ep-deep-note">
+                <summary>Deeper technical &amp; analyst insight</summary>
+                <p>{topic.analystInsight}</p>
+              </details>
               {topic.link && (
                 <Link to={topic.link.to} className="ep-journey-link">
                   {topic.link.label} <ArrowRight size={14} aria-hidden="true" />

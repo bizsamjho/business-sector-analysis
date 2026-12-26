@@ -23,7 +23,9 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
         const targetTo =
           meta.id === 'energy-power'
             ? '/sectors/energy-power'
-            : `/sectors?macro_sector=${encodeURIComponent(meta.id)}`;
+            : meta.id === 'automotive'
+              ? '/sectors/automotive'
+              : `/sectors?macro_sector=${encodeURIComponent(meta.id)}`;
 
         return (
           <Link

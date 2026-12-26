@@ -31,7 +31,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { recordIndustryVisit } from '../hooks/useRecentIndustries';
 import { fetchGlossary } from '../services/glossaryApi';
 import { fetchSectorDetail } from '../services/sectorsApi';
-import type { AudienceMode, GlossaryTerm } from '../types/api';
+import type { GlossaryTerm } from '../types/api';
 
 type ExplorerTab =
   | 'understand'
@@ -95,7 +95,6 @@ export function SectorDetailPage() {
   const { slug = '' } = useParams();
   const { hash } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [audience, setAudience] = useState<AudienceMode>('beginner');
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
 
   const rawTab = searchParams.get('tab') ?? 'understand';
@@ -238,8 +237,6 @@ export function SectorDetailPage() {
       <TopSectorNav activeMacroId={activeMacroSlug} />
       <SectorHero
         sector={sector}
-        audience={audience}
-        onAudienceChange={setAudience}
         onStartExploring={() => setTab('segments', true)}
       />
 
@@ -330,13 +327,13 @@ export function SectorDetailPage() {
 
         {activeTab === 'how-it-works' && (
           <div className="explorer-panel-in">
-            <HowItWorksTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
+            <HowItWorksTab sector={sector} audience="analyst" glossaryBySlug={glossaryBySlug} />
           </div>
         )}
 
         {activeTab === 'business' && (
           <div className="explorer-panel-in">
-            <DeepResearchTab sector={sector} audience={audience} glossaryBySlug={glossaryBySlug} />
+            <DeepResearchTab sector={sector} audience="analyst" glossaryBySlug={glossaryBySlug} />
           </div>
         )}
 

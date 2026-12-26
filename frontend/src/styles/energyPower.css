@@ -1661,3 +1661,149 @@
     gap: 2px;
   }
 }
+
+/* Connected Stage Story Panel v2 (replaces empty void + stacked boxes) */
+.ep-story-v2 {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--stage-accent, var(--brand-primary));
+  border-radius: 18px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ep-story-v2-head {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ep-story-v2-intro h3 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  margin: 6px 0 8px;
+  color: var(--text-primary);
+}
+
+.ep-story-v2-copy {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 60ch;
+}
+
+.ep-story-v2-analogy {
+  border-left: 3px solid var(--stage-accent, var(--brand-primary));
+  background: var(--bg-tinted);
+  padding: 14px 18px;
+  border-radius: 0 12px 12px 0;
+}
+
+.ep-story-v2-analogy p {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.ep-story-v2-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.ep-flow-col {
+  padding: 4px 22px;
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ep-flow-col:first-child {
+  padding-left: 0;
+}
+
+.ep-flow-col:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.ep-clean-bullets {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.89rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.ep-revenue-copy {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+/* Unified expandable technical/analyst note (replaces Beginner/Analyst toggle) */
+.ep-deep-note {
+  margin-top: 2px;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 8px;
+}
+
+.ep-deep-note summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--brand-secondary);
+  font-weight: 500;
+  list-style: none;
+}
+
+.ep-deep-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.ep-deep-note summary::before {
+  content: '+ ';
+}
+
+.ep-deep-note[open] summary::before {
+  content: '− ';
+}
+
+.ep-deep-note p {
+  margin: 6px 0 0 !important;
+  font-size: 0.84rem !important;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 960px) {
+  .ep-story-v2-head,
+  .ep-story-v2-flow {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ep-flow-col {
+    padding: 14px 0 0;
+    border-right: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .ep-flow-col:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

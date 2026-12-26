@@ -48,10 +48,11 @@ describe('EnergyPowerLandingPage', () => {
     await user.click(screen.getByRole('tab', { name: /Solar IPP/i }));
     expect(screen.getByText(/zero fuel cost creates very high EBITDA margin/i)).toBeInTheDocument();
 
-    // 6. Beginner ↔ Analyst toggle
+    // 6. Unified Learning Journey (plain-language + expandable analyst insight)
     expect(screen.getByText(/Unlike shoes or rice/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/Grid frequency \(50 Hz in India\)/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Beginner View/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Analyst View/i })).not.toBeInTheDocument();
 
     // 7. Verified India Capacity Snapshot (Nov 30, 2026)
     expect(screen.getByText(/569\.35 GW/i)).toBeInTheDocument();
