@@ -35,5 +35,13 @@ describe('AutomotiveLandingPage', () => {
       'href',
       '/sectors/energy-power',
     );
+
+    // ACMA FY26 Trade Balance, China dependency, Rare Earths & Geopolitics
+    expect(screen.getAllByText(/₹7\.60L Cr/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/\$24\.0B/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/36%/i).length).toBeGreaterThanOrEqual(1);
+    await user.click(screen.getByRole('tab', { name: /China Rare Earth Export Restrictions/i }));
+    expect(screen.getByText(/EV traction-motor cost climbs/i)).toBeInTheDocument();
+    expect(screen.getByText(/How global forces map to Indian automotive businesses/i)).toBeInTheDocument();
   });
 });

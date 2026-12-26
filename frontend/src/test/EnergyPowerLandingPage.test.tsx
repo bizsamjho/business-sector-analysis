@@ -79,5 +79,12 @@ describe('EnergyPowerLandingPage', () => {
     await user.click(screen.getByRole('tab', { name: /AT&C/i }));
     expect(screen.getByText(/never gets turned into collected cash/i)).toBeInTheDocument();
     expect(screen.getByText(/Illustrative Plant Revenue Simulator/i)).toBeInTheDocument();
+
+    // 13. Global Trade, Commodity Impact, Geopolitical Shocks & Exposure Matrix
+    expect(screen.getAllByText(/88\.7%/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/230 vs 49 GW/i).length).toBeGreaterThanOrEqual(1);
+    await user.click(screen.getByRole('tab', { name: /Middle East \/ Crude Supply Disruption/i }));
+    expect(screen.getByText(/India imports 88\.7% of crude/i)).toBeInTheDocument();
+    expect(screen.getByText(/How global commodities & trade hit Indian power businesses/i)).toBeInTheDocument();
   });
 });

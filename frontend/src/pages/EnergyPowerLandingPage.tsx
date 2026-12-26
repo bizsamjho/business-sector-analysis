@@ -17,7 +17,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import {
+  CommodityImpactSection,
+  CompanyExposureMatrix,
+  GeopoliticalCauseEffectSection,
+  GlobalTradeDependencySection,
+} from '../components/intelligence/GlobalIntelligenceSections';
 import { ElectricityJourneyMap } from '../components/sectors/ElectricityJourneyMap';
+import {
+  ENERGY_COMMODITIES,
+  ENERGY_COMPANY_EXPOSURES,
+  ENERGY_DEPENDENCY_BARS,
+  ENERGY_SHOCK_CHAINS,
+  ENERGY_TRADE_CORRIDORS,
+  ENERGY_TRADE_KPIS,
+} from '../data/energyGlobalIntel';
 import { EquipmentAndTransitionSection } from '../components/sectors/EquipmentAndTransitionSection';
 import {
   AnalystPlaybookSection,
@@ -200,6 +214,36 @@ export function EnergyPowerLandingPage() {
 
       {/* 3b. Verified India Installed Capacity Snapshot (CEA / MNRE / PIB) */}
       <IndiaCapacitySnapshotSection />
+
+      {/* 3c. Global Dependencies, Trade & Energy Security */}
+      <GlobalTradeDependencySection
+        id="ep-global-trade"
+        eyebrow="Global Trade & Energy Security"
+        title="Where India imports its fuel & critical grid materials"
+        subtitle="Energy security depends on more than local power plants — crude oil, LNG, solar cells, and CRGO steel tie Indian electricity directly to global supply chains."
+        sourceNote="Sources: PPAC (FY26 provisional 88.7% crude import dependency), Ministry of Coal, PIB (230+ GW solar module vs ~49 GW cell capacity), DGTR CRGO anti-dumping investigation."
+        kpis={ENERGY_TRADE_KPIS}
+        dependencies={ENERGY_DEPENDENCY_BARS}
+        corridors={ENERGY_TRADE_CORRIDORS}
+      />
+
+      {/* 3d. Commodity & Raw-Material Profitability Impact */}
+      <CommodityImpactSection
+        id="ep-commodities"
+        eyebrow="Commodity Economics"
+        title="How raw materials & fuel prices move industry profits"
+        subtitle="Explore where key energy commodities come from, how dependent India is, and whether companies can pass price spikes through to customers."
+        commodities={ENERGY_COMMODITIES}
+      />
+
+      {/* 3e. Geopolitical & Trade Shock Cause-Effect Chains */}
+      <GeopoliticalCauseEffectSection
+        id="ep-geopolitics"
+        eyebrow="Geopolitics & Trade Risk"
+        title="How global events ripple into Indian power companies"
+        subtitle="Trace real cause-and-effect chains from international shocks and tariffs straight down to company margins, lead times, and cash flows."
+        shocks={ENERGY_SHOCK_CHAINS}
+      />
 
       {/* 4. Preserved 8 Core Segments Section */}
       <section id="ep-segments" className="ep-section" aria-labelledby="ep-segments-heading">
@@ -529,6 +573,16 @@ export function EnergyPowerLandingPage() {
 
       {/* 7b. How to Analyze an Energy & Power Company */}
       <AnalystPlaybookSection />
+
+      {/* 7c. Company-Level Exposure & Pricing Power Matrix */}
+      <CompanyExposureMatrix
+        id="ep-company-exposure"
+        eyebrow="Company-Level Lens"
+        title="How global commodities & trade hit Indian power businesses"
+        subtitle="Qualitative positioning across utilities, grid OEMs, EPC contractors, and cable makers (not investment advice)."
+        rows={ENERGY_COMPANY_EXPOSURES}
+        footerNote="Read verified company financials and cash conversion in the Techno Electric case study under Companies."
+      />
 
       {/* 8. Sub-industries & Deep-Dive Tools */}
       <section id="ep-sub-industries" className="ep-section" aria-labelledby="ep-sub-heading">

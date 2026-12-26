@@ -11,7 +11,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import {
+  CommodityImpactSection,
+  CompanyExposureMatrix,
+  GeopoliticalCauseEffectSection,
+  GlobalTradeDependencySection,
+} from '../components/intelligence/GlobalIntelligenceSections';
 import { EvVsIceDiagram, VehicleAssemblyFlow } from '../components/sectors/AutomotiveVisuals';
+import {
+  AUTO_COMMODITIES,
+  AUTO_COMPANY_EXPOSURES,
+  AUTO_DEPENDENCY_BARS,
+  AUTO_SHOCK_CHAINS,
+  AUTO_TRADE_CORRIDORS,
+  AUTO_TRADE_KPIS,
+} from '../data/automotiveGlobalIntel';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import {
   AUTO_BUSINESS_MODELS,
@@ -144,6 +158,36 @@ export function AutomotiveLandingPage() {
           ))}
         </div>
       </section>
+
+      {/* 2b. Global Trade, ACMA FY26 Balance & China Dependency */}
+      <GlobalTradeDependencySection
+        id="auto-global-trade"
+        eyebrow="Global Trade & Supply Dependency"
+        title="India’s auto component trade & China dependency"
+        subtitle="While India exports $24B of auto parts globally, imports grew faster ($25.4B in FY26) — led by China’s 36% share across EV cells, electronics, and sub-assemblies."
+        sourceNote="Sources: ACMA Industry Performance Review FY26 (₹7.60L Cr turnover, $24B exports, $25.4B imports, $1.37B deficit, 36% China share up from 29% in FY25); SIAM FY26 (9.05L PV exports)."
+        kpis={AUTO_TRADE_KPIS}
+        dependencies={AUTO_DEPENDENCY_BARS}
+        corridors={AUTO_TRADE_CORRIDORS}
+      />
+
+      {/* 2c. Commodity & Critical Mineral Impact */}
+      <CommodityImpactSection
+        id="auto-commodities"
+        eyebrow="Commodity & Mineral Economics"
+        title="Raw materials & critical minerals driving auto margins"
+        subtitle="From steel and natural rubber to lithium, rare earth magnets, and semiconductors — see who absorbs price spikes and where supply concentrates."
+        commodities={AUTO_COMMODITIES}
+      />
+
+      {/* 2d. Geopolitical & Trade Shock Cause-Effect Chains */}
+      <GeopoliticalCauseEffectSection
+        id="auto-geopolitics"
+        eyebrow="Geopolitics & Trade Shocks"
+        title="How global trade shifts hit Indian automakers & suppliers"
+        subtitle="Trace real cause-and-effect chains from export curbs, chip bottlenecks, tariffs, and commodity spikes straight to vehicle margins and delivery wait times."
+        shocks={AUTO_SHOCK_CHAINS}
+      />
 
       {/* 3. Vehicle Segments (PV, 2W, CV, 3W) */}
       <section id="auto-segments" className="ep-section" aria-labelledby="auto-seg-heading">
@@ -353,6 +397,16 @@ export function AutomotiveLandingPage() {
           ))}
         </div>
       </section>
+
+      {/* 8b. Company-Level Commodity, Import & Export Exposure Matrix */}
+      <CompanyExposureMatrix
+        id="auto-company-exposure"
+        eyebrow="Company-Level Lens"
+        title="How global forces map to Indian automotive businesses"
+        subtitle="Qualitative exposure across PV/2W/CV OEMs, global Tier 1 suppliers, and tyre manufacturers (not investment advice)."
+        rows={AUTO_COMPANY_EXPOSURES}
+        footerNote="Check individual company annual reports and NSE/BSE filings for exact raw-material %, export share, and standalone vs. consolidated margins."
+      />
 
       {/* 9. Verified Sources & API Availability */}
       <section id="auto-sources" className="ep-section" aria-labelledby="auto-src-heading">
