@@ -18,9 +18,13 @@ import {
   POWER_PRICING_MECHANISMS,
   POWER_STAKEHOLDERS,
 } from '../../data/energyPowerResearch';
+import { useAsyncData } from '../../hooks/useAsyncData';
+import { fetchEnergyLiveMetrics } from '../../services/energyLiveApi';
 
 /** Verified All-India Installed Capacity Snapshot (CEA / MNRE / PIB — Nov 30, 2026). */
 export function IndiaCapacitySnapshotSection() {
+  const liveState = useAsyncData((signal) => fetchEnergyLiveMetrics(signal), []);
+  const liveItems = (liveState.data?.metrics ?? []).filter((m) => m.value !== null);
   return (
     <section id="ep-india-data" className="ep-section" aria-labelledby="ep-india-data-heading">
       <div className="ep-section-head">
@@ -118,6 +122,23 @@ export function IndiaCapacitySnapshotSection() {
           </p>
         </div>
       </div>
+
+      {liveItems.length > 0 && (
+        <div className="ep-live-strip" aria-label="Live World Bank India electricity indicators">
+          {liveItems.map((item) => (
+            <div key={item.id} className="ep-live-pill-card">
+              <span className="ep-mini-label">{item.label}</span>
+              <strong>
+                {item.value?.toLocaleString('en-IN')} {item.unit}
+              </strong>
+              <small>
+                Year {item.data_period} · {item.source_name}
+                {liveState.data?.cached ? ' (cached)' : ''}
+              </small>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

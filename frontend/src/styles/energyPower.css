@@ -1479,3 +1479,185 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Equipment Explorer, Live World Bank Strip & Interactive Metrics Lab */
+.ep-live-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ep-live-pill-card {
+  background: var(--bg-tinted);
+  border: 1px solid var(--status-positive-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ep-live-pill-card strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-secondary);
+}
+
+.ep-live-pill-card small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ep-equipment-layout {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.ep-equipment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ep-equip-row {
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  transition: all 140ms ease;
+}
+
+.ep-equip-row:hover {
+  border-color: var(--border-strong);
+}
+
+.ep-equip-row.is-active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+}
+
+.ep-equip-row strong {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.ep-equip-row span {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ep-equip-detail {
+  grid-template-columns: 1fr;
+}
+
+.ep-calc-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ep-calc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--brand-secondary);
+}
+
+.ep-calc-head strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.ep-calc-head span {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ep-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ep-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ep-slider-row span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ep-slider-row strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.ep-slider-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--brand-primary);
+}
+
+.ep-calc-outputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ep-calc-outputs > div {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ep-calc-outputs > div.is-highlight {
+  background: var(--bg-tinted);
+  border-color: var(--status-positive-border);
+}
+
+.ep-calc-outputs strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.ep-calc-outputs > div.is-highlight strong {
+  color: var(--brand-secondary);
+}
+
+@media (max-width: 1024px) {
+  .ep-equipment-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ep-live-strip,
+  .ep-calc-outputs {
+    grid-template-columns: 1fr;
+  }
+
+  .ep-equip-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}

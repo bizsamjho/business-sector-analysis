@@ -18,6 +18,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ElectricityJourneyMap } from '../components/sectors/ElectricityJourneyMap';
+import { EquipmentAndTransitionSection } from '../components/sectors/EquipmentAndTransitionSection';
 import {
   AnalystPlaybookSection,
   IndiaCapacitySnapshotSection,
@@ -26,6 +27,7 @@ import {
 } from '../components/sectors/EnergyResearchSections';
 import { EnergySegmentArt } from '../components/sectors/EnergySegmentArt';
 import { GenerationTechShowcase } from '../components/sectors/GenerationTechShowcase';
+import { MetricsDecoderSection } from '../components/sectors/MetricsDecoderSection';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import {
   ENERGY_SEGMENTS,
@@ -315,6 +317,9 @@ export function EnergyPowerLandingPage() {
         </AnimatePresence>
       </section>
 
+      {/* 4b. Products, Equipment & Emerging Tech (BESS, Green H2, Smart Grids) */}
+      <EquipmentAndTransitionSection />
+
       {/* 5. Follow the Money */}
       <section id="ep-money" className="ep-section" aria-labelledby="ep-money-heading">
         <div className="ep-section-head">
@@ -424,6 +429,9 @@ export function EnergyPowerLandingPage() {
 
       {/* 5b. Pricing, Contracts (PPAs/Exchanges) & Who Regulates Power */}
       <PricingAndRegulationSection />
+
+      {/* 5c. Interactive Power Metrics Decoder & Plant Economics Simulator */}
+      <MetricsDecoderSection />
 
       {/* 6. Industry Drivers */}
       <section id="ep-drivers" className="ep-section" aria-labelledby="ep-drivers-heading">

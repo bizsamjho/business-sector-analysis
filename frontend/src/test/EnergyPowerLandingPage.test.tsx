@@ -68,5 +68,15 @@ describe('EnergyPowerLandingPage', () => {
     // 10. Official Sources & API Availability Matrix
     expect(screen.getByText(/World Bank Indicators API v2/i)).toBeInTheDocument();
     expect(screen.getByText(/Ember Data API \(v1\)/i)).toBeInTheDocument();
+
+    // 11. Equipment & Emerging Tech Explorer
+    await user.click(screen.getByRole('option', { name: /Battery Storage/i }));
+    expect(screen.getByText(/LFP battery packs/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Green Hydrogen/i })).toBeInTheDocument();
+
+    // 12. Interactive Metrics Decoder & Plant Simulator
+    await user.click(screen.getByRole('tab', { name: /AT&C/i }));
+    expect(screen.getByText(/never gets turned into collected cash/i)).toBeInTheDocument();
+    expect(screen.getByText(/Illustrative Plant Revenue Simulator/i)).toBeInTheDocument();
   });
 });
