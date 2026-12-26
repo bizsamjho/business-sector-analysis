@@ -16,7 +16,7 @@ describe('Contextual Business Sectors Sidebar', () => {
         'heading',
         {
           level: 1,
-          name: /How Electricity Powers Every Business & Home/i,
+          name: /Behind Every Switch Is an Entire Industry\./i,
         },
         { timeout: 5000 },
       ),

@@ -4,10 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowRight,
-  ChevronRight,
   Factory,
-  Home,
-  Layers,
   TrendingUp,
   Zap,
 } from 'lucide-react';
@@ -20,28 +17,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { ElectricityJourneyMap } from '../components/sectors/ElectricityJourneyMap';
 import { EnergySegmentArt } from '../components/sectors/EnergySegmentArt';
+import { GenerationTechShowcase } from '../components/sectors/GenerationTechShowcase';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import {
   ENERGY_SEGMENTS,
-  ENERGY_STAGES,
   ILLUSTRATIVE_ECONOMICS,
   INDUSTRY_DRIVERS,
   LEARNING_JOURNEY_TOPICS,
   MONEY_PILLARS,
   type EnergySegmentCategory,
   type EnergySegmentId,
-  type EnergyStageId,
 } from '../data/energyPowerData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import '../styles/energyPower.css';
-
-const STAGE_ICONS: Record<EnergyStageId, typeof Zap> = {
-  generation: Zap,
-  transmission: Layers,
-  distribution: Factory,
-  consumers: Home,
-};
 
 type SegmentFilter = 'all' | EnergySegmentCategory;
 type LearningMode = 'beginner' | 'analyst';
@@ -59,7 +49,6 @@ export function EnergyPowerLandingPage() {
     return () => clearTimeout(timer);
   }, [hash]);
 
-  const [activeStageId, setActiveStageId] = useState<EnergyStageId>('generation');
   const [segmentFilter, setSegmentFilter] = useState<SegmentFilter>('all');
   const [selectedSegmentId, setSelectedSegmentId] = useState<EnergySegmentId>('thermal');
   const [activeEconId, setActiveEconId] = useState<string>(ILLUSTRATIVE_ECONOMICS[0].id);
@@ -67,7 +56,6 @@ export function EnergyPowerLandingPage() {
   const [activeDriverId, setActiveDriverId] = useState<string>(INDUSTRY_DRIVERS[0].id);
   const [learningMode, setLearningMode] = useState<LearningMode>('beginner');
 
-  const activeStage = ENERGY_STAGES.find((s) => s.id === activeStageId) ?? ENERGY_STAGES[0];
   const filteredSegments =
     segmentFilter === 'all'
       ? ENERGY_SEGMENTS
@@ -85,184 +73,130 @@ export function EnergyPowerLandingPage() {
 
   return (
     <div className="ep-page">
-      {/* 1. Industry Introduction (Hero) */}
+      {/* 1. Immersive Editorial Hero */}
       <section id="ep-overview" className="ep-hero" aria-label="Energy and Power sector introduction">
         <Breadcrumbs
           items={[
             { label: 'Home', to: '/' },
-            { label: 'Explore Industries', to: '/sectors' },
+            { label: 'Business Sectors', to: '/sectors' },
             { label: 'Energy & Power' },
           ]}
         />
 
-        <div className="ep-hero-grid">
-          <div className="ep-hero-copy">
-            <span className="ep-eyebrow">
-              <span className="ep-dot" aria-hidden="true" />
-              Macro Sector · Interactive Visual Guide
-            </span>
-            <h1>How Electricity Powers Every Business &amp; Home</h1>
-            <p className="ep-hero-lead">
-              From a coal boiler or solar panel to your phone charger and city metro — explore how
-              power is made, moved, priced, and turned into real businesses. No engineering or
-              finance background needed.
-            </p>
+        <div className="ep-cinematic-hero">
+          <img
+            src="/images/transformer-substation-editorial.jpg"
+            alt="High-voltage power substation connecting electricity generation to cities"
+            className="ep-cinematic-bg"
+          />
+          <div className="ep-cinematic-scrim" aria-hidden="true" />
 
-            <div className="ep-hero-stats" aria-label="Quick overview">
-              <div>
-                <strong>4</strong>
-                <span>Value-chain stages</span>
-              </div>
-              <div>
-                <strong>8</strong>
-                <span>Core segments</span>
-              </div>
-              <div>
-                <strong>Beginner → Analyst</strong>
-                <span>Interactive depth</span>
-              </div>
-            </div>
+          <div className="ep-cinematic-content">
+            <motion.span
+              className="ep-hero-kicker"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <span className="ep-live-dot" aria-hidden="true" />
+              Energy &amp; Power · Visual Industry Guide
+            </motion.span>
 
-            <div className="ep-hero-actions">
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.06 }}
+            >
+              Behind Every Switch Is an <em>Entire Industry.</em>
+            </motion.h1>
+
+            <motion.p
+              className="ep-cinematic-lead"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.12 }}
+            >
+              Every time you flip on a light, ride a metro, or charge your phone, a vast invisible
+              chain of power plants, high-voltage towers, transformers, and local utilities leaps
+              into motion. Explore how electricity becomes a business — visually.
+            </motion.p>
+
+            <motion.div
+              className="ep-hero-actions"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.18 }}
+            >
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => scrollTo('ep-how-it-works')}
               >
-                Explore the power flow <ArrowDown size={15} aria-hidden="true" />
+                Trace the electricity journey <ArrowDown size={15} aria-hidden="true" />
               </button>
-              <Link to="/sectors/indian-transformer" className="btn btn-secondary">
-                Transformer Deep Dive <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+              <button
+                type="button"
+                className="ep-hero-ghost-btn"
+                onClick={() => scrollTo('ep-segments')}
+              >
+                Explore 8 segments <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </motion.div>
 
-          <div className="ep-hero-media">
-            <img
-              src="/images/transformer-substation-editorial.jpg"
-              alt="High-voltage electricity substation and power transformer infrastructure"
-            />
-            <div className="ep-hero-media-caption">
-              <Zap size={14} aria-hidden="true" />
-              <span>Every watt passes through substations before reaching your home</span>
+            {/* Subtle connected ecosystem pulse ribbon */}
+            <div className="ep-pulse-ribbon" aria-label="Power flow overview">
+              {['Power Plants', 'Transmission Lines', 'Substations', 'Factories & Cities', 'Homes'].map(
+                (label, idx, arr) => (
+                  <div key={label} className="ep-pulse-step">
+                    <span className="ep-pulse-node" aria-hidden="true" />
+                    <span>{label}</span>
+                    {idx < arr.length - 1 && <span className="ep-pulse-line" aria-hidden="true" />}
+                  </div>
+                ),
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Compact section jump bar */}
-      <nav className="ep-jump-nav" aria-label="Energy and Power page sections">
-        {[
-          { id: 'ep-how-it-works', label: 'How It Works' },
-          { id: 'ep-segments', label: '8 Segments' },
-          { id: 'ep-money', label: 'Follow the Money' },
-          { id: 'ep-drivers', label: 'Industry Drivers' },
-          { id: 'ep-journey', label: 'Learning Journey' },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="ep-jump-btn"
-            onClick={() => scrollTo(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* 2. How the Industry Works (Interactive 4-Stage Flow) */}
+      {/* 2. Rethought Interactive Electricity Journey */}
       <section id="ep-how-it-works" className="ep-section" aria-labelledby="ep-flow-heading">
         <div className="ep-section-head">
           <div>
             <span className="ep-eyebrow">01 · How the Industry Works</span>
-            <h2 id="ep-flow-heading">Generation → Transmission → Distribution → End Consumers</h2>
+            <h2 id="ep-flow-heading">Follow electricity from nature to your socket</h2>
             <p className="ep-section-sub">
-              Click any stage below to see what happens, which businesses run it, and how they get
-              paid.
+              Six connected stages turn raw fuel or sunlight into power on demand. Click any node
+              on the live map to see its infrastructure, companies, and revenue model.
             </p>
           </div>
         </div>
 
-        <div className="ep-stage-rail" role="tablist" aria-label="Electricity value-chain stages">
-          {ENERGY_STAGES.map((stage, idx) => {
-            const Icon = STAGE_ICONS[stage.id];
-            const isActive = stage.id === activeStageId;
-            return (
-              <div key={stage.id} className="ep-stage-wrap">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`ep-stage-node ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActiveStageId(stage.id)}
-                >
-                  <div className="ep-stage-top">
-                    <span className="ep-stage-step">{stage.step}</span>
-                    <Icon size={18} style={{ color: stage.accent }} aria-hidden="true" />
-                  </div>
-                  <strong>{stage.title}</strong>
-                  <span className="ep-stage-role">{stage.shortRole}</span>
-                  <span className="ep-voltage-pill">{stage.voltageRange}</span>
-                </button>
-                {idx < ENERGY_STAGES.length - 1 && (
-                  <ChevronRight className="ep-stage-arrow" size={18} aria-hidden="true" />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeStage.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className="ep-stage-detail"
-            role="tabpanel"
-            aria-label={`${activeStage.title} stage details`}
-          >
-            <div className="ep-stage-detail-main">
-              <span className="ep-eyebrow" style={{ color: activeStage.accent }}>
-                Stage {activeStage.step} · {activeStage.voltageRange}
-              </span>
-              <h3>{activeStage.title}: {activeStage.shortRole}</h3>
-              <p className="ep-analogy-line">
-                <strong>Everyday analogy:</strong> {activeStage.analogy}
-              </p>
-              <p>{activeStage.whatHappens}</p>
-            </div>
-
-            <div className="ep-stage-detail-grid">
-              <div className="ep-mini-box">
-                <span className="ep-mini-label">Businesses Involved</span>
-                <div className="ep-chip-row">
-                  {activeStage.businesses.map((biz) => (
-                    <span key={biz} className="ep-chip">
-                      {biz}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="ep-mini-box">
-                <span className="ep-mini-label">How They Earn</span>
-                <p>{activeStage.howTheyEarn}</p>
-              </div>
-              <div className="ep-mini-box">
-                <span className="ep-mini-label">Key Challenge</span>
-                <p>{activeStage.keyChallenge}</p>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        <ElectricityJourneyMap />
       </section>
 
-      {/* 3. Industry Segments (8 Visual Cards + Focused Inspector) */}
+      {/* 3. Visual Generation Technologies Showcase */}
+      <section id="ep-gen-tech" className="ep-section" aria-labelledby="ep-gen-tech-heading">
+        <div className="ep-section-head">
+          <div>
+            <span className="ep-eyebrow">02 · How Power Is Generated</span>
+            <h2 id="ep-gen-tech-heading">Four ways to turn nature into electricity</h2>
+            <p className="ep-section-sub">
+              No single source does everything well. Compare reliability, fuel cost, and build
+              speed at a glance across Thermal, Hydro, Solar, and Wind.
+            </p>
+          </div>
+          <span className="claim-badge claim-assumption">Qualitative Comparison</span>
+        </div>
+
+        <GenerationTechShowcase />
+      </section>
+
+      {/* 4. Preserved 8 Core Segments Section */}
       <section id="ep-segments" className="ep-section" aria-labelledby="ep-segments-heading">
         <div className="ep-section-head">
           <div>
-            <span className="ep-eyebrow">02 · Industry Segments</span>
+            <span className="ep-eyebrow">03 · Industry Segments</span>
             <h2 id="ep-segments-heading">Explore the 8 core segments</h2>
             <p className="ep-section-sub">
               Filter by role in the power system, then click any segment card to inspect how it
@@ -372,11 +306,11 @@ export function EnergyPowerLandingPage() {
         </AnimatePresence>
       </section>
 
-      {/* 4. Follow the Money */}
+      {/* 5. Follow the Money */}
       <section id="ep-money" className="ep-section" aria-labelledby="ep-money-heading">
         <div className="ep-section-head">
           <div>
-            <span className="ep-eyebrow">03 · Follow the Money</span>
+            <span className="ep-eyebrow">04 · Follow the Money</span>
             <h2 id="ep-money-heading">How energy companies earn, spend &amp; manage cash</h2>
             <p className="ep-section-sub">
               Click any financial building block on the left, or compare how ₹100 of revenue gets
@@ -479,11 +413,11 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
-      {/* 5. Industry Drivers */}
+      {/* 6. Industry Drivers */}
       <section id="ep-drivers" className="ep-section" aria-labelledby="ep-drivers-heading">
         <div className="ep-section-head">
           <div>
-            <span className="ep-eyebrow">04 · Industry Drivers</span>
+            <span className="ep-eyebrow">05 · Industry Drivers</span>
             <h2 id="ep-drivers-heading">What moves demand, costs &amp; investment</h2>
             <p className="ep-section-sub">
               Click a driver to see who benefits most and who feels the squeeze across the power
@@ -533,11 +467,11 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
-      {/* 6. Learning Journey (Beginner ↔ Analyst Toggle) */}
+      {/* 7. Learning Journey (Beginner ↔ Analyst Toggle) */}
       <section id="ep-journey" className="ep-section" aria-labelledby="ep-journey-heading">
         <div className="ep-section-head">
           <div>
-            <span className="ep-eyebrow">05 · Guided Learning Journey</span>
+            <span className="ep-eyebrow">06 · Guided Learning Journey</span>
             <h2 id="ep-journey-heading">6 big ideas to master the sector</h2>
             <p className="ep-section-sub">
               Switch between plain-language Beginner takeaways and deeper Analyst insights anytime.
@@ -591,11 +525,11 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
-      {/* 7. Sub-industries & Deep-Dive Tools */}
+      {/* 8. Sub-industries & Deep-Dive Tools */}
       <section id="ep-sub-industries" className="ep-section" aria-labelledby="ep-sub-heading">
         <div className="ep-section-head">
           <div>
-            <span className="ep-eyebrow">06 · Sub-industries &amp; Deep Dives</span>
+            <span className="ep-eyebrow">07 · Sub-industries &amp; Deep Dives</span>
             <h2 id="ep-sub-heading">Go deeper into real sub-sectors &amp; businesses</h2>
             <p className="ep-section-sub">
               Explore published sub-industry guides, company case studies, and interactive tools
@@ -630,22 +564,6 @@ export function EnergyPowerLandingPage() {
             </div>
             <strong>Govt. Capex &amp; Money Flows</strong>
             <p>Trace how national power &amp; infrastructure budgets flow into real sectors.</p>
-          </Link>
-        </div>
-      </section>
-
-      {/* Next-Step Exploration Footer Strip */}
-      <section className="ep-next-strip" aria-label="Continue exploring">
-        <div>
-          <span className="ep-eyebrow">Ready to go deeper?</span>
-          <h3>Explore the real equipment &amp; companies behind India’s grid</h3>
-        </div>
-        <div className="ep-hero-actions">
-          <Link to="/sectors/indian-transformer" className="btn btn-primary">
-            Indian Transformer Industry <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-          <Link to="/companies/techno-electric" className="btn btn-secondary">
-            Techno Electric Case Study
           </Link>
         </div>
       </section>

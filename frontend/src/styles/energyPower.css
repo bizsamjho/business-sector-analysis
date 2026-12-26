@@ -802,3 +802,466 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+ * Cinematic Editorial Hero, Interactive Electricity Journey Map & Gen Tech
+ * ========================================================================== */
+
+.ep-cinematic-hero {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  min-height: 410px;
+  display: flex;
+  align-items: flex-end;
+  background: #0a1410;
+}
+
+.ep-cinematic-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  filter: saturate(0.9) contrast(1.05);
+}
+
+.ep-cinematic-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, rgba(8, 16, 13, 0.94) 0%, rgba(8, 16, 13, 0.78) 52%, rgba(8, 16, 13, 0.34) 100%),
+    linear-gradient(180deg, rgba(8, 16, 13, 0.18) 0%, rgba(8, 16, 13, 0.85) 100%);
+}
+
+.ep-cinematic-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: clamp(28px, 5vw, 52px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ep-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #56d495;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(17, 42, 30, 0.78);
+  border: 1px solid rgba(86, 212, 149, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.ep-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22b573;
+  box-shadow: 0 0 0 4px rgba(34, 181, 115, 0.22);
+  animation: epDotPulse 2.2s ease-in-out infinite;
+}
+
+.ep-cinematic-content h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #f4f7f5;
+  max-width: 16ch;
+  margin: 0;
+}
+
+.ep-cinematic-content h1 em {
+  font-style: italic;
+  color: #5fd69b;
+}
+
+.ep-cinematic-lead {
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: rgba(232, 238, 234, 0.88);
+  max-width: 58ch;
+  margin: 0;
+}
+
+.ep-hero-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 20, 16, 0.55);
+  color: #f2f5f3;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ep-hero-ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
+.ep-pulse-ribbon {
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ep-pulse-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: rgba(232, 238, 234, 0.84);
+}
+
+.ep-pulse-node {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4fd193;
+}
+
+.ep-pulse-line {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(79, 209, 147, 0.75), rgba(217, 160, 74, 0.6));
+}
+
+/* Interactive 6-Stage Electricity Journey Map */
+.ep-journey-map-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ep-ecosystem-canvas {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 20px 22px 16px;
+  overflow: hidden;
+}
+
+.ep-canvas-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ep-canvas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.ep-canvas-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--brand-secondary);
+}
+
+.ep-ecosystem-svg {
+  width: 100%;
+  height: auto;
+  color: var(--text-primary);
+  display: block;
+}
+
+.ep-flow-wire {
+  stroke-dasharray: 14 10;
+  animation: epFlowDash 1.8s linear infinite;
+}
+
+.ep-node-pulse {
+  transform-origin: center;
+  animation: epRingPulse 2.4s ease-in-out infinite;
+}
+
+.ep-svg-node circle {
+  transition: stroke 160ms ease, r 160ms ease;
+}
+
+.ep-node-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ep-node-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  transition: all 140ms ease;
+}
+
+.ep-node-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.ep-node-chip.is-active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.ep-story-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.ep-story-lead h3 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 500;
+  margin: 6px 0 12px;
+  color: var(--text-primary);
+}
+
+.ep-story-copy {
+  margin: 12px 0 0;
+  color: var(--text-secondary);
+  line-height: 1.68;
+  font-size: 0.94rem;
+}
+
+.ep-story-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ep-story-item {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ep-story-item-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.ep-story-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* Generation Technologies 4-Panel Showcase */
+.ep-tech-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ep-tech-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.ep-tech-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.ep-tech-art {
+  width: 100%;
+  aspect-ratio: 7 / 3;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.ep-tech-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ep-tech-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ep-tech-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.ep-tech-role {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.ep-tech-liner {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.52;
+}
+
+.ep-tech-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ep-meter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ep-meter-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ep-meter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.ep-tech-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.48;
+  margin-top: auto;
+}
+
+@keyframes epFlowDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes epDotPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(34, 181, 115, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(34, 181, 115, 0.08);
+  }
+}
+
+@keyframes epRingPulse {
+  0%, 100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-flow-wire,
+  .ep-live-dot,
+  .ep-node-pulse {
+    animation: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ep-tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ep-node-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ep-story-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ep-cinematic-hero {
+    min-height: 360px;
+  }
+
+  .ep-tech-grid,
+  .ep-node-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .ep-pulse-line {
+    display: none;
+  }
+}

@@ -498,3 +498,192 @@ export const LEARNING_JOURNEY_TOPICS: LearningTopic[] = [
     link: { label: 'Browse Business Glossary', to: '/glossary' },
   },
 ];
+
+export type JourneyStageId =
+  | 'sources'
+  | 'generation'
+  | 'transmission'
+  | 'substations'
+  | 'distribution'
+  | 'consumers';
+
+export interface JourneyStage {
+  id: JourneyStageId;
+  step: string;
+  title: string;
+  shortTag: string;
+  voltage: string;
+  analogy: string;
+  whatHappens: string;
+  infrastructure: string[];
+  businesses: string[];
+  howTheyEarn: string;
+  color: string;
+  /** SVG center coordinates on the 1000×300 interactive ecosystem canvas. */
+  x: number;
+  y: number;
+}
+
+export const ELECTRICITY_JOURNEY_6: JourneyStage[] = [
+  {
+    id: 'sources',
+    step: '01',
+    title: 'Energy Sources',
+    shortTag: 'Raw energy',
+    voltage: 'Primary fuel',
+    analogy: 'Ingredients before cooking — coal, sunlight, moving wind, falling water, or uranium.',
+    whatHappens:
+      'Raw natural energy is mined, captured, or channeled to power plants. Its price and reliability quietly decide how expensive electricity becomes.',
+    infrastructure: ['Coal mines & rail links', 'Solar irradiance corridors', 'Hydro river basins', 'Gas pipelines'],
+    businesses: ['Coal India', 'Upstream Oil & Gas', 'Uranium Suppliers', 'Land Aggregators'],
+    howTheyEarn: 'Long-term fuel supply agreements (FSAs), royalties, or commodity pricing per tonne/unit.',
+    color: '#d9a04a',
+    x: 86,
+    y: 162,
+  },
+  {
+    id: 'generation',
+    step: '02',
+    title: 'Generation',
+    shortTag: 'Makes power',
+    voltage: '11–25 kV',
+    analogy: 'The giant pump that turns raw energy into flowing electrical pressure.',
+    whatHappens:
+      'Turbines or photovoltaic panels convert fuel or sunlight into electricity, running round-the-clock (thermal/hydro/nuclear) or during sunny/windy hours (solar/wind).',
+    infrastructure: ['Boilers & steam turbines', 'Solar PV modules', 'Wind nacelles', 'Generator step-up units'],
+    businesses: ['NTPC', 'Tata Power', 'Adani Power', 'NHPC', 'Solar & Wind IPPs'],
+    howTheyEarn: 'Fixed 25-year PPAs, regulated tariffs, or daily spot prices on power exchanges (₹/kWh).',
+    color: '#22b573',
+    x: 254,
+    y: 120,
+  },
+  {
+    id: 'transmission',
+    step: '03',
+    title: 'Transmission',
+    shortTag: 'Bulk highways',
+    voltage: '132–765 kV / HVDC',
+    analogy: 'Express highways carrying electricity across states with minimal heat loss.',
+    whatHappens:
+      'High-voltage steel towers and HVDC corridors transport huge volumes of electricity hundreds of kilometres from remote plants and desert solar parks toward cities.',
+    infrastructure: ['Lattice steel towers', 'HVDC converter links', 'ACSR conductors', 'Optical ground wires'],
+    businesses: ['Power Grid (PGCIL)', 'Adani Energy Solutions', 'Sterlite Power', 'TBCB Developers'],
+    howTheyEarn: 'Availability-based annuity tariffs — paid for keeping the highway open and reliable.',
+    color: '#4fd193',
+    x: 422,
+    y: 168,
+  },
+  {
+    id: 'substations',
+    step: '04',
+    title: 'Substations',
+    shortTag: 'Voltage control',
+    voltage: 'Step-up / Step-down',
+    analogy: 'Highway interchanges & traffic signals that switch, protect, and step down voltage.',
+    whatHappens:
+      'Transformers safely raise or lower voltage while switchgear, breakers, and relays isolate faults in milliseconds so a single tree fall doesn’t black out an entire city.',
+    infrastructure: ['Power transformers', 'GIS/AIS switchgear', 'Circuit breakers', 'Protection relays'],
+    businesses: ['Transformer OEMs', 'Hitachi Energy / Siemens', 'Techno Electric (EPC)', 'Switchgear Makers'],
+    howTheyEarn: 'Competitive tenders & turnkey EPC contracts (often with metal price-variation clauses).',
+    color: '#e0ae57',
+    x: 590,
+    y: 120,
+  },
+  {
+    id: 'distribution',
+    step: '05',
+    title: 'Distribution',
+    shortTag: 'Local streets',
+    voltage: '11–33 kV → 230/415 V',
+    analogy: 'Neighborhood water pipes delivering safe flow to every street, shop, and home.',
+    whatHappens:
+      'Local wires, pole-mounted transformers, and smart digital meters bring safe voltage to millions of accounts — handling billing, maintenance, and outage repair.',
+    infrastructure: ['Feeder lines & cables', 'Distribution transformers', 'Smart meters (AMI)', 'Billing software'],
+    businesses: ['State DISCOMs', 'Tata Power Delhi', 'CESC', 'Torrent Power', 'AMI Operators'],
+    howTheyEarn: 'Regulated retail tariffs billed per unit (kWh) consumed across homes and businesses.',
+    color: '#58a6c9',
+    x: 758,
+    y: 168,
+  },
+  {
+    id: 'consumers',
+    step: '06',
+    title: 'End Consumers',
+    shortTag: 'Powers life',
+    voltage: '230 V · 415 V · 132 kV',
+    analogy: 'Every switch, factory machine, metro train, EV charger, and AI server rack.',
+    whatHappens:
+      'Households, farms, railways, factories, offices, and hyperscale data centres turn electricity into comfort, transport, physical goods, and cloud computing.',
+    infrastructure: ['Home & office panels', 'Factory motors', 'EV fast chargers', 'Data-centre UPS racks'],
+    businesses: ['Households', 'Steel & Cement Plants', 'Railways & Metros', 'Hyperscale Data Centres'],
+    howTheyEarn: 'They are the demand engine — paying electricity bills that fund the entire chain upstream.',
+    color: '#8ec1ec',
+    x: 916,
+    y: 132,
+  },
+];
+
+export interface GenerationTechCard {
+  id: 'thermal' | 'hydro' | 'solar' | 'wind';
+  name: string;
+  role: string;
+  oneLiner: string;
+  bestAt: string;
+  limitation: string;
+  accent: string;
+  /** Visual 1–5 comparison ratings (illustrative qualitative comparison). */
+  reliability247: number;
+  zeroFuelBenefit: number;
+  buildSpeed: number;
+}
+
+export const GENERATION_TECH_SHOWCASE: GenerationTechCard[] = [
+  {
+    id: 'thermal',
+    name: 'Thermal',
+    role: '24×7 Baseload Anchor',
+    oneLiner: 'Burns coal or gas to boil steam and spin turbines — steady output day and night.',
+    bestAt: 'Covering peak evening demand and powering heavy industry reliably.',
+    limitation: 'Ongoing fuel cost, water use, and carbon emissions.',
+    accent: '#d9a04a',
+    reliability247: 5,
+    zeroFuelBenefit: 1,
+    buildSpeed: 2,
+  },
+  {
+    id: 'hydro',
+    name: 'Hydro',
+    role: 'Grid Stabilizer & Storage',
+    oneLiner: 'Gravity pulls river or reservoir water through turbines — ramping up in seconds.',
+    bestAt: 'Balancing sudden spikes and storing daytime solar via pumped hydro.',
+    limitation: 'Long build times and monsoon dependence.',
+    accent: '#58a6c9',
+    reliability247: 4,
+    zeroFuelBenefit: 5,
+    buildSpeed: 1,
+  },
+  {
+    id: 'solar',
+    name: 'Solar',
+    role: 'Fastest Clean Growth',
+    oneLiner: 'Silent silicon panels convert sunlight straight into power with zero fuel burned.',
+    bestAt: 'Cheapest daytime electricity and fastest 12–24 month deployment.',
+    limitation: 'Stops at sunset unless paired with batteries or pumped hydro.',
+    accent: '#e0ae57',
+    reliability247: 2,
+    zeroFuelBenefit: 5,
+    buildSpeed: 5,
+  },
+  {
+    id: 'wind',
+    name: 'Wind',
+    role: 'Complementary Clean Power',
+    oneLiner: 'Coastal and corridor breezes spin giant blades — often strongest when sun fades.',
+    bestAt: 'Pairing with solar in hybrid parks for smoother round-the-clock output.',
+    limitation: 'Site-specific wind speeds and higher mechanical maintenance.',
+    accent: '#4fd193',
+    reliability247: 3,
+    zeroFuelBenefit: 5,
+    buildSpeed: 4,
+  },
+];

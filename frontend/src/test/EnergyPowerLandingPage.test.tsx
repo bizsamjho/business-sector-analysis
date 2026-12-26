@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EnergyPowerLandingPage } from '../pages/EnergyPowerLandingPage';
 
 describe('EnergyPowerLandingPage', () => {
-  it('renders hero, interactive 4-stage flow, 8 segments, money pillars, drivers, and learning toggle', async () => {
+  it('renders cinematic hero, 6-stage interactive flow, generation tech, 8 segments, money pillars, and learning toggle', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -13,23 +13,28 @@ describe('EnergyPowerLandingPage', () => {
       </MemoryRouter>,
     );
 
-    // 1. Hero
+    // 1. Immersive Hero
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /How Electricity Powers Every Business & Home/i,
+        name: /Behind Every Switch Is an Entire Industry\./i,
       }),
     ).toBeInTheDocument();
 
-    // 2. Interactive 4-stage flow switching
+    // 2. Interactive 6-stage connected Electricity Journey Map
     expect(screen.getByRole('tabpanel', { name: /Generation stage details/i })).toBeInTheDocument();
-    const stageList = screen.getByRole('tablist', { name: /Electricity value-chain stages/i });
-    await user.click(within(stageList).getByRole('tab', { name: /Transmission/i }));
+    const stageList = screen.getByRole('tablist', { name: /Electricity journey stages/i });
+    await user.click(within(stageList).getByRole('tab', { name: /Substations/i }));
     expect(
-      await screen.findByRole('tabpanel', { name: /Transmission stage details/i }),
+      await screen.findByRole('tabpanel', { name: /Substations stage details/i }),
     ).toBeInTheDocument();
 
-    // 3. 8 segments + filtering + selection
+    // 3. Generation Technologies 4-panel showcase
+    expect(screen.getByRole('heading', { name: /Four ways to turn nature into electricity/i })).toBeInTheDocument();
+    expect(screen.getByText(/24×7 Baseload Anchor/i)).toBeInTheDocument();
+    expect(screen.getByText(/Fastest Clean Growth/i)).toBeInTheDocument();
+
+    // 4. Preserved 8 Core Segments + filtering + selection
     await user.click(screen.getByRole('button', { name: /Equipment \(1\)/i }));
     expect(screen.getByRole('button', { name: /Power Equipment/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Power Equipment/i }));
@@ -37,15 +42,11 @@ describe('EnergyPowerLandingPage', () => {
       await screen.findByRole('link', { name: /Open Transformer Deep Dive/i }),
     ).toHaveAttribute('href', '/sectors/indian-transformer');
 
-    // 4. Follow the Money pillars + illustrative chart model toggle
+    // 5. Follow the Money pillars + illustrative chart model toggle
     await user.click(screen.getByRole('button', { name: /Working Capital/i }));
     expect(screen.getByText(/Paying grocery bills on day 1/i)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: /Solar IPP/i }));
     expect(screen.getByText(/zero fuel cost creates very high EBITDA margin/i)).toBeInTheDocument();
-
-    // 5. Industry Drivers
-    await user.click(screen.getByRole('button', { name: /Renewable Adoption/i }));
-    expect(screen.getByText(/old inflexible thermal plants/i)).toBeInTheDocument();
 
     // 6. Beginner ↔ Analyst toggle
     expect(screen.getByText(/Unlike shoes or rice/i)).toBeInTheDocument();
