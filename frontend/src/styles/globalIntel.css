@@ -515,3 +515,140 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Company Dependency Network Map */
+.gi-dep-map {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.gi-dep-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gi-dep-node {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.gi-dep-node.is-country {
+  border-left: 3px solid #58a6c9;
+}
+
+.gi-dep-node.is-comm {
+  border-left: 3px solid #d9a04a;
+}
+
+.gi-dep-node.is-event {
+  border-left: 3px solid #f28b82;
+}
+
+.gi-dep-center {
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--bg-tinted);
+  border: 2px solid var(--brand-primary);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gi-dep-center strong {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.gi-dep-center small {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Industry Development Timeline */
+.gi-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 20px;
+  border-left: 2px solid var(--border-strong);
+}
+
+.gi-timeline-item {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gi-timeline-dot {
+  position: absolute;
+  left: -27px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  border: 2px solid var(--bg-canvas);
+}
+
+.gi-timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gi-timeline-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--brand-secondary);
+}
+
+.gi-timeline-item h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.gi-timeline-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.gi-timeline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .gi-dep-map {
+    grid-template-columns: 1fr;
+  }
+}

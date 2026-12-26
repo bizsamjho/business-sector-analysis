@@ -17,6 +17,18 @@ import {
   GeopoliticalCauseEffectSection,
   GlobalTradeDependencySection,
 } from '../components/intelligence/GlobalIntelligenceSections';
+import {
+  CompanyDependencyMap,
+  CurrencyFinancingSection,
+  IndustryTimelineSection,
+  WhatIfScenarioSimulator,
+} from '../components/intelligence/ScenarioAndTimelineSections';
+import {
+  AUTO_COMPANY_DEPENDENCIES,
+  AUTO_CURRENCY_FINANCING,
+  AUTO_SCENARIO_ARCHETYPES,
+  AUTO_TIMELINE_EVENTS,
+} from '../data/automotiveAdvancedIntel';
 import { EvVsIceDiagram, VehicleAssemblyFlow } from '../components/sectors/AutomotiveVisuals';
 import {
   AUTO_COMMODITIES,
@@ -406,6 +418,42 @@ export function AutomotiveLandingPage() {
         subtitle="Qualitative exposure across PV/2W/CV OEMs, global Tier 1 suppliers, and tyre manufacturers (not investment advice)."
         rows={AUTO_COMPANY_EXPOSURES}
         footerNote="Check individual company annual reports and NSE/BSE filings for exact raw-material %, export share, and standalone vs. consolidated margins."
+      />
+
+      {/* 8c. Currency & Vehicle Financing Exposure */}
+      <CurrencyFinancingSection
+        id="auto-fx-financing"
+        eyebrow="Currency & Retail Financing"
+        title="How EMIs, USD/INR & dealer credit move auto demand"
+        subtitle="Interest rates shape buyer affordability while FX swings hit both imported components and global export realizations."
+        items={AUTO_CURRENCY_FINANCING}
+      />
+
+      {/* 8d. Interactive Company Dependency Map */}
+      <CompanyDependencyMap
+        id="auto-dependency-map"
+        eyebrow="Connected Dependency Network"
+        title="Trace how countries, minerals & tariffs hit Indian automakers"
+        subtitle="Click a company or group to map its key country ties, raw materials, and global risk triggers."
+        companies={AUTO_COMPANY_DEPENDENCIES}
+      />
+
+      {/* 8e. Interactive Macro What-If Scenario Simulator */}
+      <WhatIfScenarioSimulator
+        id="auto-what-if"
+        eyebrow="What-If Stress Lab"
+        title="Test steel, FX, volume & interest-rate shocks interactively"
+        subtitle="Illustrative margin sensitivity showing how operating leverage and FX exports offset or amplify commodity moves."
+        archetypes={AUTO_SCENARIO_ARCHETYPES}
+      />
+
+      {/* 8f. Automotive Development Timeline */}
+      <IndustryTimelineSection
+        id="auto-timeline"
+        eyebrow="Historical Context (2022–FY26)"
+        title="Key auto shocks, policy shifts & FY26 milestones"
+        subtitle="How chip shortages, safety rules, China dependencies, and record volumes shaped today’s industry."
+        events={AUTO_TIMELINE_EVENTS}
       />
 
       {/* 9. Verified Sources & API Availability */}

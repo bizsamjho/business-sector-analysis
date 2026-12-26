@@ -43,5 +43,12 @@ describe('AutomotiveLandingPage', () => {
     await user.click(screen.getByRole('tab', { name: /China Rare Earth Export Restrictions/i }));
     expect(screen.getByText(/EV traction-motor cost climbs/i)).toBeInTheDocument();
     expect(screen.getByText(/How global forces map to Indian automotive businesses/i)).toBeInTheDocument();
+
+    // Advanced Intel: FX/Financing, Dependency Map, What-If Stress Lab & Timeline
+    expect(screen.getByText(/Retail Vehicle Financing & Interest Rates/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Motherson \/ Sona Comstar/i }));
+    expect(screen.getByText(/US\/EU auto tariffs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Test steel, FX, volume & interest-rate shocks interactively/i)).toBeInTheDocument();
+    expect(screen.getByText(/Global Semiconductor Shortage Peak/i)).toBeInTheDocument();
   });
 });

@@ -55,8 +55,8 @@ describe('EnergyPowerLandingPage', () => {
     expect(screen.queryByRole('button', { name: /Analyst View/i })).not.toBeInTheDocument();
 
     // 7. Verified India Capacity Snapshot (Nov 30, 2026)
-    expect(screen.getByText(/569\.35 GW/i)).toBeInTheDocument();
-    expect(screen.getByText(/318\.48 GW/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/569\.35 GW/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/318\.48 GW/i).length).toBeGreaterThanOrEqual(1);
 
     // 8. Pricing / PPAs switcher
     await user.click(screen.getByRole('tab', { name: /IEX \/ Spot Market/i }));
@@ -86,5 +86,12 @@ describe('EnergyPowerLandingPage', () => {
     await user.click(screen.getByRole('tab', { name: /Middle East \/ Crude Supply Disruption/i }));
     expect(screen.getByText(/India imports 88\.7% of crude/i)).toBeInTheDocument();
     expect(screen.getByText(/How global commodities & trade hit Indian power businesses/i)).toBeInTheDocument();
+
+    // 14. Advanced Intel: FX/Financing, Dependency Map, What-If Stress Lab & Timeline
+    expect(screen.getByText(/USD\/INR Import Bill Exposure/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Solar Module \/ Cell Makers/i }));
+    expect(screen.getByText(/ALMM cell deadlines/i)).toBeInTheDocument();
+    expect(screen.getByText(/Test commodity, FX, demand & rate shocks interactively/i)).toBeInTheDocument();
+    expect(screen.getByText(/India Crosses 318\.48 GW Non-Fossil Capacity/i)).toBeInTheDocument();
   });
 });

@@ -23,6 +23,18 @@ import {
   GeopoliticalCauseEffectSection,
   GlobalTradeDependencySection,
 } from '../components/intelligence/GlobalIntelligenceSections';
+import {
+  CompanyDependencyMap,
+  CurrencyFinancingSection,
+  IndustryTimelineSection,
+  WhatIfScenarioSimulator,
+} from '../components/intelligence/ScenarioAndTimelineSections';
+import {
+  ENERGY_COMPANY_DEPENDENCIES,
+  ENERGY_CURRENCY_FINANCING,
+  ENERGY_SCENARIO_ARCHETYPES,
+  ENERGY_TIMELINE_EVENTS,
+} from '../data/energyAdvancedIntel';
 import { ElectricityJourneyMap } from '../components/sectors/ElectricityJourneyMap';
 import {
   ENERGY_COMMODITIES,
@@ -582,6 +594,42 @@ export function EnergyPowerLandingPage() {
         subtitle="Qualitative positioning across utilities, grid OEMs, EPC contractors, and cable makers (not investment advice)."
         rows={ENERGY_COMPANY_EXPOSURES}
         footerNote="Read verified company financials and cash conversion in the Techno Electric case study under Companies."
+      />
+
+      {/* 7d. Currency & Financing Exposure */}
+      <CurrencyFinancingSection
+        id="ep-fx-financing"
+        eyebrow="Currency & Financing"
+        title="How USD/INR, project debt & interest rates shape returns"
+        subtitle="Beyond electricity volume, exchange rates and borrowing costs drive profitability across India’s power value chain."
+        items={ENERGY_CURRENCY_FINANCING}
+      />
+
+      {/* 7e. Interactive Company Dependency Map */}
+      <CompanyDependencyMap
+        id="ep-dependency-map"
+        eyebrow="Connected Dependency Network"
+        title="Trace how countries, commodities & events hit real companies"
+        subtitle="Select a company or group to see its exact upstream inputs, trade links, and macro triggers."
+        companies={ENERGY_COMPANY_DEPENDENCIES}
+      />
+
+      {/* 7f. Interactive Macro What-If Scenario Simulator */}
+      <WhatIfScenarioSimulator
+        id="ep-what-if"
+        eyebrow="What-If Stress Lab"
+        title="Test commodity, FX, demand & rate shocks interactively"
+        subtitle="Adjust assumptions below to see illustrative margin sensitivity (basis points) across three power archetypes."
+        archetypes={ENERGY_SCENARIO_ARCHETYPES}
+      />
+
+      {/* 7g. Industry Development Timeline */}
+      <IndustryTimelineSection
+        id="ep-timeline"
+        eyebrow="Historical Context (2022–2026)"
+        title="Key policy, trade & commodity milestones"
+        subtitle="Dated events that reshaped India’s energy security, solar localization, and grid supply chains."
+        events={ENERGY_TIMELINE_EVENTS}
       />
 
       {/* 8. Sub-industries & Deep-Dive Tools */}
