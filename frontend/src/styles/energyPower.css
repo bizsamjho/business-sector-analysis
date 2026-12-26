@@ -1265,3 +1265,217 @@
     display: none;
   }
 }
+
+/* Verified India Capacity Snapshot, Pricing/Regulation, Playbook & Sources */
+.ep-snapshot-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.25fr;
+  gap: 16px;
+}
+
+.ep-snapshot-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ep-kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ep-kpi-card.is-emerald {
+  background: var(--bg-tinted);
+  border-color: var(--status-positive-border);
+}
+
+.ep-kpi-card strong {
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.ep-kpi-card.is-emerald strong {
+  color: var(--brand-secondary);
+}
+
+.ep-kpi-card small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ep-goal-bar {
+  margin-top: 8px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.ep-goal-bar > div {
+  height: 100%;
+  background: var(--brand-primary);
+  border-radius: 999px;
+}
+
+.ep-source-line {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.ep-stakeholders-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ep-stakeholder-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ep-stakeholder-card strong {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.ep-stakeholder-card p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.ep-playbook-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ep-playbook-card h3 {
+  margin: 4px 0 0;
+  font-size: 1.3rem;
+}
+
+.ep-metrics-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ep-metrics-check-grid strong {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.ep-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-surface);
+}
+
+.ep-sources-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 0.86rem;
+}
+
+.ep-sources-table th,
+.ep-sources-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.ep-sources-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+.ep-sources-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ep-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-secondary);
+  text-decoration: none;
+}
+
+.ep-source-link:hover {
+  text-decoration: underline;
+}
+
+.ep-source-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.ep-access-badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ep-access-badge.is-open {
+  background: var(--status-positive-bg);
+  border-color: var(--status-positive-border);
+  color: var(--status-positive-text);
+}
+
+.ep-access-badge.is-restricted {
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
+}
+
+@media (max-width: 1024px) {
+  .ep-snapshot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ep-stakeholders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ep-snapshot-kpis,
+  .ep-stakeholders-grid,
+  .ep-metrics-check-grid {
+    grid-template-columns: 1fr;
+  }
+}

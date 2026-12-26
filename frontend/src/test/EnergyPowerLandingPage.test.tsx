@@ -52,5 +52,21 @@ describe('EnergyPowerLandingPage', () => {
     expect(screen.getByText(/Unlike shoes or rice/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Analyst View/i }));
     expect(screen.getByText(/Grid frequency \(50 Hz in India\)/i)).toBeInTheDocument();
+
+    // 7. Verified India Capacity Snapshot (Nov 30, 2026)
+    expect(screen.getByText(/569\.35 GW/i)).toBeInTheDocument();
+    expect(screen.getByText(/318\.48 GW/i)).toBeInTheDocument();
+
+    // 8. Pricing / PPAs switcher
+    await user.click(screen.getByRole('tab', { name: /IEX \/ Spot Market/i }));
+    expect(screen.getByText(/Market Clearing Price \(MCP\)/i)).toBeInTheDocument();
+
+    // 9. Analyst Playbook switcher
+    await user.click(screen.getByRole('tab', { name: /Renewable IPP/i }));
+    expect(screen.getByText(/CUF \(Capacity Utilisation\)/i)).toBeInTheDocument();
+
+    // 10. Official Sources & API Availability Matrix
+    expect(screen.getByText(/World Bank Indicators API v2/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ember Data API \(v1\)/i)).toBeInTheDocument();
   });
 });

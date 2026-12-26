@@ -18,6 +18,12 @@ import {
   YAxis,
 } from 'recharts';
 import { ElectricityJourneyMap } from '../components/sectors/ElectricityJourneyMap';
+import {
+  AnalystPlaybookSection,
+  IndiaCapacitySnapshotSection,
+  PricingAndRegulationSection,
+  SourcesAndApisSection,
+} from '../components/sectors/EnergyResearchSections';
 import { EnergySegmentArt } from '../components/sectors/EnergySegmentArt';
 import { GenerationTechShowcase } from '../components/sectors/GenerationTechShowcase';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
@@ -191,6 +197,9 @@ export function EnergyPowerLandingPage() {
 
         <GenerationTechShowcase />
       </section>
+
+      {/* 3b. Verified India Installed Capacity Snapshot (CEA / MNRE / PIB) */}
+      <IndiaCapacitySnapshotSection />
 
       {/* 4. Preserved 8 Core Segments Section */}
       <section id="ep-segments" className="ep-section" aria-labelledby="ep-segments-heading">
@@ -413,6 +422,9 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
+      {/* 5b. Pricing, Contracts (PPAs/Exchanges) & Who Regulates Power */}
+      <PricingAndRegulationSection />
+
       {/* 6. Industry Drivers */}
       <section id="ep-drivers" className="ep-section" aria-labelledby="ep-drivers-heading">
         <div className="ep-section-head">
@@ -525,6 +537,9 @@ export function EnergyPowerLandingPage() {
         </div>
       </section>
 
+      {/* 7b. How to Analyze an Energy & Power Company */}
+      <AnalystPlaybookSection />
+
       {/* 8. Sub-industries & Deep-Dive Tools */}
       <section id="ep-sub-industries" className="ep-section" aria-labelledby="ep-sub-heading">
         <div className="ep-section-head">
@@ -567,6 +582,9 @@ export function EnergyPowerLandingPage() {
           </Link>
         </div>
       </section>
+
+      {/* 9. Verified Sources & Live Data Architecture */}
+      <SourcesAndApisSection />
     </div>
   );
 }
