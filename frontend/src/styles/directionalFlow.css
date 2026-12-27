@@ -1,0 +1,100 @@
+/* Reusable Directional Flow System Styles (theme-aware, reduced-motion safe) */
+
+.df-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.df-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.df-edge-path {
+  fill: none;
+  stroke-width: 1.85;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.df-edge-path.is-dim {
+  opacity: 0.22;
+}
+
+.df-edge-path.is-active {
+  opacity: 1;
+  stroke-width: 2.5;
+}
+
+.df-edge-pill {
+  fill: var(--bg-surface);
+  stroke: var(--border-subtle);
+  stroke-width: 0.8;
+}
+
+.df-edge-text {
+  fill: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.df-edge-text.is-dim {
+  opacity: 0.25;
+}
+
+.df-flow-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.df-flow-list-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.df-flow-list-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+}
+
+.df-flow-list-box li {
+  line-height: 1.35;
+}
+
+.df-flow-list-box strong {
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-pulse-dot {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .df-flow-lists {
+    grid-template-columns: 1fr;
+  }
+}

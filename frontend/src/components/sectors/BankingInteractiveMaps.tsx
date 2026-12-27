@@ -1,52 +1,78 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
+import {
+  buildCurvedFlowPath,
+  FLOW_TYPES,
+  FlowArrowDefs,
+  FlowLegend,
+  useFlowMarkerIds,
+  type FlowKind,
+} from '../visualizations/DirectionalFlow';
+import '../../styles/directionalFlow.css';
 
 /** Crisp animated SVG visual for the Banking & Finance editorial hero. */
 export function BankingHeroVisual() {
+  const { markerId, markerUrl } = useFlowMarkerIds();
+  const arcs: { d: string; kind: FlowKind; label: string; lx: number; ly: number }[] = [
+    { ...buildCurvedFlowPath(122, 146, 184, 146, -26), kind: 'money', label: 'Deposits', lx: 153, ly: 118 },
+    { ...buildCurvedFlowPath(184, 174, 122, 174, -26), kind: 'credit', label: 'Loans', lx: 153, ly: 204 },
+    { ...buildCurvedFlowPath(296, 146, 358, 146, -26), kind: 'credit', label: 'Credit', lx: 327, ly: 118 },
+    { ...buildCurvedFlowPath(358, 174, 296, 174, -26), kind: 'money', label: 'EMIs', lx: 327, ly: 204 },
+    { ...buildCurvedFlowPath(240, 66, 240, 120, 0), kind: 'policy', label: 'Repo 6%', lx: 274, ly: 96 },
+    { ...buildCurvedFlowPath(240, 200, 240, 254, 0), kind: 'support', label: 'CRR/SLR', lx: 274, ly: 230 },
+  ];
+
   return (
     <div className="bk-hero-svg-wrap" aria-hidden="true">
       <svg viewBox="0 0 480 320" className="bk-hero-svg" role="presentation">
-        <defs>
-          <radialGradient id="bkGlow" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="240" cy="160" r="145" fill="url(#bkGlow)" />
+        <FlowArrowDefs markerId={markerId} />
 
-        {/* Animated flow arcs */}
-        <path d="M90 160 Q165 70 240 160" className="bk-flow-line" />
-        <path d="M240 160 Q315 70 390 160" className="bk-flow-line is-gold" />
-        <path d="M240 60 L240 120" className="bk-flow-line is-blue" />
-        <path d="M90 160 Q165 250 240 160" className="bk-flow-line is-rev" />
-        <path d="M240 160 Q315 250 390 160" className="bk-flow-line is-gold is-rev" />
-        <path d="M240 200 L240 262" className="bk-flow-line is-blue" />
+        {arcs.map((a) => {
+          const meta = FLOW_TYPES[a.kind];
+          return (
+            <g key={a.label}>
+              <path
+                d={a.d}
+                stroke={meta.color}
+                strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
+                markerEnd={markerUrl(a.kind)}
+                className="df-edge-path is-active"
+              />
+              <circle r="3" fill={meta.color} className="df-pulse-dot">
+                <animateMotion dur="2.6s" repeatCount="indefinite" path={a.d} />
+              </circle>
+              <text x={a.lx} y={a.ly} textAnchor="middle" className="df-edge-text">
+                {a.label}
+              </text>
+            </g>
+          );
+        })}
 
         {/* Center Bank Vault */}
-        <rect x="182" y="122" width="116" height="76" rx="16" className="bk-svg-node is-center" />
+        <rect x="184" y="122" width="112" height="76" rx="16" className="bk-svg-node is-center" />
         <text x="240" y="155" textAnchor="middle" className="bk-svg-title">BANKS</text>
         <text x="240" y="176" textAnchor="middle" className="bk-svg-sub">Spread Engine</text>
 
         {/* Top: RBI */}
-        <rect x="188" y="18" width="104" height="44" rx="12" className="bk-svg-node" />
+        <rect x="188" y="18" width="104" height="46" rx="12" className="bk-svg-node" />
         <text x="240" y="38" textAnchor="middle" className="bk-svg-title is-sm">RBI</text>
-        <text x="240" y="53" textAnchor="middle" className="bk-svg-sub">Repo 6.00%</text>
+        <text x="240" y="53" textAnchor="middle" className="bk-svg-sub">Policy Authority</text>
 
-        {/* Left: Depositors */}
-        <rect x="20" y="132" width="112" height="56" rx="12" className="bk-svg-node" />
-        <text x="76" y="157" textAnchor="middle" className="bk-svg-title is-sm">SAVERS</text>
-        <text x="76" y="174" textAnchor="middle" className="bk-svg-sub">CASA &amp; FDs</text>
+        {/* Left: Savers */}
+        <rect x="14" y="132" width="108" height="56" rx="12" className="bk-svg-node" />
+        <text x="68" y="157" textAnchor="middle" className="bk-svg-title is-sm">HOUSEHOLDS</text>
+        <text x="68" y="174" textAnchor="middle" className="bk-svg-sub">Savers &amp; Retail</text>
 
         {/* Right: Borrowers */}
-        <rect x="348" y="132" width="112" height="56" rx="12" className="bk-svg-node" />
-        <text x="404" y="157" textAnchor="middle" className="bk-svg-title is-sm">BORROWERS</text>
-        <text x="404" y="174" textAnchor="middle" className="bk-svg-sub">Loans &amp; Capex</text>
+        <rect x="358" y="132" width="108" height="56" rx="12" className="bk-svg-node" />
+        <text x="412" y="157" textAnchor="middle" className="bk-svg-title is-sm">BUSINESSES</text>
+        <text x="412" y="174" textAnchor="middle" className="bk-svg-sub">MSME &amp; Corp.</text>
 
         {/* Bottom: Buffers */}
-        <rect x="172" y="256" width="136" height="44" rx="12" className="bk-svg-node" />
+        <rect x="168" y="256" width="144" height="46" rx="12" className="bk-svg-node" />
         <text x="240" y="276" textAnchor="middle" className="bk-svg-title is-sm">CRR 3% · SLR 18%</text>
-        <text x="240" y="291" textAnchor="middle" className="bk-svg-sub">G-Sec &amp; Liquidity</text>
+        <text x="240" y="292" textAnchor="middle" className="bk-svg-sub">RBI Cash · Govt. G-Sec</text>
       </svg>
     </div>
   );
@@ -59,118 +85,130 @@ interface EcoNode {
   x: number;
   y: number;
   color: string;
-  moneyIn: string;
-  moneyOut: string;
   role: string;
 }
 
+interface DirectionalEcoEdge {
+  id: string;
+  from: string;
+  to: string;
+  label: string;
+  kind: FlowKind;
+  curve: number;
+  detail: string;
+}
+
 const ECO_NODES: EcoNode[] = [
-  {
-    id: 'rbi',
-    label: 'RBI',
-    sub: 'Central Bank',
-    x: 320,
-    y: 52,
-    color: '#c99738',
-    moneyIn: 'CRR (3% zero-interest reserves) & policy rate control',
-    moneyOut: 'Repo liquidity, banking licenses & Basel III safety rules',
-    role: 'Sets the cost of money (6.00% Repo, Dec 2026) and supervises bank health.',
-  },
-  {
-    id: 'banks',
-    label: 'Commercial Banks',
-    sub: 'PSB · Private · SFB',
-    x: 320,
-    y: 175,
-    color: '#22b573',
-    moneyIn: 'Deposits (CASA/FDs), loan interest & card/FX fees',
-    moneyOut: 'Loans (79% pool), depositor interest & SLR govt. bonds (18%)',
-    role: 'Core intermediaries earning the net interest spread between savers and borrowers.',
-  },
-  {
-    id: 'households',
-    label: 'Households',
-    sub: 'Savers & Retail',
-    x: 96,
-    y: 175,
-    color: '#58a6c9',
-    moneyIn: 'Savings interest, FD payouts, home/car/personal loans',
-    moneyOut: 'Deposits (~60%+ of bank funding) & monthly loan EMIs',
-    role: 'Primary source of sticky low-cost deposits and steady retail mortgage demand.',
-  },
-  {
-    id: 'nbfcs',
-    label: 'NBFCs',
-    sub: 'Shadow Lenders',
-    x: 544,
-    y: 112,
-    color: '#d9a04a',
-    moneyIn: 'Bank term loans, corporate bonds & co-lending lines',
-    moneyOut: 'Fast-turnaround auto, gold, consumer & infra loans',
-    role: 'Cannot accept CASA deposits; extend credit where banks move slower.',
-  },
-  {
-    id: 'businesses',
-    label: 'Businesses & Infra',
-    sub: 'MSME · Corporate',
-    x: 544,
-    y: 238,
-    color: '#d96b52',
-    moneyIn: 'Working capital, project finance, trade LCs & FX hedges',
-    moneyOut: 'Current-account cash, interest payments & fee income',
-    role: 'Drive corporate credit cycles — and large-ticket NPA risk in downturns.',
-  },
-  {
-    id: 'regulators',
-    label: 'Govt. & Rails',
-    sub: 'MoF · NPCI · DICGC',
-    x: 320,
-    y: 298,
-    color: '#7f8ea3',
-    moneyIn: 'SLR bond funding (govt. borrowing) & tax revenues',
-    moneyOut: '₹5L deposit insurance (DICGC), payment rails (NPCI) & agri refinance',
-    role: 'Backstop trust, deposit safety, and instant nationwide settlement infrastructure.',
-  },
+  { id: 'rbi', label: 'RBI', sub: 'Central Bank', x: 350, y: 50, color: 'var(--chart-3)', role: 'Sets the cost of money (6.00% Repo, Dec 2026) and supervises bank health.' },
+  { id: 'banks', label: 'Commercial Banks', sub: 'PSB · Private · SFB', x: 350, y: 185, color: 'var(--chart-1)', role: 'Intermediaries earning the net interest spread between savers and borrowers.' },
+  { id: 'households', label: 'Households', sub: 'Savers & Retail', x: 88, y: 185, color: 'var(--chart-2)', role: 'Primary source of sticky low-cost deposits and steady retail mortgage demand.' },
+  { id: 'nbfcs', label: 'NBFCs', sub: 'Shadow Lenders', x: 608, y: 100, color: 'var(--chart-3)', role: 'Cannot accept CASA deposits; extend specialized loans where banks move slower.' },
+  { id: 'businesses', label: 'Businesses', sub: 'MSME · Corporate', x: 608, y: 264, color: 'var(--chart-4)', role: 'Drive working-capital & capex credit — and large-ticket NPA risk in downturns.' },
+  { id: 'govt', label: 'Govt. & Rails', sub: 'MoF · DICGC · NPCI', x: 350, y: 326, color: 'var(--chart-5)', role: 'Borrows via SLR G-Secs and provides ₹5L deposit insurance & payment rails.' },
 ];
 
-const ECO_EDGES: { from: string; to: string; label: string }[] = [
-  { from: 'rbi', to: 'banks', label: 'Repo · CRR/SLR' },
-  { from: 'households', to: 'banks', label: 'Deposits ⇄ EMIs' },
-  { from: 'banks', to: 'nbfcs', label: 'Wholesale Credit' },
-  { from: 'banks', to: 'businesses', label: 'Capex · WC Loans' },
-  { from: 'banks', to: 'regulators', label: 'SLR G-Secs · DICGC' },
+/**
+ * Distinct one-way edges — every two-way relationship uses two separate curved
+ * arrows so users never have to guess what moves in each direction.
+ */
+const ECO_EDGES: DirectionalEcoEdge[] = [
+  { id: 'rbi-to-banks', from: 'rbi', to: 'banks', label: 'Repo · Rules', kind: 'policy', curve: -34, detail: 'Policy-rate signals, regulation, and liquidity framework.' },
+  { id: 'banks-to-rbi', from: 'banks', to: 'rbi', label: 'CRR 3% · Reports', kind: 'support', curve: -34, detail: 'Zero-interest CRR reserves and regulatory compliance filings.' },
+  { id: 'hh-to-banks', from: 'households', to: 'banks', label: 'Deposits (CASA/FD)', kind: 'money', curve: -36, detail: 'Household savings, current accounts, and fixed deposits.' },
+  { id: 'banks-to-hh', from: 'banks', to: 'households', label: 'Retail Loans · Int.', kind: 'credit', curve: -36, detail: 'Home/auto/personal loans, deposit interest, and banking services.' },
+  { id: 'banks-to-biz', from: 'banks', to: 'businesses', label: 'WC & Capex Loans', kind: 'credit', curve: -32, detail: 'Working-capital loans, project financing, and trade LCs.' },
+  { id: 'biz-to-banks', from: 'businesses', to: 'banks', label: 'EMIs · Interest · Fees', kind: 'money', curve: -32, detail: 'Loan repayments, interest payouts, and treasury/FX fees.' },
+  { id: 'banks-to-nbfc', from: 'banks', to: 'nbfcs', label: 'Wholesale Funding', kind: 'credit', curve: -18, detail: 'Term loans, corporate bonds, and co-lending lines to NBFCs.' },
+  { id: 'nbfc-to-hh', from: 'nbfcs', to: 'households', label: 'Auto/Gold Loans', kind: 'credit', curve: -88, detail: 'Specialized retail, vehicle, gold, and small-ticket loans.' },
+  { id: 'banks-to-govt', from: 'banks', to: 'govt', label: 'SLR G-Secs (18%)', kind: 'money', curve: -34, detail: 'Investment in eligible government securities earning coupon yields.' },
+  { id: 'govt-to-banks', from: 'govt', to: 'banks', label: 'Bonds · DICGC · NPCI', kind: 'policy', curve: -34, detail: 'Sovereign debt issuance, ₹5L deposit insurance, and payment rails.' },
 ];
 
-/** Interactive Animated Banking Ecosystem Relationship Map. */
+/** Compute edge endpoint pulled back to node boundary so arrowheads never overlap boxes. */
+function edgeEndpoints(a: EcoNode, b: EcoNode) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const padStart = Math.abs(dx) > Math.abs(dy) ? 68 : 30;
+  const padEnd = Math.abs(dx) > Math.abs(dy) ? 72 : 34;
+  return {
+    x1: a.x + (dx / dist) * padStart,
+    y1: a.y + (dy / dist) * padStart,
+    x2: b.x - (dx / dist) * padEnd,
+    y2: b.y - (dy / dist) * padEnd,
+  };
+}
+
+/** Interactive Directional Banking Ecosystem Relationship Map. */
 export function BankingEcosystemMap() {
   const [selectedId, setSelectedId] = useState<string>('banks');
+  const { markerId, markerUrl } = useFlowMarkerIds();
   const active = ECO_NODES.find((n) => n.id === selectedId) ?? ECO_NODES[1];
   const nodeMap = new Map(ECO_NODES.map((n) => [n.id, n]));
+
+  const incoming = ECO_EDGES.filter((e) => e.to === selectedId);
+  const outgoing = ECO_EDGES.filter((e) => e.from === selectedId);
 
   return (
     <div className="gi-two-col bk-eco-layout">
       <div className="gi-panel bk-svg-stage">
-        <span className="gi-mini-label">Click any participant to trace live money &amp; policy flows</span>
-        <svg viewBox="0 0 640 350" className="bk-eco-svg" role="img" aria-label="Interactive Indian banking ecosystem map">
+        <div className="gi-head" style={{ alignItems: 'center' }}>
+          <span className="gi-mini-label">Click any participant to separate incoming vs. outgoing flows</span>
+          <FlowLegend kinds={['money', 'credit', 'policy', 'support']} />
+        </div>
+
+        <svg
+          viewBox="0 0 700 378"
+          className="bk-eco-svg"
+          role="img"
+          aria-label="Interactive directional Indian banking ecosystem map"
+        >
+          <FlowArrowDefs markerId={markerId} />
+
           {ECO_EDGES.map((edge) => {
             const a = nodeMap.get(edge.from);
             const b = nodeMap.get(edge.to);
             if (!a || !b) return null;
+            const pts = edgeEndpoints(a, b);
+            const { d, labelX, labelY } = buildCurvedFlowPath(pts.x1, pts.y1, pts.x2, pts.y2, edge.curve);
             const isLit = edge.from === selectedId || edge.to === selectedId;
+            const meta = FLOW_TYPES[edge.kind];
+            const pillW = Math.max(76, edge.label.length * 5.2 + 10);
+
             return (
-              <g key={`${edge.from}-${edge.to}`}>
-                <line
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  className={`bk-eco-edge ${isLit ? 'is-lit' : ''}`}
+              <g
+                key={edge.id}
+                data-edge-id={edge.id}
+                data-from={edge.from}
+                data-to={edge.to}
+                data-flow-kind={edge.kind}
+              >
+                <path
+                  d={d}
+                  stroke={meta.color}
+                  strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
+                  markerEnd={markerUrl(edge.kind)}
+                  className={`df-edge-path ${isLit ? 'is-active' : 'is-dim'}`}
+                />
+                {isLit && (
+                  <circle r="3" fill={meta.color} className="df-pulse-dot">
+                    <animateMotion dur="2.8s" repeatCount="indefinite" path={d} />
+                  </circle>
+                )}
+                <rect
+                  x={labelX - pillW / 2}
+                  y={labelY - 8}
+                  width={pillW}
+                  height={16}
+                  rx={5}
+                  className="df-edge-pill"
+                  style={{ opacity: isLit ? 0.96 : 0.45 }}
                 />
                 <text
-                  x={(a.x + b.x) / 2}
-                  y={(a.y + b.y) / 2 - 6}
+                  x={labelX}
+                  y={labelY + 3}
                   textAnchor="middle"
-                  className="bk-eco-edge-label"
+                  className={`df-edge-text ${isLit ? '' : 'is-dim'}`}
                 >
                   {edge.label}
                 </text>
@@ -197,10 +235,10 @@ export function BankingEcosystemMap() {
                 className="bk-eco-node-group"
               >
                 <rect
-                  x={-72}
-                  y={-28}
-                  width={144}
-                  height={56}
+                  x={-68}
+                  y={-26}
+                  width={136}
+                  height={52}
                   rx={12}
                   style={{
                     fill: isAct ? 'var(--bg-tinted)' : 'var(--bg-surface)',
@@ -208,11 +246,11 @@ export function BankingEcosystemMap() {
                     strokeWidth: isAct ? 2.5 : 1.25,
                   }}
                 />
-                <circle cx={-52} cy={0} r={5} fill={node.color} />
+                <circle cx={-50} cy={0} r={4.5} fill={node.color} />
                 <text x={8} y={-4} textAnchor="middle" className="bk-svg-title is-sm">
                   {node.label}
                 </text>
-                <text x={8} y={13} textAnchor="middle" className="bk-svg-sub">
+                <text x={8} y={12} textAnchor="middle" className="bk-svg-sub">
                   {node.sub}
                 </text>
               </g>
@@ -223,9 +261,9 @@ export function BankingEcosystemMap() {
 
       <motion.div
         key={active.id}
-        initial={{ opacity: 0.4, y: 6 }}
+        initial={{ opacity: 0.45, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
+        transition={{ duration: 0.22 }}
         className="gi-panel"
         style={{ justifyContent: 'space-between' }}
       >
@@ -233,19 +271,36 @@ export function BankingEcosystemMap() {
           <span className="gi-mini-label" style={{ color: active.color }}>
             Active Participant · {active.sub}
           </span>
-          <h3 style={{ margin: '2px 0 8px', fontFamily: 'var(--font-serif)', fontSize: '1.5rem' }}>
+          <h3 style={{ margin: '2px 0 8px', fontFamily: 'var(--font-serif)', fontSize: '1.45rem' }}>
             {active.label}
           </h3>
-          <p className="gi-sub" style={{ marginBottom: 16 }}>{active.role}</p>
+          <p className="gi-sub" style={{ marginBottom: 14 }}>{active.role}</p>
 
-          <div className="bk-eco-detail-stack">
-            <div className="bk-eco-detail-box">
-              <span className="ep-kpi-label">Money / Signal In</span>
-              <strong>{active.moneyIn}</strong>
+          <div className="df-flow-lists">
+            <div className="df-flow-list-box" aria-label={`Incoming flows to ${active.label}`}>
+              <span className="ep-kpi-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <ArrowDownLeft size={12} aria-hidden="true" /> Incoming ({incoming.length})
+              </span>
+              <ul>
+                {incoming.map((e) => (
+                  <li key={e.id}>
+                    <strong>{nodeMap.get(e.from)?.label} → {active.label}:</strong> {e.detail}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="bk-eco-detail-box">
-              <span className="ep-kpi-label">Money / Credit Out</span>
-              <strong>{active.moneyOut}</strong>
+
+            <div className="df-flow-list-box" aria-label={`Outgoing flows from ${active.label}`}>
+              <span className="ep-kpi-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <ArrowUpRight size={12} aria-hidden="true" /> Outgoing ({outgoing.length})
+              </span>
+              <ul>
+                {outgoing.map((e) => (
+                  <li key={e.id}>
+                    <strong>{active.label} → {nodeMap.get(e.to)?.label}:</strong> {e.detail}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -285,48 +340,48 @@ const BALANCE_SHEET_MODELS: Record<
     title: 'Public Sector Bank (Illustrative)',
     note: 'Lower CD ratio & large SLR bond book give PSBs surplus liquidity and strong treasury sensitivity.',
     liabilities: [
-      { id: 'casa', label: 'CASA Deposits', pct: 34, color: '#22b573', explain: 'Sticky low-cost rural & salary savings — the cheapest funding engine.' },
-      { id: 'td', label: 'Term Deposits (FDs)', pct: 48, color: '#58a6c9', explain: 'Fixed-maturity deposits paying higher rates; reprice slower than loans.' },
-      { id: 'borrow', label: 'Borrowings & Bonds', pct: 10, color: '#c99738', explain: 'Wholesale bonds, refinance & overseas borrowings.' },
-      { id: 'equity', label: 'Equity / Net Worth', pct: 8, color: '#7f8ea3', explain: 'Shareholders’ cushion absorbing unexpected loan losses (CRAR basis).' },
+      { id: 'casa', label: 'CASA Deposits', pct: 34, color: 'var(--chart-1)', explain: 'Sticky low-cost rural & salary savings — the cheapest funding engine.' },
+      { id: 'td', label: 'Term Deposits (FDs)', pct: 48, color: 'var(--chart-2)', explain: 'Fixed-maturity deposits paying higher rates; reprice slower than loans.' },
+      { id: 'borrow', label: 'Borrowings & Bonds', pct: 10, color: 'var(--chart-3)', explain: 'Wholesale bonds, refinance & overseas borrowings.' },
+      { id: 'equity', label: 'Equity / Net Worth', pct: 8, color: 'var(--chart-5)', explain: 'Shareholders’ cushion absorbing unexpected loan losses (CRAR basis).' },
     ],
     assets: [
-      { id: 'loans', label: 'Advances (Loans)', pct: 64, color: '#22b573', explain: 'Core earning engine: mortgages, corporates, agri & MSME loans.' },
-      { id: 'slr', label: 'SLR Govt. Bonds', pct: 23, color: '#c99738', explain: 'Mandatory liquid G-Secs earning ~6.5%–7.3% coupons + MTM swings.' },
-      { id: 'crr', label: 'CRR & Cash', pct: 6, color: '#58a6c9', explain: 'Zero-interest cash reserves parked at RBI + ATM/vault cash.' },
-      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: '#7f8ea3', explain: 'Branches, ATMs, deferred tax assets & accrued receivables.' },
+      { id: 'loans', label: 'Advances (Loans)', pct: 64, color: 'var(--chart-1)', explain: 'Core earning engine: mortgages, corporates, agri & MSME loans.' },
+      { id: 'slr', label: 'SLR Govt. Bonds', pct: 23, color: 'var(--chart-3)', explain: 'Mandatory liquid G-Secs earning ~6.5%–7.3% coupons + MTM swings.' },
+      { id: 'crr', label: 'CRR & Cash', pct: 6, color: 'var(--chart-2)', explain: 'Zero-interest cash reserves parked at RBI + ATM/vault cash.' },
+      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: 'var(--chart-5)', explain: 'Branches, ATMs, deferred tax assets & accrued receivables.' },
     ],
   },
   private: {
     title: 'Large Private Bank (Illustrative)',
     note: 'Higher CASA & loan share drive stronger NIM and ROA, but tighter CD ratios spark deposit races.',
     liabilities: [
-      { id: 'casa', label: 'CASA Deposits', pct: 37, color: '#22b573', explain: 'Affluent salaried & current accounts lowering blended funding cost.' },
-      { id: 'td', label: 'Term Deposits (FDs)', pct: 42, color: '#58a6c9', explain: 'Competitive retail FDs funding fast retail loan growth.' },
-      { id: 'borrow', label: 'Borrowings & Bonds', pct: 11, color: '#c99738', explain: 'Post-merger bonds, infra bonds & Tier-2 capital.' },
-      { id: 'equity', label: 'Equity / Net Worth', pct: 10, color: '#7f8ea3', explain: 'Stronger CET-1 buffer supporting higher growth & valuation multiples.' },
+      { id: 'casa', label: 'CASA Deposits', pct: 37, color: 'var(--chart-1)', explain: 'Affluent salaried & current accounts lowering blended funding cost.' },
+      { id: 'td', label: 'Term Deposits (FDs)', pct: 42, color: 'var(--chart-2)', explain: 'Competitive retail FDs funding fast retail loan growth.' },
+      { id: 'borrow', label: 'Borrowings & Bonds', pct: 11, color: 'var(--chart-3)', explain: 'Post-merger bonds, infra bonds & Tier-2 capital.' },
+      { id: 'equity', label: 'Equity / Net Worth', pct: 10, color: 'var(--chart-5)', explain: 'Stronger CET-1 buffer supporting higher growth & valuation multiples.' },
     ],
     assets: [
-      { id: 'loans', label: 'Advances (Loans)', pct: 70, color: '#22b573', explain: 'Higher share in mortgages, cards, SME & retail — drives superior NIM.' },
-      { id: 'slr', label: 'SLR Govt. Bonds', pct: 18, color: '#c99738', explain: 'Held close to the 18% regulatory floor to maximize lending assets.' },
-      { id: 'crr', label: 'CRR & Cash', pct: 5, color: '#58a6c9', explain: 'Mandatory RBI reserves & interbank liquidity.' },
-      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: '#7f8ea3', explain: 'Digital platforms, branches & subsidiary investments.' },
+      { id: 'loans', label: 'Advances (Loans)', pct: 70, color: 'var(--chart-1)', explain: 'Higher share in mortgages, cards, SME & retail — drives superior NIM.' },
+      { id: 'slr', label: 'SLR Govt. Bonds', pct: 18, color: 'var(--chart-3)', explain: 'Held close to the 18% regulatory floor to maximize lending assets.' },
+      { id: 'crr', label: 'CRR & Cash', pct: 5, color: 'var(--chart-2)', explain: 'Mandatory RBI reserves & interbank liquidity.' },
+      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: 'var(--chart-5)', explain: 'Digital platforms, branches & subsidiary investments.' },
     ],
   },
   sfb: {
     title: 'Small Finance Bank (Illustrative)',
     note: 'Term-deposit heavy funding pushes up cost of funds, offset by high-yield semi-urban lending.',
     liabilities: [
-      { id: 'casa', label: 'CASA Deposits', pct: 25, color: '#22b573', explain: 'Growing retail savings base, still smaller than mature universal banks.' },
-      { id: 'td', label: 'Term Deposits (FDs)', pct: 53, color: '#58a6c9', explain: 'Pays higher FD interest rates to attract depositors — raises funding cost.' },
-      { id: 'borrow', label: 'Refinance / Bonds', pct: 11, color: '#c99738', explain: 'SIDBI/NABARD refinance lines & securitization pools.' },
-      { id: 'equity', label: 'Equity / Net Worth', pct: 11, color: '#7f8ea3', explain: 'Extra capital buffer for higher-yield microfinance & MSME risk.' },
+      { id: 'casa', label: 'CASA Deposits', pct: 25, color: 'var(--chart-1)', explain: 'Growing retail savings base, still smaller than mature universal banks.' },
+      { id: 'td', label: 'Term Deposits (FDs)', pct: 53, color: 'var(--chart-2)', explain: 'Pays higher FD interest rates to attract depositors — raises funding cost.' },
+      { id: 'borrow', label: 'Refinance / Bonds', pct: 11, color: 'var(--chart-3)', explain: 'SIDBI/NABARD refinance lines & securitization pools.' },
+      { id: 'equity', label: 'Equity / Net Worth', pct: 11, color: 'var(--chart-5)', explain: 'Extra capital buffer for higher-yield microfinance & MSME risk.' },
     ],
     assets: [
-      { id: 'loans', label: 'High-Yield Advances', pct: 71, color: '#22b573', explain: 'Used vehicles, small MSMEs & affordable housing driving ~5.9% NIM.' },
-      { id: 'slr', label: 'SLR Govt. Bonds', pct: 17, color: '#c99738', explain: 'Regulatory liquidity buffer earning safe sovereign yields.' },
-      { id: 'crr', label: 'CRR & Cash', pct: 5, color: '#58a6c9', explain: 'RBI cash reserves & branch cash.' },
-      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: '#7f8ea3', explain: 'Branches, collection network & tech.' },
+      { id: 'loans', label: 'High-Yield Advances', pct: 71, color: 'var(--chart-1)', explain: 'Used vehicles, small MSMEs & affordable housing driving ~5.9% NIM.' },
+      { id: 'slr', label: 'SLR Govt. Bonds', pct: 17, color: 'var(--chart-3)', explain: 'Regulatory liquidity buffer earning safe sovereign yields.' },
+      { id: 'crr', label: 'CRR & Cash', pct: 5, color: 'var(--chart-2)', explain: 'RBI cash reserves & branch cash.' },
+      { id: 'other', label: 'Fixed & Other Assets', pct: 7, color: 'var(--chart-5)', explain: 'Branches, collection network & tech.' },
     ],
   },
 };
@@ -430,7 +485,7 @@ interface GlobalLinkNode {
   region: string;
   x: number;
   y: number;
-  color: string;
+  kind: FlowKind;
   channel: string;
   domino: [string, string, string, string];
   affected: string;
@@ -440,9 +495,9 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'us-fed',
     region: 'US Fed & Wall St.',
-    x: 98,
-    y: 92,
-    color: '#d96b52',
+    x: 102,
+    y: 84,
+    kind: 'risk',
     channel: 'USD Rates & FII Flows',
     domino: [
       'US Fed holds rates high',
@@ -455,9 +510,9 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'europe',
     region: 'ECB / Europe',
-    x: 295,
-    y: 66,
-    color: '#58a6c9',
+    x: 300,
+    y: 60,
+    kind: 'credit',
     channel: 'Trade & Bank Contagion',
     domino: [
       'EU slowdown or bank stress',
@@ -470,9 +525,9 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'gulf',
     region: 'Gulf & Energy',
-    x: 365,
-    y: 196,
-    color: '#c99738',
+    x: 315,
+    y: 215,
+    kind: 'policy',
     channel: 'Crude Oil & Remittances',
     domino: [
       'Crude spike or shipping shock',
@@ -485,9 +540,9 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'global-bonds',
     region: 'Global Bond Funds',
-    x: 138,
-    y: 238,
-    color: '#22b573',
+    x: 112,
+    y: 230,
+    kind: 'money',
     channel: 'G-Sec Index Inflows',
     domino: [
       'India included in bond indices',
@@ -499,11 +554,12 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   },
 ];
 
-/** Interactive SVG Global-to-India Financial Dependency Map. */
+/** Interactive Directional Global-to-India Financial Dependency Map. */
 export function GlobalFinancialLinkMap() {
   const [selectedId, setSelectedId] = useState<string>(GLOBAL_NODES[0].id);
+  const { markerId, markerUrl } = useFlowMarkerIds();
   const active = GLOBAL_NODES.find((g) => g.id === selectedId) ?? GLOBAL_NODES[0];
-  const india = { x: 525, y: 158 };
+  const india = { x: 545, y: 148 };
 
   return (
     <div className="gi-panel">
@@ -514,33 +570,49 @@ export function GlobalFinancialLinkMap() {
             How Global Shocks Travel to Indian Banks
           </h3>
         </div>
-        <span className="vs-badge">{active.channel}</span>
+        <FlowLegend kinds={['money', 'credit', 'policy', 'risk']} />
       </div>
 
-      <svg viewBox="0 0 640 285" className="bk-eco-svg" role="img" aria-label="Global financial dependency map connecting to Indian banking">
+      <svg viewBox="0 0 650 285" className="bk-eco-svg" role="img" aria-label="Directional global financial dependency map connecting to Indian banking">
+        <FlowArrowDefs markerId={markerId} />
+
         {GLOBAL_NODES.map((n) => {
           const isLit = n.id === selectedId;
-          const midX = (n.x + india.x) / 2;
-          const midY = Math.min(n.y, india.y) - 36;
+          const meta = FLOW_TYPES[n.kind];
+          const { d, labelX, labelY } = buildCurvedFlowPath(n.x + 70, n.y, india.x - 48, india.y, -28);
+          const pillW = Math.max(88, n.channel.length * 4.8 + 12);
           return (
-            <path
-              key={n.id}
-              d={`M ${n.x} ${n.y} Q ${midX} ${midY} ${india.x} ${india.y}`}
-              className={`bk-eco-edge ${isLit ? 'is-lit' : ''}`}
-              style={isLit ? { stroke: n.color } : undefined}
-            />
+            <g key={n.id} data-edge-id={`${n.id}-to-india`} data-from={n.id} data-to="india" data-flow-kind={n.kind}>
+              <path
+                d={d}
+                stroke={meta.color}
+                strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
+                markerEnd={markerUrl(n.kind)}
+                className={`df-edge-path ${isLit ? 'is-active' : 'is-dim'}`}
+              />
+              {isLit && (
+                <circle r="3.2" fill={meta.color} className="df-pulse-dot">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path={d} />
+                </circle>
+              )}
+              <rect x={labelX - pillW / 2} y={labelY - 8} width={pillW} height={15} rx={5} className="df-edge-pill" style={{ opacity: isLit ? 0.96 : 0.4 }} />
+              <text x={labelX} y={labelY + 3} textAnchor="middle" className={`df-edge-text ${isLit ? '' : 'is-dim'}`}>
+                {n.channel}
+              </text>
+            </g>
           );
         })}
 
         {/* India Hub */}
         <g transform={`translate(${india.x}, ${india.y})`}>
-          <circle r={48} className="bk-svg-node is-center" />
+          <circle r={46} className="bk-svg-node is-center" />
           <text y={-4} textAnchor="middle" className="bk-svg-title is-sm">INDIA</text>
-          <text y={13} textAnchor="middle" className="bk-svg-sub">SCB System</text>
+          <text y={12} textAnchor="middle" className="bk-svg-sub">SCB System</text>
         </g>
 
         {GLOBAL_NODES.map((n) => {
           const isAct = n.id === selectedId;
+          const meta = FLOW_TYPES[n.kind];
           return (
             <g
               key={n.id}
@@ -558,19 +630,19 @@ export function GlobalFinancialLinkMap() {
               className="bk-eco-node-group"
             >
               <rect
-                x={-72}
-                y={-24}
-                width={144}
-                height={48}
+                x={-70}
+                y={-23}
+                width={140}
+                height={46}
                 rx={12}
                 style={{
                   fill: isAct ? 'var(--bg-tinted)' : 'var(--bg-surface)',
-                  stroke: isAct ? n.color : 'var(--border-subtle)',
+                  stroke: isAct ? meta.color : 'var(--border-subtle)',
                   strokeWidth: isAct ? 2.5 : 1.25,
                 }}
               />
               <text y={-3} textAnchor="middle" className="bk-svg-title is-sm">{n.region}</text>
-              <text y={13} textAnchor="middle" className="bk-svg-sub">{n.channel}</text>
+              <text y={12} textAnchor="middle" className="bk-svg-sub">{n.channel}</text>
             </g>
           );
         })}

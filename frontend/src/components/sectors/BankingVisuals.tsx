@@ -25,36 +25,36 @@ export function BankMoneyFlowDiagram() {
 
   return (
     <div className="bk-sim-wrap">
-      {/* Animated Pipeline Strip */}
+      {/* Animated Pipeline Strip — explicitly distinguishes CRR (→ RBI) from SLR (→ Govt. Bonds) */}
       <div className="bk-pipe-strip" aria-label="Live money pipeline per ₹100 deposit">
         <div className="bk-pipe-node">
-          <span className="ep-kpi-label">Deposited</span>
+          <span className="ep-kpi-label">In · Deposits</span>
           <strong>₹100.00</strong>
-          <small>Cost {depositRate.toFixed(1)}%</small>
+          <small>Savers → Bank · {depositRate.toFixed(1)}%</small>
         </div>
         <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className="bk-pipe-node">
-          <span className="ep-kpi-label">Locked (CRR + SLR)</span>
-          <strong>₹21.00</strong>
-          <small>₹3 @ 0% · ₹18 @ {slrYield}%</small>
+          <span className="ep-kpi-label">CRR → RBI</span>
+          <strong>₹3.00</strong>
+          <small>Zero interest · Reserve</small>
+        </div>
+        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
+        <div className="bk-pipe-node">
+          <span className="ep-kpi-label">SLR → G-Secs</span>
+          <strong>₹18.00</strong>
+          <small>Govt. bonds · {slrYield}%</small>
         </div>
         <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className="bk-pipe-node is-accent">
-          <span className="ep-kpi-label">Lent Out</span>
+          <span className="ep-kpi-label">Loans → Borrowers</span>
           <strong>₹79.00</strong>
           <small>Earns {lendingRate.toFixed(1)}%</small>
-        </div>
-        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
-        <div className="bk-pipe-node">
-          <span className="ep-kpi-label">Core Spread (NII)</span>
-          <strong>₹{nii.toFixed(2)}</strong>
-          <small>+ ₹{feeIncomePct.toFixed(1)} fees</small>
         </div>
         <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className={`bk-pipe-node ${netBeforeTax >= 1.2 ? 'is-accent' : 'is-risk'}`}>
           <span className="ep-kpi-label">Pre-Tax Profit</span>
           <strong>₹{netBeforeTax.toFixed(2)}</strong>
-          <small>ROA proxy</small>
+          <small>After opex &amp; credit cost</small>
         </div>
       </div>
 
