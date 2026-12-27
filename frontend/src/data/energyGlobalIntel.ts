@@ -44,7 +44,7 @@ export const ENERGY_COMMODITIES: CommodityIntelItem[] = [
     majorSources: 'Russia, Iraq, Saudi Arabia, UAE, US, Nigeria, Brazil.',
     concentration: 'Very High',
     passThrough: 'Partial',
-    priceShockImpact: 'Higher Brent crude raises India’s import bill, weakens the rupee, compresses OMC marketing margins when retail fuel prices stay frozen, and pushes freight costs higher.',
+    priceShockImpact: 'Because India imports 88.7% of its crude oil, every $10 jump in Brent swells the national import bill, weakens the rupee, raises truck freight prices, and squeezes fuel retailers (HPCL, BPCL, IOC) whenever pump prices stay frozen.',
     mostAffected: 'OMCs (HPCL, BPCL, IOC), airlines, paints, tyres, and logistics users.',
   },
   {
@@ -72,7 +72,7 @@ export const ENERGY_COMMODITIES: CommodityIntelItem[] = [
     majorSources: 'Indonesia (thermal), Australia (coking), South Africa, Russia.',
     concentration: 'Moderate',
     passThrough: 'High',
-    priceShockImpact: 'Regulated thermal utilities pass fuel costs through tariffs; steelmakers and non-contracted plants absorb imported coking/thermal coal spikes.',
+    priceShockImpact: 'When coal prices jump, regulated utilities like NTPC pass the bill straight to buyers — protecting their margins. The pain lands on state DISCOMs stuck with slow tariff revisions, steel mills buying imported coking coal, and plants without long-term fuel contracts.',
     mostAffected: 'NTPC, Coal India (benefits on volume), imported-coal plants, steel mills.',
   },
   {
@@ -86,7 +86,7 @@ export const ENERGY_COMMODITIES: CommodityIntelItem[] = [
     majorSources: 'China, Japan, South Korea, Russia (DGTR anti-dumping probe active).',
     concentration: 'Very High',
     passThrough: 'Partial',
-    priceShockImpact: 'Tariffs or anti-dumping duties raise core steel costs and extend transformer lead times unless OEMs carry price-variation clauses (PVC).',
+    priceShockImpact: 'A sudden duty or supply squeeze on CRGO steel hits fixed-price transformer orders directly and stretches delivery times from months to over a year — unless the maker carries a Price Variation Clause (PVC) that adjusts the selling price with metal costs.',
     mostAffected: 'Hitachi Energy, Siemens Energy, Voltamp, Shilchar, TRIL, and substation EPCs.',
   },
   {
@@ -100,7 +100,7 @@ export const ENERGY_COMMODITIES: CommodityIntelItem[] = [
     majorSources: 'China, Vietnam, Thailand, Indonesia.',
     concentration: 'Very High',
     passThrough: 'Partial',
-    priceShockImpact: 'Tighter import deadlines or duties squeeze module assemblers without integrated cell lines, temporarily raising project costs for solar developers.',
+    priceShockImpact: 'When import rules tighten, India’s 230+ GW of panel-assembly lines suddenly compete for just ~49 GW of locally made cells. Integrated players (who make their own cells) win margin share, while pure assemblers get squeezed until new factories come online.',
     mostAffected: 'Waaree, Premier Energies (integrated edge), Tata Power Solar, utility IPPs.',
   },
   {
@@ -114,7 +114,7 @@ export const ENERGY_COMMODITIES: CommodityIntelItem[] = [
     majorSources: 'Chile, Peru, Indonesia, Japan, ASEAN.',
     concentration: 'High',
     passThrough: 'High',
-    priceShockImpact: 'Copper rallies inflate working capital and inventory costs; branded cable/OEM players pass spikes through faster than fixed-price EPC bidders.',
+    priceShockImpact: 'When copper jumps, every spool of cable and transformer winding instantly ties up more working cash. Strong brands (Polycab, KEI, Havells) quickly revise price lists; fixed-price EPC contractors feel the pinch first.',
     mostAffected: 'Polycab, KEI, Havells, RR Kabel, transformer & switchgear OEMs.',
   },
   {
