@@ -77,19 +77,19 @@
 }
 
 .bk-wf-fill.is-pos {
-  background: var(--brand-primary);
+  background: var(--chart-1);
 }
 
 .bk-wf-fill.is-mid {
-  background: #58a6c9;
+  background: var(--chart-2);
 }
 
 .bk-wf-fill.is-warn {
-  background: #c99738;
+  background: var(--chart-3);
 }
 
 .bk-wf-fill.is-neg {
-  background: #d96b52;
+  background: var(--chart-4);
 }
 
 .bk-sim-summary {
@@ -265,11 +265,11 @@
 }
 
 .bk-flow-line.is-gold {
-  stroke: #c99738;
+  stroke: var(--chart-3);
 }
 
 .bk-flow-line.is-blue {
-  stroke: #58a6c9;
+  stroke: var(--chart-2);
 }
 
 .bk-flow-line.is-rev {

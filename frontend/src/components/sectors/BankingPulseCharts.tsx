@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -22,22 +22,8 @@ import {
   SECTOR_CREDIT_EXPOSURE,
   type BankDeepProfile,
 } from '../../data/bankingIntelData';
-
-interface LiveMetricPoint {
-  id: string;
-  label: string;
-  value: number | null;
-  unit: string;
-  data_period: string;
-  source_name: string;
-  status: 'live' | 'curated_fallback' | 'unavailable';
-}
-
-interface BankingLivePayload {
-  fetch_status: 'live' | 'partial' | 'fallback';
-  cached: boolean;
-  metrics: LiveMetricPoint[];
-}
+import { useAsyncData } from '../../hooks/useAsyncData';
+import { fetchBankingLiveMetrics } from '../../services/bankingApi';
 
 type PulseTab = 'asset-quality' | 'credit-deposit' | 'rates' | 'profitability';
 
@@ -51,26 +37,10 @@ const PULSE_TABS: { id: PulseTab; label: string }[] = [
 /** Historical Banking Pulse dashboard + live cached World Bank macro strip. */
 export function BankingPulseDashboard() {
   const [tab, setTab] = useState<PulseTab>('asset-quality');
-  const [liveData, setLiveData] = useState<BankingLivePayload | null>(null);
-  const [liveLoading, setLiveLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/sectors/banking-finance/live-metrics')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: BankingLivePayload | null) => {
-        if (active) setLiveData(json);
-      })
-      .catch(() => {
-        if (active) setLiveData(null);
-      })
-      .finally(() => {
-        if (active) setLiveLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: liveData, loading: liveLoading } = useAsyncData(
+    (signal) => fetchBankingLiveMetrics(signal),
+    [],
+  );
 
   return (
     <div className="bk-pulse-wrap">
@@ -105,40 +75,40 @@ export function BankingPulseDashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                 <XAxis dataKey="period" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
                 <YAxis unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
-                <Tooltip contentStyle={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', borderRadius: 10 }} />
+                <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
                 <Legend />
-                <Area type="monotone" dataKey="gnpa" name="GNPA (%)" stroke="#d96b52" fill="#d96b52" fillOpacity={0.2} strokeWidth={2.5} />
-                <Area type="monotone" dataKey="nnpa" name="NNPA (%)" stroke="#22b573" fill="#22b573" fillOpacity={0.18} strokeWidth={2.5} />
+                <Area type="monotone" dataKey="gnpa" name="GNPA (%)" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.2} strokeWidth={2.5} />
+                <Area type="monotone" dataKey="nnpa" name="NNPA (%)" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.18} strokeWidth={2.5} />
               </AreaChart>
             ) : tab === 'credit-deposit' ? (
               <BarChart data={SCB_HISTORICAL_TREND} margin={{ top: 10, right: 18, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                 <XAxis dataKey="period" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
                 <YAxis unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
-                <Tooltip contentStyle={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', borderRadius: 10 }} />
+                <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
                 <Legend />
-                <Bar dataKey="creditGrowth" name="Credit Growth YoY (%)" fill="var(--brand-primary)" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="depositGrowth" name="Deposit Growth YoY (%)" fill="#c99738" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="creditGrowth" name="Credit Growth YoY (%)" fill="var(--chart-1)" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="depositGrowth" name="Deposit Growth YoY (%)" fill="var(--chart-3)" radius={[5, 5, 0, 0]} />
               </BarChart>
             ) : tab === 'rates' ? (
               <LineChart data={REPO_AND_GSEC_HISTORY} margin={{ top: 10, right: 18, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                 <XAxis dataKey="period" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
                 <YAxis domain={[3.5, 8]} unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
-                <Tooltip contentStyle={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', borderRadius: 10 }} />
+                <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
                 <Legend />
-                <Line type="monotone" dataKey="repoRate" name="RBI Repo Rate (%)" stroke="var(--brand-primary)" strokeWidth={3} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="gsec10y" name="10Y G-Sec Yield (%)" stroke="#c99738" strokeWidth={2.5} strokeDasharray="5 4" dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="repoRate" name="RBI Repo Rate (%)" stroke="var(--chart-1)" strokeWidth={3} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="gsec10y" name="10Y G-Sec Yield (%)" stroke="var(--chart-3)" strokeWidth={2.5} strokeDasharray="5 4" dot={{ r: 4 }} />
               </LineChart>
             ) : (
               <LineChart data={SCB_HISTORICAL_TREND} margin={{ top: 10, right: 18, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                 <XAxis dataKey="period" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
                 <YAxis unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
-                <Tooltip contentStyle={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', borderRadius: 10 }} />
+                <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
                 <Legend />
-                <Line type="monotone" dataKey="roe" name="System ROE (%)" stroke="var(--brand-primary)" strokeWidth={2.8} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="roa" name="System ROA (%)" stroke="#58a6c9" strokeWidth={2.5} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="roe" name="System ROE (%)" stroke="var(--chart-1)" strokeWidth={2.8} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="roa" name="System ROA (%)" stroke="var(--chart-2)" strokeWidth={2.5} dot={{ r: 4 }} />
               </LineChart>
             )}
           </ResponsiveContainer>
@@ -201,10 +171,10 @@ export function CreditExposureExplorer() {
   const active = SECTOR_CREDIT_EXPOSURE.find((s) => s.id === selectedId) ?? SECTOR_CREDIT_EXPOSURE[0];
 
   const tierColor = (tier: string) => {
-    if (tier === 'Low') return '#22b573';
-    if (tier === 'Moderate') return '#58a6c9';
-    if (tier === 'Cyclical') return '#c99738';
-    return '#d96b52';
+    if (tier === 'Low') return 'var(--chart-1)';
+    if (tier === 'Moderate') return 'var(--chart-2)';
+    if (tier === 'Cyclical') return 'var(--chart-3)';
+    return 'var(--chart-4)';
   };
 
   return (
@@ -371,7 +341,7 @@ export function BankComparisonStudio() {
                 {visibleBanks.map((b) => (
                   <Cell
                     key={b.id}
-                    fill={metric === 'gnpa' ? '#d96b52' : b.category === 'Large Private' ? 'var(--brand-primary)' : b.category === 'PSB' ? '#58a6c9' : '#c99738'}
+                    fill={metric === 'gnpa' ? 'var(--chart-4)' : b.category === 'Large Private' ? 'var(--chart-1)' : b.category === 'PSB' ? 'var(--chart-2)' : 'var(--chart-3)'}
                     fillOpacity={b.id === activeBank.id ? 1 : 0.6}
                   />
                 ))}

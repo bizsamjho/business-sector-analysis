@@ -66,6 +66,16 @@ html[data-theme='dark'] {
   --claim-unavail-text: #9faaa4;
   --claim-unavail-border: #2c342f;
 
+  /* Semantic chart & interactive diagram series tokens (dark) */
+  --chart-1: #22b573;
+  --chart-2: #58a6c9;
+  --chart-3: #c99738;
+  --chart-4: #d96b52;
+  --chart-5: #7f8ea3;
+  --tooltip-bg: #181e1b;
+  --tooltip-border: #313d36;
+  --hover-ring: rgba(34, 181, 115, 0.28);
+
   --header-height: 60px;
   --sidebar-width: 248px;
   --sidebar-collapsed-width: 68px;
@@ -134,9 +144,70 @@ html[data-theme='light'] {
   --claim-unavail-text: #454b47;
   --claim-unavail-border: #cdcbc1;
 
+  /* Semantic chart & interactive diagram series tokens (light — WCAG tuned) */
+  --chart-1: #166a48;
+  --chart-2: #246a8c;
+  --chart-3: #9a6914;
+  --chart-4: #b53d2a;
+  --chart-5: #516072;
+  --tooltip-bg: #ffffff;
+  --tooltip-border: #c4c7bc;
+  --hover-ring: rgba(19, 60, 46, 0.18);
+
   --shadow-xs: 0 1px 2px rgba(19, 60, 46, 0.04);
   --shadow-sm: 0 6px 20px rgba(19, 60, 46, 0.06);
   --shadow-md: 0 18px 44px rgba(19, 60, 46, 0.1);
+}
+
+/* Global light-theme header, elevated tooltip, and reliable hover states */
+html[data-theme='light'] .site-header,
+html[data-theme='light'] .ix-explorer-bar,
+html[data-theme='light'] .explorer-tabs-bar,
+html[data-theme='light'] .company-sticky-nav {
+  background: rgba(247, 247, 244, 0.94);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme='light'] .gi-panel,
+html[data-theme='light'] .ep-kpi-card,
+html[data-theme='light'] .ep-ecosystem-canvas,
+html[data-theme='light'] .bk-hero-svg-wrap {
+  box-shadow: var(--shadow-xs);
+}
+
+/* Unified interactive hover, focus-visible & non-shifting feedback */
+.gi-pill {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.gi-pill:hover:not(.is-active):not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.gi-pill:focus-visible,
+.bk-bank-chip:focus-visible,
+.bk-bs-block:focus-visible,
+.ep-kpi-card:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Ensure tooltips & popovers stay interactive and never trap clicks */
+.recharts-tooltip-wrapper {
+  z-index: 40;
+  pointer-events: none;
+}
+
+.gi-panel,
+.ep-kpi-card,
+.bk-impact-cell {
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.gi-panel:hover {
+  border-color: var(--border-strong);
 }
 
 /* Override light-hardcoded utility surfaces from earlier CSS layers */

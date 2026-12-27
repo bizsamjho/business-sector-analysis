@@ -8,7 +8,15 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import banking_live, companies, energy_live, glossary, health, sectors
+from app.api.routes import (
+    banking_live,
+    companies,
+    energy_live,
+    glossary,
+    health,
+    sector_content,
+    sectors,
+)
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
@@ -73,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(energy_live.router)
     application.include_router(banking_live.router)
+    application.include_router(sector_content.router)
     application.include_router(sectors.router)
     application.include_router(glossary.router)
     application.include_router(companies.router)

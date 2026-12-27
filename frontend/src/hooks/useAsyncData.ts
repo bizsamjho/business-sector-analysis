@@ -7,11 +7,18 @@ interface AsyncState<T> {
   reload: () => void;
 }
 
+interface UseAsyncDataOptions {
+  /** Retain previous data while refetching to prevent UI flicker on filter/tab changes. */
+  keepPreviousData?: boolean;
+}
+
 /** Manages async data fetching with stale-state reset, AbortController cleanup, and retry. */
 export function useAsyncData<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
   deps: readonly unknown[],
+  options: UseAsyncDataOptions = {},
 ): AsyncState<T> {
+  const { keepPreviousData = false } = options;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -25,6 +32,9 @@ export function useAsyncData<T>(
     const controller = new AbortController();
     setLoading(true);
     setError(null);
+    if (!keepPreviousData) {
+      setData(null);
+    }
 
     fetcher(controller.signal)
       .then((result) => {

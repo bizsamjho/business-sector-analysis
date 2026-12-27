@@ -1,4 +1,4 @@
-/** Centralized HTTP client with request timeout, typed errors, and lightweight GET caching. */
+/** Centralized HTTP client with timeout, typed errors, in-flight deduplication, caching, and retry. */
 
 export class ApiError extends Error {
   status: number;
@@ -17,27 +17,34 @@ interface CacheEntry {
   expiresAt: number;
 }
 
+export interface ApiGetOptions {
+  signal?: AbortSignal;
+  cacheTtlMs?: number;
+  skipCache?: boolean;
+  /** Number of automatic retries on transient network or 5xx errors (default: 0). */
+  retries?: number;
+}
+
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_CACHE_TTL_MS = 60_000;
 const responseCache = new Map<string, CacheEntry>();
+const inflightRequests = new Map<string, Promise<unknown>>();
 
 export function clearApiCache(): void {
   responseCache.clear();
+  inflightRequests.clear();
 }
 
-export async function apiGet<T>(
-  path: string,
-  options: { signal?: AbortSignal; cacheTtlMs?: number; skipCache?: boolean } = {},
-): Promise<T> {
-  const { signal, cacheTtlMs = DEFAULT_CACHE_TTL_MS, skipCache = false } = options;
-
-  if (!skipCache) {
-    const cached = responseCache.get(path);
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.data as T;
+/** Invalidate cached GET responses matching a URL path prefix. */
+export function invalidateApiCache(pathPrefix: string): void {
+  for (const key of responseCache.keys()) {
+    if (key.startsWith(pathPrefix)) {
+      responseCache.delete(key);
     }
   }
+}
 
+async function fetchJsonWithTimeout<T>(path: string, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
@@ -67,11 +74,7 @@ export async function apiGet<T>(
       throw new ApiError(message, response.status, code);
     }
 
-    const data = (await response.json()) as T;
-    if (cacheTtlMs > 0 && !skipCache) {
-      responseCache.set(path, { data, expiresAt: Date.now() + cacheTtlMs });
-    }
-    return data;
+    return (await response.json()) as T;
   } catch (error) {
     if (error instanceof ApiError) {
       throw error;
@@ -88,4 +91,58 @@ export async function apiGet<T>(
     clearTimeout(timeoutId);
     signal?.removeEventListener('abort', forwardAbort);
   }
+}
+
+export async function apiGet<T>(path: string, options: ApiGetOptions = {}): Promise<T> {
+  const {
+    signal,
+    cacheTtlMs = DEFAULT_CACHE_TTL_MS,
+    skipCache = false,
+    retries = 0,
+  } = options;
+
+  if (!skipCache) {
+    const cached = responseCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const existing = inflightRequests.get(path);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+  }
+
+  const execute = async (): Promise<T> => {
+    let lastError: unknown;
+    try {
+      for (let attempt = 0; attempt <= retries; attempt += 1) {
+        try {
+          const data = await fetchJsonWithTimeout<T>(path, signal);
+          if (cacheTtlMs > 0 && !skipCache) {
+            responseCache.set(path, { data, expiresAt: Date.now() + cacheTtlMs });
+          }
+          return data;
+        } catch (error) {
+          lastError = error;
+          const isAbort = error instanceof DOMException && error.name === 'AbortError';
+          const isRetryable =
+            error instanceof ApiError && (error.status === 0 || error.status >= 500);
+          if (isAbort || !isRetryable || attempt === retries) {
+            throw error;
+          }
+        }
+      }
+      throw lastError;
+    } finally {
+      if (!skipCache) {
+        inflightRequests.delete(path);
+      }
+    }
+  };
+
+  const promise = execute();
+  if (!skipCache) {
+    inflightRequests.set(path, promise);
+  }
+  return promise;
 }

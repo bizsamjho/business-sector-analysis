@@ -19,7 +19,7 @@ class SectorRecord(TimestampMixin, Base):
     )
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    slug: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(100), nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     tagline: Mapped[str] = mapped_column(String(300), nullable=False, default="")
     summary: Mapped[str] = mapped_column(Text, nullable=False)
@@ -71,7 +71,7 @@ class GlossaryTermRecord(TimestampMixin, Base):
     )
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    slug: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(100), nullable=False)
     term: Mapped[str] = mapped_column(String(160), nullable=False)
     short_label: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     category: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -81,3 +81,70 @@ class GlossaryTermRecord(TimestampMixin, Base):
     example: Mapped[str] = mapped_column(Text, nullable=False, default="")
     formula: Mapped[str | None] = mapped_column(String(250), nullable=True)
     related_sectors: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+
+
+class SectorMetricRecord(TimestampMixin, Base):
+    """Auditable sector KPI or time-series metric with explicit provenance."""
+
+    __tablename__ = "sector_metrics"
+    __table_args__ = (
+        UniqueConstraint(
+            "sector_slug", "metric_key", "reporting_period", name="uq_sector_metric_period"
+        ),
+        Index("ix_sector_metrics_sector_group", "sector_slug", "metric_group"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    sector_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    metric_group: Mapped[str] = mapped_column(String(80), nullable=False)
+    metric_key: Mapped[str] = mapped_column(String(100), nullable=False)
+    label: Mapped[str] = mapped_column(String(200), nullable=False)
+    value_numeric: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    unit: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    reporting_period: Mapped[str] = mapped_column(String(64), nullable=False)
+    data_classification: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="official_historical"
+    )
+    source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+    source_url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    verified_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+
+class SectorTimelineEventRecord(TimestampMixin, Base):
+    """Policy, corporate, commodity, or macro milestone linked to a sector."""
+
+    __tablename__ = "sector_timeline_events"
+    __table_args__ = (Index("ix_sector_timeline_sector_slug", "sector_slug"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    sector_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    event_date_label: Mapped[str] = mapped_column(String(64), nullable=False)
+    category: Mapped[str] = mapped_column(String(48), nullable=False, default="Policy")
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    affected_segments: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class SectorEntityProfileRecord(TimestampMixin, Base):
+    """Structured company/bank profile stored centrally for reusable comparison views."""
+
+    __tablename__ = "sector_entity_profiles"
+    __table_args__ = (
+        UniqueConstraint("sector_slug", "entity_slug", name="uq_sector_entity_slug"),
+        Index("ix_sector_entities_sector_category", "sector_slug", "category"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    sector_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    entity_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    ticker: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    category: Mapped[str] = mapped_column(String(80), nullable=False, default="")
+    reporting_period: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    reporting_basis: Mapped[str] = mapped_column(String(80), nullable=False, default="Standalone")
+    source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+    verified_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    profile_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
