@@ -25,35 +25,31 @@ export function BankMoneyFlowDiagram() {
 
   return (
     <div className="bk-sim-wrap">
-      {/* Animated Pipeline Strip — explicitly distinguishes CRR (→ RBI) from SLR (→ Govt. Bonds) */}
+      {/* Clean Connected Process Strip (subtle dividers, zero arrow spam, tabular-nums prevent shifts) */}
       <div className="bk-pipe-strip" aria-label="Live money pipeline per ₹100 deposit">
         <div className="bk-pipe-node">
-          <span className="ep-kpi-label">In · Deposits</span>
-          <strong>₹100.00</strong>
+          <span className="ep-kpi-label">01 · Deposits</span>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>₹100.00</strong>
           <small>Savers → Bank · {depositRate.toFixed(1)}%</small>
         </div>
-        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className="bk-pipe-node">
-          <span className="ep-kpi-label">CRR → RBI</span>
-          <strong>₹3.00</strong>
+          <span className="ep-kpi-label">02 · CRR (RBI)</span>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>₹3.00</strong>
           <small>Zero interest · Reserve</small>
         </div>
-        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className="bk-pipe-node">
-          <span className="ep-kpi-label">SLR → G-Secs</span>
-          <strong>₹18.00</strong>
+          <span className="ep-kpi-label">03 · SLR (G-Secs)</span>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>₹18.00</strong>
           <small>Govt. bonds · {slrYield}%</small>
         </div>
-        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className="bk-pipe-node is-accent">
-          <span className="ep-kpi-label">Loans → Borrowers</span>
-          <strong>₹79.00</strong>
+          <span className="ep-kpi-label">04 · Lending Pool</span>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>₹79.00</strong>
           <small>Earns {lendingRate.toFixed(1)}%</small>
         </div>
-        <ChevronRight className="gi-domino-arrow" size={16} aria-hidden="true" />
         <div className={`bk-pipe-node ${netBeforeTax >= 1.2 ? 'is-accent' : 'is-risk'}`}>
-          <span className="ep-kpi-label">Pre-Tax Profit</span>
-          <strong>₹{netBeforeTax.toFixed(2)}</strong>
+          <span className="ep-kpi-label">05 · Pre-Tax Profit</span>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>₹{netBeforeTax.toFixed(2)}</strong>
           <small>After opex &amp; credit cost</small>
         </div>
       </div>
@@ -281,8 +277,9 @@ export function NpaLifecycleFlow() {
 
   return (
     <div className="ep-ecosystem-canvas">
-      <div className="ep-canvas-topbar">
-        <span className="ep-canvas-badge">Asset Quality Lifecycle · Click any stage or simulate NPA stress</span>
+      <div className="ep-canvas-topbar" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <span className="ep-canvas-badge">Stages 01–03: Loan Classification</span>
+        <span className="ep-canvas-badge">Stages 04–05: Bank Action &amp; Recovery</span>
       </div>
       <div className="gi-domino-row">
         {NPA_STAGES.map((stage) => {

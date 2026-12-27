@@ -86,28 +86,31 @@ export function FlowArrowDefs({ markerId }: { markerId: (kind: FlowKind) => stri
   );
 }
 
-/** Reusable legend combining color, line pattern, and arrowhead meaning (never color alone). */
+/** Reusable legend combining color, line pattern, and optional arrowhead meaning. */
 export function FlowLegend({ kinds }: { kinds?: FlowKind[] }) {
   const list = kinds ? kinds.map((k) => FLOW_TYPES[k]) : Object.values(FLOW_TYPES);
   return (
     <div className="df-legend" role="list" aria-label="Flow arrow legend">
-      {list.map((meta) => (
-        <span key={meta.kind} className="df-legend-item" role="listitem" title={meta.desc}>
-          <svg width="32" height="10" viewBox="0 0 32 10" aria-hidden="true">
-            <line
-              x1="1"
-              y1="5"
-              x2="24"
-              y2="5"
-              stroke={meta.color}
-              strokeWidth="2"
-              strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
-            />
-            <path d="M 22 1.5 L 30 5 L 22 8.5 z" fill={meta.color} />
-          </svg>
-          <span>{meta.label}</span>
-        </span>
-      ))}
+      {list.map((meta) => {
+        const isDotted = meta.kind === 'support' || meta.kind === 'risk';
+        return (
+          <span key={meta.kind} className="df-legend-item" role="listitem" title={meta.desc}>
+            <svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true">
+              <line
+                x1="1"
+                y1="5"
+                x2={isDotted ? '26' : '21'}
+                y2="5"
+                stroke={meta.color}
+                strokeWidth="1.6"
+                strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
+              />
+              {!isDotted && <path d="M 19 2 L 26 5 L 19 8 z" fill={meta.color} />}
+            </svg>
+            <span>{meta.label}</span>
+          </span>
+        );
+      })}
     </div>
   );
 }

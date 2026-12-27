@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react';
 import {
-  buildCurvedFlowPath,
   FLOW_TYPES,
   FlowArrowDefs,
   FlowLegend,
@@ -11,68 +10,60 @@ import {
 } from '../visualizations/DirectionalFlow';
 import '../../styles/directionalFlow.css';
 
-/** Crisp animated SVG visual for the Banking & Finance editorial hero. */
+/** Clean editorial SVG visual for the Banking & Finance hero (zero overlapping text). */
 export function BankingHeroVisual() {
   const { markerId, markerUrl } = useFlowMarkerIds();
-  const arcs: { d: string; kind: FlowKind; label: string; lx: number; ly: number }[] = [
-    { ...buildCurvedFlowPath(122, 146, 184, 146, -26), kind: 'money', label: 'Deposits', lx: 153, ly: 118 },
-    { ...buildCurvedFlowPath(184, 174, 122, 174, -26), kind: 'credit', label: 'Loans', lx: 153, ly: 204 },
-    { ...buildCurvedFlowPath(296, 146, 358, 146, -26), kind: 'credit', label: 'Credit', lx: 327, ly: 118 },
-    { ...buildCurvedFlowPath(358, 174, 296, 174, -26), kind: 'money', label: 'EMIs', lx: 327, ly: 204 },
-    { ...buildCurvedFlowPath(240, 66, 240, 120, 0), kind: 'policy', label: 'Repo 6%', lx: 274, ly: 96 },
-    { ...buildCurvedFlowPath(240, 200, 240, 254, 0), kind: 'support', label: 'CRR/SLR', lx: 274, ly: 230 },
-  ];
-
   return (
     <div className="bk-hero-svg-wrap" aria-hidden="true">
-      <svg viewBox="0 0 480 320" className="bk-hero-svg" role="presentation">
+      <svg viewBox="0 0 500 280" className="bk-hero-svg" role="presentation">
         <FlowArrowDefs markerId={markerId} />
 
-        {arcs.map((a) => {
-          const meta = FLOW_TYPES[a.kind];
-          return (
-            <g key={a.label}>
-              <path
-                d={a.d}
-                stroke={meta.color}
-                strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
-                markerEnd={markerUrl(a.kind)}
-                className="df-edge-path is-active"
-              />
-              <circle r="3" fill={meta.color} className="df-pulse-dot">
-                <animateMotion dur="2.6s" repeatCount="indefinite" path={a.d} />
-              </circle>
-              <text x={a.lx} y={a.ly} textAnchor="middle" className="df-edge-text">
-                {a.label}
-              </text>
-            </g>
-          );
-        })}
+        {/* RBI → Banks (vertical policy link, solid) */}
+        <line x1="250" y1="68" x2="250" y2="106" stroke="var(--chart-3)" strokeWidth="1.6" strokeDasharray="6 4" />
+        <rect x="210" y="79" width="80" height="15" rx="4" className="df-edge-pill" />
+        <text x="250" y="89.5" textAnchor="middle" className="df-edge-text">Repo 6.00%</text>
 
-        {/* Center Bank Vault */}
-        <rect x="184" y="122" width="112" height="76" rx="16" className="bk-svg-node is-center" />
-        <text x="240" y="155" textAnchor="middle" className="bk-svg-title">BANKS</text>
-        <text x="240" y="176" textAnchor="middle" className="bk-svg-sub">Spread Engine</text>
+        {/* Banks → Buffers (vertical dotted reserve link) */}
+        <line x1="250" y1="174" x2="250" y2="212" stroke="var(--chart-5)" strokeWidth="1.5" strokeDasharray="3 4" />
+        <rect x="200" y="185" width="100" height="15" rx="4" className="df-edge-pill" />
+        <text x="250" y="195.5" textAnchor="middle" className="df-edge-text">CRR 3% · SLR 18%</text>
 
-        {/* Top: RBI */}
-        <rect x="188" y="18" width="104" height="46" rx="12" className="bk-svg-node" />
-        <text x="240" y="38" textAnchor="middle" className="bk-svg-title is-sm">RBI</text>
-        <text x="240" y="53" textAnchor="middle" className="bk-svg-sub">Policy Authority</text>
+        {/* Households ↔ Banks (2 clean parallel horizontal lines) */}
+        <line x1="126" y1="128" x2="188" y2="128" stroke="var(--chart-1)" strokeWidth="1.8" markerEnd={markerUrl('money')} />
+        <text x="157" y="121" textAnchor="middle" className="df-edge-text">Deposits</text>
+        <line x1="188" y1="154" x2="126" y2="154" stroke="var(--chart-2)" strokeWidth="1.6" strokeDasharray="6 3" markerEnd={markerUrl('credit')} />
+        <text x="157" y="168" textAnchor="middle" className="df-edge-text">Loans</text>
 
-        {/* Left: Savers */}
-        <rect x="14" y="132" width="108" height="56" rx="12" className="bk-svg-node" />
-        <text x="68" y="157" textAnchor="middle" className="bk-svg-title is-sm">HOUSEHOLDS</text>
-        <text x="68" y="174" textAnchor="middle" className="bk-svg-sub">Savers &amp; Retail</text>
+        {/* Banks ↔ Businesses (2 clean parallel horizontal lines) */}
+        <line x1="312" y1="128" x2="374" y2="128" stroke="var(--chart-2)" strokeWidth="1.8" strokeDasharray="6 3" markerEnd={markerUrl('credit')} />
+        <text x="343" y="121" textAnchor="middle" className="df-edge-text">Credit</text>
+        <line x1="374" y1="154" x2="312" y2="154" stroke="var(--chart-1)" strokeWidth="1.6" markerEnd={markerUrl('money')} />
+        <text x="343" y="168" textAnchor="middle" className="df-edge-text">EMIs</text>
 
-        {/* Right: Borrowers */}
-        <rect x="358" y="132" width="108" height="56" rx="12" className="bk-svg-node" />
-        <text x="412" y="157" textAnchor="middle" className="bk-svg-title is-sm">BUSINESSES</text>
-        <text x="412" y="174" textAnchor="middle" className="bk-svg-sub">MSME &amp; Corp.</text>
+        {/* Center */}
+        <rect x="190" y="108" width="120" height="64" rx="14" className="bk-svg-node is-center" />
+        <text x="250" y="137" textAnchor="middle" className="bk-svg-title">BANKS</text>
+        <text x="250" y="155" textAnchor="middle" className="bk-svg-sub">Spread Engine</text>
 
-        {/* Bottom: Buffers */}
-        <rect x="168" y="256" width="144" height="46" rx="12" className="bk-svg-node" />
-        <text x="240" y="276" textAnchor="middle" className="bk-svg-title is-sm">CRR 3% · SLR 18%</text>
-        <text x="240" y="292" textAnchor="middle" className="bk-svg-sub">RBI Cash · Govt. G-Sec</text>
+        {/* Top */}
+        <rect x="194" y="20" width="112" height="46" rx="11" className="bk-svg-node" />
+        <text x="250" y="40" textAnchor="middle" className="bk-svg-title is-sm">RBI</text>
+        <text x="250" y="55" textAnchor="middle" className="bk-svg-sub">Central Bank</text>
+
+        {/* Left */}
+        <rect x="14" y="112" width="110" height="58" rx="11" className="bk-svg-node" />
+        <text x="69" y="138" textAnchor="middle" className="bk-svg-title is-sm">HOUSEHOLDS</text>
+        <text x="69" y="154" textAnchor="middle" className="bk-svg-sub">Savers &amp; Retail</text>
+
+        {/* Right */}
+        <rect x="376" y="112" width="110" height="58" rx="11" className="bk-svg-node" />
+        <text x="431" y="138" textAnchor="middle" className="bk-svg-title is-sm">BUSINESSES</text>
+        <text x="431" y="154" textAnchor="middle" className="bk-svg-sub">MSME &amp; Corp.</text>
+
+        {/* Bottom */}
+        <rect x="176" y="214" width="148" height="46" rx="11" className="bk-svg-node" />
+        <text x="250" y="234" textAnchor="middle" className="bk-svg-title is-sm">Reserves &amp; G-Secs</text>
+        <text x="250" y="249" textAnchor="middle" className="bk-svg-sub">RBI Cash · Govt. Bonds</text>
       </svg>
     </div>
   );
@@ -84,66 +75,67 @@ interface EcoNode {
   sub: string;
   x: number;
   y: number;
+  w: number;
+  h: number;
   color: string;
   role: string;
 }
 
-interface DirectionalEcoEdge {
+interface CleanEcoEdge {
   id: string;
   from: string;
   to: string;
   label: string;
   kind: FlowKind;
-  curve: number;
+  hasArrow: boolean;
+  path: string;
+  lx: number;
+  ly: number;
   detail: string;
 }
 
 const ECO_NODES: EcoNode[] = [
-  { id: 'rbi', label: 'RBI', sub: 'Central Bank', x: 350, y: 50, color: 'var(--chart-3)', role: 'Sets the cost of money (6.00% Repo, Dec 2026) and supervises bank health.' },
-  { id: 'banks', label: 'Commercial Banks', sub: 'PSB · Private · SFB', x: 350, y: 185, color: 'var(--chart-1)', role: 'Intermediaries earning the net interest spread between savers and borrowers.' },
-  { id: 'households', label: 'Households', sub: 'Savers & Retail', x: 88, y: 185, color: 'var(--chart-2)', role: 'Primary source of sticky low-cost deposits and steady retail mortgage demand.' },
-  { id: 'nbfcs', label: 'NBFCs', sub: 'Shadow Lenders', x: 608, y: 100, color: 'var(--chart-3)', role: 'Cannot accept CASA deposits; extend specialized loans where banks move slower.' },
-  { id: 'businesses', label: 'Businesses', sub: 'MSME · Corporate', x: 608, y: 264, color: 'var(--chart-4)', role: 'Drive working-capital & capex credit — and large-ticket NPA risk in downturns.' },
-  { id: 'govt', label: 'Govt. & Rails', sub: 'MoF · DICGC · NPCI', x: 350, y: 326, color: 'var(--chart-5)', role: 'Borrows via SLR G-Secs and provides ₹5L deposit insurance & payment rails.' },
+  { id: 'rbi', label: 'RBI', sub: 'Central Bank', x: 350, y: 42, w: 150, h: 50, color: 'var(--chart-3)', role: 'Sets the cost of money (6.00% Repo, Dec 2026) and supervises bank health.' },
+  { id: 'households', label: 'Households', sub: 'Savers & Retail', x: 96, y: 184, w: 148, h: 54, color: 'var(--chart-2)', role: 'Primary source of sticky low-cost deposits and retail mortgage demand.' },
+  { id: 'banks', label: 'Commercial Banks', sub: 'PSB · Private · SFB', x: 350, y: 184, w: 162, h: 60, color: 'var(--chart-1)', role: 'Core intermediaries earning the net interest spread between savers and borrowers.' },
+  { id: 'businesses', label: 'Businesses', sub: 'MSME & Corp.', x: 604, y: 184, w: 148, h: 54, color: 'var(--chart-4)', role: 'Drive working-capital & capex credit — and large-ticket NPA risk in downturns.' },
+  { id: 'nbfcs', label: 'NBFCs', sub: 'Shadow Lenders', x: 604, y: 318, w: 148, h: 50, color: 'var(--chart-3)', role: 'Cannot accept CASA deposits; extend auto, gold & niche loans using wholesale funding.' },
+  { id: 'govt', label: 'Govt. & Rails', sub: 'MoF · DICGC · NPCI', x: 350, y: 318, w: 158, h: 50, color: 'var(--chart-5)', role: 'Borrows via SLR G-Secs and provides ₹5L deposit insurance & payment rails.' },
 ];
 
 /**
- * Distinct one-way edges — every two-way relationship uses two separate curved
- * arrows so users never have to guess what moves in each direction.
+ * Hand-routed orthogonal & parallel edges placed strictly in open whitespace —
+ * zero crossing through nodes, zero spider-web clutter, minimal arrowheads.
  */
-const ECO_EDGES: DirectionalEcoEdge[] = [
-  { id: 'rbi-to-banks', from: 'rbi', to: 'banks', label: 'Repo · Rules', kind: 'policy', curve: -34, detail: 'Policy-rate signals, regulation, and liquidity framework.' },
-  { id: 'banks-to-rbi', from: 'banks', to: 'rbi', label: 'CRR 3% · Reports', kind: 'support', curve: -34, detail: 'Zero-interest CRR reserves and regulatory compliance filings.' },
-  { id: 'hh-to-banks', from: 'households', to: 'banks', label: 'Deposits (CASA/FD)', kind: 'money', curve: -36, detail: 'Household savings, current accounts, and fixed deposits.' },
-  { id: 'banks-to-hh', from: 'banks', to: 'households', label: 'Retail Loans · Int.', kind: 'credit', curve: -36, detail: 'Home/auto/personal loans, deposit interest, and banking services.' },
-  { id: 'banks-to-biz', from: 'banks', to: 'businesses', label: 'WC & Capex Loans', kind: 'credit', curve: -32, detail: 'Working-capital loans, project financing, and trade LCs.' },
-  { id: 'biz-to-banks', from: 'businesses', to: 'banks', label: 'EMIs · Interest · Fees', kind: 'money', curve: -32, detail: 'Loan repayments, interest payouts, and treasury/FX fees.' },
-  { id: 'banks-to-nbfc', from: 'banks', to: 'nbfcs', label: 'Wholesale Funding', kind: 'credit', curve: -18, detail: 'Term loans, corporate bonds, and co-lending lines to NBFCs.' },
-  { id: 'nbfc-to-hh', from: 'nbfcs', to: 'households', label: 'Auto/Gold Loans', kind: 'credit', curve: -88, detail: 'Specialized retail, vehicle, gold, and small-ticket loans.' },
-  { id: 'banks-to-govt', from: 'banks', to: 'govt', label: 'SLR G-Secs (18%)', kind: 'money', curve: -34, detail: 'Investment in eligible government securities earning coupon yields.' },
-  { id: 'govt-to-banks', from: 'govt', to: 'banks', label: 'Bonds · DICGC · NPCI', kind: 'policy', curve: -34, detail: 'Sovereign debt issuance, ₹5L deposit insurance, and payment rails.' },
+const ECO_EDGES: CleanEcoEdge[] = [
+  // Top: RBI <-> Banks (2 clean vertical lines)
+  { id: 'rbi-to-banks', from: 'rbi', to: 'banks', label: 'Repo · Rules', kind: 'policy', hasArrow: true, path: 'M 332 68 L 332 152', lx: 286, ly: 110, detail: 'Policy-rate signals, regulation, and liquidity framework.' },
+  { id: 'banks-to-rbi', from: 'banks', to: 'rbi', label: 'CRR 3%', kind: 'support', hasArrow: false, path: 'M 368 152 L 368 68', lx: 404, ly: 110, detail: 'Zero-interest CRR reserves and regulatory compliance filings.' },
+
+  // Left: Households <-> Banks (2 parallel horizontal lines)
+  { id: 'hh-to-banks', from: 'households', to: 'banks', label: 'Deposits', kind: 'money', hasArrow: true, path: 'M 171 170 L 267 170', lx: 219, ly: 156, detail: 'Household savings, current accounts, and fixed deposits.' },
+  { id: 'banks-to-hh', from: 'banks', to: 'households', label: 'Loans', kind: 'credit', hasArrow: true, path: 'M 267 198 L 171 198', lx: 219, ly: 214, detail: 'Home/auto/personal loans, deposit interest, and banking services.' },
+
+  // Right: Banks <-> Businesses (2 parallel horizontal lines)
+  { id: 'banks-to-biz', from: 'banks', to: 'businesses', label: 'Credit', kind: 'credit', hasArrow: true, path: 'M 433 170 L 528 170', lx: 480, ly: 156, detail: 'Working-capital loans, project financing, and trade LCs.' },
+  { id: 'biz-to-banks', from: 'businesses', to: 'banks', label: 'EMIs · Fees', kind: 'money', hasArrow: true, path: 'M 528 198 L 433 198', lx: 480, ly: 214, detail: 'Loan repayments, interest payouts, and treasury/FX fees.' },
+
+  // Bottom: Banks <-> Govt. (2 clean vertical lines)
+  { id: 'banks-to-govt', from: 'banks', to: 'govt', label: 'SLR 18%', kind: 'money', hasArrow: true, path: 'M 332 215 L 332 291', lx: 294, ly: 253, detail: 'Investment in eligible government securities earning coupon yields.' },
+  { id: 'govt-to-banks', from: 'govt', to: 'banks', label: 'DICGC · NPCI', kind: 'support', hasArrow: false, path: 'M 368 291 L 368 215', lx: 416, ly: 253, detail: 'Sovereign debt issuance, ₹5L deposit insurance, and payment rails.' },
+
+  // Banks -> NBFCs (clean L-elbow in open right-bottom corridor)
+  { id: 'banks-to-nbfc', from: 'banks', to: 'nbfcs', label: 'Wholesale Funding', kind: 'credit', hasArrow: true, path: 'M 405 215 L 405 278 Q 405 288 415 288 L 528 288', lx: 482, ly: 288, detail: 'Term loans, corporate bonds, and co-lending lines to NBFCs.' },
+
+  // NBFCs -> Households (clean bottom corridor routing, zero overlap)
+  { id: 'nbfc-to-hh', from: 'nbfcs', to: 'households', label: 'Auto & Gold Loans', kind: 'credit', hasArrow: true, path: 'M 530 330 L 106 330 Q 96 330 96 320 L 96 213', lx: 194, ly: 330, detail: 'Specialized retail, vehicle, gold, and small-ticket loans.' },
 ];
 
-/** Compute edge endpoint pulled back to node boundary so arrowheads never overlap boxes. */
-function edgeEndpoints(a: EcoNode, b: EcoNode) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dist = Math.hypot(dx, dy) || 1;
-  const padStart = Math.abs(dx) > Math.abs(dy) ? 68 : 30;
-  const padEnd = Math.abs(dx) > Math.abs(dy) ? 72 : 34;
-  return {
-    x1: a.x + (dx / dist) * padStart,
-    y1: a.y + (dy / dist) * padStart,
-    x2: b.x - (dx / dist) * padEnd,
-    y2: b.y - (dy / dist) * padEnd,
-  };
-}
-
-/** Interactive Directional Banking Ecosystem Relationship Map. */
+/** Interactive Editorial Banking Ecosystem Map (clean grid, zero text overlaps). */
 export function BankingEcosystemMap() {
   const [selectedId, setSelectedId] = useState<string>('banks');
   const { markerId, markerUrl } = useFlowMarkerIds();
-  const active = ECO_NODES.find((n) => n.id === selectedId) ?? ECO_NODES[1];
+  const active = ECO_NODES.find((n) => n.id === selectedId) ?? ECO_NODES[2];
   const nodeMap = new Map(ECO_NODES.map((n) => [n.id, n]));
 
   const incoming = ECO_EDGES.filter((e) => e.to === selectedId);
@@ -153,27 +145,22 @@ export function BankingEcosystemMap() {
     <div className="gi-two-col bk-eco-layout">
       <div className="gi-panel bk-svg-stage">
         <div className="gi-head" style={{ alignItems: 'center' }}>
-          <span className="gi-mini-label">Click any participant to separate incoming vs. outgoing flows</span>
+          <span className="gi-mini-label">Click any participant to highlight its direct links</span>
           <FlowLegend kinds={['money', 'credit', 'policy', 'support']} />
         </div>
 
         <svg
-          viewBox="0 0 700 378"
+          viewBox="0 0 700 362"
           className="bk-eco-svg"
           role="img"
-          aria-label="Interactive directional Indian banking ecosystem map"
+          aria-label="Clean editorial Indian banking ecosystem diagram"
         >
           <FlowArrowDefs markerId={markerId} />
 
           {ECO_EDGES.map((edge) => {
-            const a = nodeMap.get(edge.from);
-            const b = nodeMap.get(edge.to);
-            if (!a || !b) return null;
-            const pts = edgeEndpoints(a, b);
-            const { d, labelX, labelY } = buildCurvedFlowPath(pts.x1, pts.y1, pts.x2, pts.y2, edge.curve);
             const isLit = edge.from === selectedId || edge.to === selectedId;
             const meta = FLOW_TYPES[edge.kind];
-            const pillW = Math.max(76, edge.label.length * 5.2 + 10);
+            const pillW = Math.max(54, edge.label.length * 5.2 + 12);
 
             return (
               <g
@@ -184,29 +171,24 @@ export function BankingEcosystemMap() {
                 data-flow-kind={edge.kind}
               >
                 <path
-                  d={d}
+                  d={edge.path}
                   stroke={meta.color}
                   strokeDasharray={meta.dash === 'none' ? undefined : meta.dash}
-                  markerEnd={markerUrl(edge.kind)}
+                  markerEnd={edge.hasArrow ? markerUrl(edge.kind) : undefined}
                   className={`df-edge-path ${isLit ? 'is-active' : 'is-dim'}`}
                 />
-                {isLit && (
-                  <circle r="3" fill={meta.color} className="df-pulse-dot">
-                    <animateMotion dur="2.8s" repeatCount="indefinite" path={d} />
-                  </circle>
-                )}
                 <rect
-                  x={labelX - pillW / 2}
-                  y={labelY - 8}
+                  x={edge.lx - pillW / 2}
+                  y={edge.ly - 8}
                   width={pillW}
                   height={16}
-                  rx={5}
+                  rx={4}
                   className="df-edge-pill"
-                  style={{ opacity: isLit ? 0.96 : 0.45 }}
+                  style={{ opacity: isLit ? 1 : 0.55 }}
                 />
                 <text
-                  x={labelX}
-                  y={labelY + 3}
+                  x={edge.lx}
+                  y={edge.ly + 3}
                   textAnchor="middle"
                   className={`df-edge-text ${isLit ? '' : 'is-dim'}`}
                 >
@@ -235,18 +217,18 @@ export function BankingEcosystemMap() {
                 className="bk-eco-node-group"
               >
                 <rect
-                  x={-68}
-                  y={-26}
-                  width={136}
-                  height={52}
+                  x={-node.w / 2}
+                  y={-node.h / 2}
+                  width={node.w}
+                  height={node.h}
                   rx={12}
                   style={{
                     fill: isAct ? 'var(--bg-tinted)' : 'var(--bg-surface)',
                     stroke: isAct ? node.color : 'var(--border-subtle)',
-                    strokeWidth: isAct ? 2.5 : 1.25,
+                    strokeWidth: isAct ? 2.2 : 1.2,
                   }}
                 />
-                <circle cx={-50} cy={0} r={4.5} fill={node.color} />
+                <circle cx={-node.w / 2 + 16} cy={0} r={4} fill={node.color} />
                 <text x={8} y={-4} textAnchor="middle" className="bk-svg-title is-sm">
                   {node.label}
                 </text>
@@ -261,9 +243,9 @@ export function BankingEcosystemMap() {
 
       <motion.div
         key={active.id}
-        initial={{ opacity: 0.45, y: 6 }}
+        initial={{ opacity: 0.5, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22 }}
+        transition={{ duration: 0.2 }}
         className="gi-panel"
         style={{ justifyContent: 'space-between' }}
       >
@@ -483,7 +465,6 @@ export function BankBalanceSheetVisual() {
 interface GlobalLinkNode {
   id: string;
   region: string;
-  x: number;
   y: number;
   kind: FlowKind;
   channel: string;
@@ -495,8 +476,7 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'us-fed',
     region: 'US Fed & Wall St.',
-    x: 102,
-    y: 84,
+    y: 44,
     kind: 'risk',
     channel: 'USD Rates & FII Flows',
     domino: [
@@ -510,8 +490,7 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'europe',
     region: 'ECB / Europe',
-    x: 300,
-    y: 60,
+    y: 112,
     kind: 'credit',
     channel: 'Trade & Bank Contagion',
     domino: [
@@ -525,8 +504,7 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'gulf',
     region: 'Gulf & Energy',
-    x: 315,
-    y: 215,
+    y: 180,
     kind: 'policy',
     channel: 'Crude Oil & Remittances',
     domino: [
@@ -540,8 +518,7 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   {
     id: 'global-bonds',
     region: 'Global Bond Funds',
-    x: 112,
-    y: 230,
+    y: 248,
     kind: 'money',
     channel: 'G-Sec Index Inflows',
     domino: [
@@ -554,18 +531,18 @@ const GLOBAL_NODES: GlobalLinkNode[] = [
   },
 ];
 
-/** Interactive Directional Global-to-India Financial Dependency Map. */
+/** Clean Horizontal Global-to-India Corridor Map (zero crossing lines or overlap). */
 export function GlobalFinancialLinkMap() {
   const [selectedId, setSelectedId] = useState<string>(GLOBAL_NODES[0].id);
   const { markerId, markerUrl } = useFlowMarkerIds();
   const active = GLOBAL_NODES.find((g) => g.id === selectedId) ?? GLOBAL_NODES[0];
-  const india = { x: 545, y: 148 };
+  const indiaTargetYs = [110, 134, 158, 182];
 
   return (
     <div className="gi-panel">
       <div className="gi-head" style={{ alignItems: 'center' }}>
         <div>
-          <span className="gi-mini-label">Interactive Global Connection Map · Click a corridor</span>
+          <span className="gi-mini-label">Global Financial Corridors · Click any source</span>
           <h3 style={{ margin: '2px 0 0', fontFamily: 'var(--font-serif)', fontSize: '1.35rem' }}>
             How Global Shocks Travel to Indian Banks
           </h3>
@@ -573,14 +550,21 @@ export function GlobalFinancialLinkMap() {
         <FlowLegend kinds={['money', 'credit', 'policy', 'risk']} />
       </div>
 
-      <svg viewBox="0 0 650 285" className="bk-eco-svg" role="img" aria-label="Directional global financial dependency map connecting to Indian banking">
+      <svg
+        viewBox="0 0 650 292"
+        className="bk-eco-svg"
+        role="img"
+        aria-label="Clean horizontal global financial dependency map connecting to Indian banking"
+      >
         <FlowArrowDefs markerId={markerId} />
 
-        {GLOBAL_NODES.map((n) => {
+        {GLOBAL_NODES.map((n, i) => {
           const isLit = n.id === selectedId;
           const meta = FLOW_TYPES[n.kind];
-          const { d, labelX, labelY } = buildCurvedFlowPath(n.x + 70, n.y, india.x - 48, india.y, -28);
-          const pillW = Math.max(88, n.channel.length * 4.8 + 12);
+          const ty = indiaTargetYs[i];
+          // Smooth horizontal S-curve entering distinct vertical slots on India hub
+          const d = `M 186 ${n.y} C 310 ${n.y}, 370 ${ty}, 488 ${ty}`;
+          const pillW = Math.max(96, n.channel.length * 5.2 + 12);
           return (
             <g key={n.id} data-edge-id={`${n.id}-to-india`} data-from={n.id} data-to="india" data-flow-kind={n.kind}>
               <path
@@ -590,13 +574,21 @@ export function GlobalFinancialLinkMap() {
                 markerEnd={markerUrl(n.kind)}
                 className={`df-edge-path ${isLit ? 'is-active' : 'is-dim'}`}
               />
-              {isLit && (
-                <circle r="3.2" fill={meta.color} className="df-pulse-dot">
-                  <animateMotion dur="2.6s" repeatCount="indefinite" path={d} />
-                </circle>
-              )}
-              <rect x={labelX - pillW / 2} y={labelY - 8} width={pillW} height={15} rx={5} className="df-edge-pill" style={{ opacity: isLit ? 0.96 : 0.4 }} />
-              <text x={labelX} y={labelY + 3} textAnchor="middle" className={`df-edge-text ${isLit ? '' : 'is-dim'}`}>
+              <rect
+                x={306 - pillW / 2}
+                y={n.y - 8}
+                width={pillW}
+                height={16}
+                rx={4}
+                className="df-edge-pill"
+                style={{ opacity: isLit ? 1 : 0.6 }}
+              />
+              <text
+                x={306}
+                y={n.y + 3}
+                textAnchor="middle"
+                className={`df-edge-text ${isLit ? '' : 'is-dim'}`}
+              >
                 {n.channel}
               </text>
             </g>
@@ -604,10 +596,10 @@ export function GlobalFinancialLinkMap() {
         })}
 
         {/* India Hub */}
-        <g transform={`translate(${india.x}, ${india.y})`}>
-          <circle r={46} className="bk-svg-node is-center" />
-          <text y={-4} textAnchor="middle" className="bk-svg-title is-sm">INDIA</text>
-          <text y={12} textAnchor="middle" className="bk-svg-sub">SCB System</text>
+        <g transform="translate(558, 146)">
+          <rect x={-66} y={-52} width={132} height={104} rx={16} className="bk-svg-node is-center" />
+          <text y={-4} textAnchor="middle" className="bk-svg-title">INDIA</text>
+          <text y={14} textAnchor="middle" className="bk-svg-sub">SCB System</text>
         </g>
 
         {GLOBAL_NODES.map((n) => {
@@ -616,7 +608,7 @@ export function GlobalFinancialLinkMap() {
           return (
             <g
               key={n.id}
-              transform={`translate(${n.x}, ${n.y})`}
+              transform={`translate(100, ${n.y})`}
               onClick={() => setSelectedId(n.id)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -630,19 +622,18 @@ export function GlobalFinancialLinkMap() {
               className="bk-eco-node-group"
             >
               <rect
-                x={-70}
-                y={-23}
-                width={140}
-                height={46}
-                rx={12}
+                x={-84}
+                y={-22}
+                width={168}
+                height={44}
+                rx={10}
                 style={{
                   fill: isAct ? 'var(--bg-tinted)' : 'var(--bg-surface)',
                   stroke: isAct ? meta.color : 'var(--border-subtle)',
-                  strokeWidth: isAct ? 2.5 : 1.25,
+                  strokeWidth: isAct ? 2.2 : 1.2,
                 }}
               />
-              <text y={-3} textAnchor="middle" className="bk-svg-title is-sm">{n.region}</text>
-              <text y={12} textAnchor="middle" className="bk-svg-sub">{n.channel}</text>
+              <text y={3} textAnchor="middle" className="bk-svg-title is-sm">{n.region}</text>
             </g>
           );
         })}
