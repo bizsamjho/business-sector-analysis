@@ -307,7 +307,13 @@
 }
 
 .bk-eco-layout {
-  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-columns: 1.45fr 0.9fr;
+  align-items: start;
+}
+
+.bk-svg-stage {
+  position: sticky;
+  top: 80px;
 }
 
 .bk-eco-edge {
@@ -540,6 +546,10 @@
   .bk-bs-grid,
   .bk-stress-bar {
     grid-template-columns: 1fr;
+  }
+
+  .bk-svg-stage {
+    position: static;
   }
 
   .bk-bs-eq {

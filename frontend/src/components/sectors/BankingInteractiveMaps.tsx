@@ -121,11 +121,11 @@ const ECO_EDGES: CleanEcoEdge[] = [
   { id: 'biz-to-banks', from: 'businesses', to: 'banks', label: 'EMIs · Fees', kind: 'money', hasArrow: true, path: 'M 528 198 L 433 198', lx: 480, ly: 214, detail: 'Loan repayments, interest payouts, and treasury/FX fees.' },
 
   // Bottom: Banks <-> Govt. (2 clean vertical lines)
-  { id: 'banks-to-govt', from: 'banks', to: 'govt', label: 'SLR 18%', kind: 'money', hasArrow: true, path: 'M 332 215 L 332 291', lx: 294, ly: 253, detail: 'Investment in eligible government securities earning coupon yields.' },
-  { id: 'govt-to-banks', from: 'govt', to: 'banks', label: 'DICGC · NPCI', kind: 'support', hasArrow: false, path: 'M 368 291 L 368 215', lx: 416, ly: 253, detail: 'Sovereign debt issuance, ₹5L deposit insurance, and payment rails.' },
+  { id: 'banks-to-govt', from: 'banks', to: 'govt', label: 'SLR 18%', kind: 'money', hasArrow: true, path: 'M 330 215 L 330 291', lx: 288, ly: 253, detail: 'Investment in eligible government securities earning coupon yields.' },
+  { id: 'govt-to-banks', from: 'govt', to: 'banks', label: 'DICGC · NPCI', kind: 'support', hasArrow: false, path: 'M 366 291 L 366 215', lx: 366, ly: 242, detail: 'Sovereign debt issuance, ₹5L deposit insurance, and payment rails.' },
 
-  // Banks -> NBFCs (clean L-elbow in open right-bottom corridor)
-  { id: 'banks-to-nbfc', from: 'banks', to: 'nbfcs', label: 'Wholesale Funding', kind: 'credit', hasArrow: true, path: 'M 405 215 L 405 278 Q 405 288 415 288 L 528 288', lx: 482, ly: 288, detail: 'Term loans, corporate bonds, and co-lending lines to NBFCs.' },
+  // Banks -> NBFCs (clean L-elbow shifted right to clear DICGC label cleanly)
+  { id: 'banks-to-nbfc', from: 'banks', to: 'nbfcs', label: 'Wholesale Funding', kind: 'credit', hasArrow: true, path: 'M 418 215 L 418 274 Q 418 284 428 284 L 528 284', lx: 486, ly: 284, detail: 'Term loans, corporate bonds, and co-lending lines to NBFCs.' },
 
   // NBFCs -> Households (clean bottom corridor routing, zero overlap)
   { id: 'nbfc-to-hh', from: 'nbfcs', to: 'households', label: 'Auto & Gold Loans', kind: 'credit', hasArrow: true, path: 'M 530 330 L 106 330 Q 96 330 96 320 L 96 213', lx: 194, ly: 330, detail: 'Specialized retail, vehicle, gold, and small-ticket loans.' },
@@ -246,48 +246,83 @@ export function BankingEcosystemMap() {
         initial={{ opacity: 0.5, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="gi-panel"
-        style={{ justifyContent: 'space-between' }}
+        className="gi-panel bk-eco-detail-panel"
       >
         <div>
-          <span className="gi-mini-label" style={{ color: active.color }}>
-            Active Participant · {active.sub}
-          </span>
-          <h3 style={{ margin: '2px 0 8px', fontFamily: 'var(--font-serif)', fontSize: '1.45rem' }}>
-            {active.label}
-          </h3>
-          <p className="gi-sub" style={{ marginBottom: 14 }}>{active.role}</p>
+          <div className="bk-eco-panel-head">
+            <span className="bk-eco-cat-badge" style={{ color: active.color, borderColor: active.color }}>
+              {active.sub}
+            </span>
+            <h3 className="bk-eco-panel-title">{active.label}</h3>
+            <p className="bk-eco-panel-desc">{active.role}</p>
+          </div>
 
-          <div className="df-flow-lists">
-            <div className="df-flow-list-box" aria-label={`Incoming flows to ${active.label}`}>
-              <span className="ep-kpi-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <ArrowDownLeft size={12} aria-hidden="true" /> Incoming ({incoming.length})
-              </span>
-              <ul>
-                {incoming.map((e) => (
-                  <li key={e.id}>
-                    <strong>{nodeMap.get(e.from)?.label} → {active.label}:</strong> {e.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="df-flow-sections">
+            <section className="df-flow-group" aria-label={`Incoming flows to ${active.label}`}>
+              <h4 className="df-flow-group-head">
+                <ArrowDownLeft size={13} aria-hidden="true" />
+                <span>Incoming</span>
+                <span className="df-flow-count">{incoming.length}</span>
+              </h4>
+              <div className="df-rel-list">
+                {incoming.map((e) => {
+                  const cp = nodeMap.get(e.from);
+                  const meta = FLOW_TYPES[e.kind];
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      className="df-rel-row"
+                      onClick={() => setSelectedId(e.from)}
+                      title={`Inspect ${cp?.label ?? e.from}`}
+                    >
+                      <div className="df-rel-top">
+                        <span className="df-rel-name">{cp?.label}</span>
+                        <span className="df-rel-tag" style={{ color: meta.color }}>
+                          {e.label}
+                        </span>
+                      </div>
+                      <p className="df-rel-desc">{e.detail}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-            <div className="df-flow-list-box" aria-label={`Outgoing flows from ${active.label}`}>
-              <span className="ep-kpi-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <ArrowUpRight size={12} aria-hidden="true" /> Outgoing ({outgoing.length})
-              </span>
-              <ul>
-                {outgoing.map((e) => (
-                  <li key={e.id}>
-                    <strong>{active.label} → {nodeMap.get(e.to)?.label}:</strong> {e.detail}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <section className="df-flow-group" aria-label={`Outgoing flows from ${active.label}`}>
+              <h4 className="df-flow-group-head">
+                <ArrowUpRight size={13} aria-hidden="true" />
+                <span>Outgoing</span>
+                <span className="df-flow-count">{outgoing.length}</span>
+              </h4>
+              <div className="df-rel-list">
+                {outgoing.map((e) => {
+                  const cp = nodeMap.get(e.to);
+                  const meta = FLOW_TYPES[e.kind];
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      className="df-rel-row"
+                      onClick={() => setSelectedId(e.to)}
+                      title={`Inspect ${cp?.label ?? e.to}`}
+                    >
+                      <div className="df-rel-top">
+                        <span className="df-rel-name">{cp?.label}</span>
+                        <span className="df-rel-tag" style={{ color: meta.color }}>
+                          {e.label}
+                        </span>
+                      </div>
+                      <p className="df-rel-desc">{e.detail}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         </div>
 
-        <div className="bk-sector-pills" style={{ marginTop: 14, marginBottom: 0 }}>
+        <div className="bk-sector-pills bk-eco-switcher" aria-label="Switch participant">
           {ECO_NODES.map((n) => (
             <button
               key={n.id}

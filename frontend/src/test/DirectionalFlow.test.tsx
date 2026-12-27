@@ -35,9 +35,15 @@ describe('DirectionalFlow & Banking directional diagrams', () => {
 
     // Selecting NBFCs separates incoming (1 from Banks) vs outgoing (1 to Households)
     await user.click(screen.getByRole('button', { name: 'NBFCs' }));
-    expect(screen.getByLabelText('Incoming flows to NBFCs')).toBeInTheDocument();
-    expect(screen.getByLabelText('Outgoing flows from NBFCs')).toBeInTheDocument();
-    expect(screen.getByText(/Incoming \(1\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Outgoing \(1\)/i)).toBeInTheDocument();
+    const incSection = screen.getByLabelText('Incoming flows to NBFCs');
+    const outSection = screen.getByLabelText('Outgoing flows from NBFCs');
+    expect(incSection).toHaveTextContent('Commercial Banks');
+    expect(incSection).toHaveTextContent('Wholesale Funding');
+    expect(outSection).toHaveTextContent('Households');
+    expect(outSection).toHaveTextContent('Auto & Gold Loans');
+
+    // Clicking a counterparty row jumps smoothly to that participant
+    await user.click(screen.getByRole('button', { name: /Households.*Auto & Gold Loans/i }));
+    expect(screen.getByLabelText('Incoming flows to Households')).toBeInTheDocument();
   });
 });
