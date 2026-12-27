@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Building2,
   ExternalLink,
+  Globe2,
   Landmark,
   ShieldCheck,
   TrendingUp,
@@ -14,12 +15,16 @@ import {
   RbiTransmissionChain,
 } from '../components/sectors/BankingVisuals';
 import {
+  BankComparisonStudio,
+  BankingPulseDashboard,
+  CreditExposureExplorer,
+} from '../components/sectors/BankingPulseCharts';
+import {
   IndustryTimelineSection,
   WhatIfScenarioSimulator,
 } from '../components/intelligence/ScenarioAndTimelineSections';
 import {
   BANK_CATEGORIES,
-  BANK_COMPARISON_SNAPSHOT,
   BANK_SCENARIO_ARCHETYPES,
   BANKING_DATA_SOURCES,
   BANKING_HEALTH_KPIS,
@@ -29,9 +34,15 @@ import {
   BANKING_VERIFIED_META,
   LENDING_SEGMENTS,
   RBI_POLICY_RATES,
+  REVENUE_PILLARS,
 } from '../data/bankingData';
+import {
+  BANKING_GLOBAL_DRIVERS,
+  FUNDING_GROUP_COMPARISON,
+} from '../data/bankingIntelData';
 import '../styles/energyPower.css';
 import '../styles/globalIntel.css';
+import '../styles/bankingIntel.css';
 
 export function BankingLandingPage() {
   return (
@@ -49,23 +60,23 @@ export function BankingLandingPage() {
             />
             <span className="ep-eyebrow">
               <Landmark size={13} aria-hidden="true" />
-              Banking &amp; Financial Services · Business Intelligence
+              Banking &amp; Financial Services · Financial Intelligence
             </span>
             <h1 id="bank-hero-title" className="ep-cinematic-title">
               Where Money Moves,<br />
               Trust Becomes a Business.
             </h1>
             <p className="ep-cinematic-lead">
-              Understand how Indian banks turn low-cost deposits into loans, transmit RBI interest
-              rates, manage credit risk (NPAs), and earn returns on equity — with verified December
-              2026 policy rates and March 2026 RBI Financial Stability Report data.
+              Explore India&apos;s banking system from deposits and lending spreads to RBI rate
+              cycles, multi-year asset quality, global FX exposure, and FY26 comparisons across 9
+              major listed banks — separating live API data from verified RBI disclosures.
             </p>
             <div className="ep-hero-actions">
-              <a href="#bank-money" className="btn btn-primary">
-                Simulate Bank Profit <ArrowRight size={15} aria-hidden="true" />
+              <a href="#bank-pulse" className="btn btn-primary">
+                Open Banking Pulse <ArrowRight size={15} aria-hidden="true" />
               </a>
-              <a href="#bank-rbi" className="btn btn-ghost">
-                RBI Policy Transmission
+              <a href="#bank-companies" className="btn btn-ghost">
+                Compare 9 Indian Banks
               </a>
             </div>
           </div>
@@ -119,15 +130,30 @@ export function BankingLandingPage() {
         </div>
       </section>
 
-      {/* ── Ecosystem: Bank Categories & Institutions ────────────── */}
-      <section className="ep-section ep-section-tinted" id="bank-ecosystem" aria-labelledby="bank-eco-title">
+      {/* ── Banking Pulse: Historical Charts + Live World Bank API ─ */}
+      <section className="ep-section ep-section-tinted" id="bank-pulse" aria-labelledby="bank-pulse-title">
+        <div className="container">
+          <div className="ep-section-head">
+            <span className="ep-eyebrow">Historical Intelligence &amp; Live API</span>
+            <h2 id="bank-pulse-title">Banking Pulse Dashboard</h2>
+            <p>
+              Switch between multi-year SCB asset quality (FY18–Mar 2026), credit vs. deposit
+              growth, RBI repo rate vs. 10Y G-Sec yield (2022–Dec 2026), and profitability recovery.
+            </p>
+          </div>
+          <BankingPulseDashboard />
+        </div>
+      </section>
+
+      {/* ── Ecosystem: Bank Categories, Revenue Pillars & Regulators ─ */}
+      <section className="ep-section" id="bank-ecosystem" aria-labelledby="bank-eco-title">
         <div className="container">
           <div className="ep-section-head">
             <span className="ep-eyebrow">Industry Architecture</span>
             <h2 id="bank-eco-title">The Indian Banking Ecosystem</h2>
             <p>
-              Different bank licenses serve very different customer segments, deposit bases, and
-              return profiles — overseen by six core institutions.
+              Six distinct lender models — including NBFCs that partner with and borrow from banks —
+              serving different customer segments under six core institutions.
             </p>
           </div>
 
@@ -138,20 +164,38 @@ export function BankingLandingPage() {
                   <Building2 size={16} aria-hidden="true" />
                   <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{cat.name}</h3>
                 </div>
-                <p style={{ margin: '0 0 8px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                <p style={{ margin: '0 0 6px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   Examples: {cat.examples}
                 </p>
-                <p style={{ margin: '0 0 6px', fontSize: '0.88rem' }}>
+                <p style={{ margin: '0 0 5px', fontSize: '0.86rem' }}>
+                  <strong>Customers:</strong> {cat.customers}
+                </p>
+                <p style={{ margin: '0 0 5px', fontSize: '0.86rem' }}>
                   <strong>Funding edge:</strong> {cat.fundingEdge}
                 </p>
-                <p style={{ margin: '0 0 6px', fontSize: '0.88rem' }}>
-                  <strong>Loan mix:</strong> {cat.loanMix}
+                <p style={{ margin: '0 0 5px', fontSize: '0.86rem' }}>
+                  <strong>Revenue engine:</strong> {cat.revenueModel}
                 </p>
-                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                   {cat.modelNote}
                 </p>
               </article>
             ))}
+          </div>
+
+          <div style={{ marginTop: 28 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', marginBottom: 12 }}>
+              Four Revenue Engines Inside a Universal Bank
+            </h3>
+            <div className="ep-snapshot-kpis">
+              {REVENUE_PILLARS.map((p) => (
+                <div key={p.label} className="ep-kpi-card">
+                  <span className="ep-kpi-label">{p.label}</span>
+                  <strong className="ep-kpi-value" style={{ color: 'var(--brand-primary)' }}>{p.typicalShare}</strong>
+                  <span className="ep-kpi-note">{p.summary}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div style={{ marginTop: 28 }}>
@@ -176,44 +220,78 @@ export function BankingLandingPage() {
         </div>
       </section>
 
-      {/* ── How Banks Make Money (Interactive Simulator) ─────────── */}
-      <section className="ep-section gi-section" id="bank-money" aria-labelledby="bank-money-title">
+      {/* ── How Banks Make Money & Funding Comparison ────────────── */}
+      <section className="ep-section ep-section-tinted gi-section" id="bank-money" aria-labelledby="bank-money-title">
         <div className="container">
           <div className="ep-section-head">
-            <span className="ep-eyebrow">Unit Economics</span>
+            <span className="ep-eyebrow">Unit Economics &amp; Funding</span>
             <h2 id="bank-money-title">How Banks Make Money on ₹100 of Deposits</h2>
             <p>
-              Before earning a rupee on loans, Indian banks must park 3% in CRR (zero interest) and
-              18% in SLR government bonds. Adjust the sliders to see how deposit costs, loan yields,
-              operating expenses, and credit costs shape profitability.
+              Before lending, Indian banks park 3% in CRR (0% interest) and 18% in SLR government
+              bonds. Adjust deposit cost, loan yield, fee income, opex, and credit costs to see the
+              full waterfall to Pre-Tax Profit (ROA proxy).
             </p>
           </div>
           <BankMoneyFlowDiagram />
+
+          <div style={{ marginTop: 26 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.28rem', marginBottom: 10 }}>
+              Deposit &amp; Funding Structure: PSBs vs. Private Banks vs. SFBs
+            </h3>
+            <div className="ep-sources-table-wrap">
+              <table className="ep-sources-table">
+                <thead>
+                  <tr>
+                    <th>Bank Group</th>
+                    <th>Typical CASA</th>
+                    <th>CD Ratio Range</th>
+                    <th>Deposit Cost</th>
+                    <th>Funding Risk</th>
+                    <th>Repricing Dynamic</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {FUNDING_GROUP_COMPARISON.map((row) => (
+                    <tr key={row.group}>
+                      <td><strong>{row.group}</strong></td>
+                      <td>{row.typicalCasa}</td>
+                      <td>{row.cdRatioRange}</td>
+                      <td>{row.depositCost}</td>
+                      <td>{row.fundingRisk}</td>
+                      <td>{row.repricingNote}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── Lending & Credit Segments ────────────────────────────── */}
-      <section className="ep-section ep-section-tinted" id="bank-lending" aria-labelledby="bank-lending-title">
+      {/* ── Credit Exposure Explorer & Lending Segments ──────────── */}
+      <section className="ep-section" id="bank-credit" aria-labelledby="bank-credit-title">
         <div className="container">
           <div className="ep-section-head">
-            <span className="ep-eyebrow">Credit Deployment</span>
-            <h2 id="bank-lending-title">Where Banks Deploy Their Funds</h2>
+            <span className="ep-eyebrow">Credit Allocation &amp; Sector Risk</span>
+            <h2 id="bank-credit-title">Where Banks Deploy Their Funds</h2>
             <p>
-              Each loan book balances yield against collateral strength, EMI rate sensitivity, and
-              economic cycle risk.
+              Click any sector bar to inspect yield, rate sensitivity, exposed lenders, and how
+              industry stress transmits into bank NPAs.
             </p>
           </div>
-          <div className="ep-metrics-check-grid">
+          <CreditExposureExplorer />
+
+          <div className="ep-metrics-check-grid" style={{ marginTop: 22 }}>
             {LENDING_SEGMENTS.map((seg) => (
               <div key={seg.name} className="gi-panel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <strong>{seg.name}</strong>
                   <span className="vs-badge">Risk: {seg.risk}</span>
                 </div>
-                <p style={{ margin: '6px 0 4px', fontSize: '0.83rem', fontFamily: 'var(--font-mono)', color: 'var(--brand-primary)' }}>
-                  Yield profile: {seg.yield}
+                <p style={{ margin: '6px 0 4px', fontSize: '0.82rem', fontFamily: 'var(--font-mono)', color: 'var(--brand-primary)' }}>
+                  Yield: {seg.yield} · Growth: {seg.growthNote}
                 </p>
-                <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>{seg.note}</p>
+                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{seg.note}</p>
               </div>
             ))}
           </div>
@@ -221,14 +299,14 @@ export function BankingLandingPage() {
       </section>
 
       {/* ── RBI Monetary Policy Transmission ─────────────────────── */}
-      <section className="ep-section gi-section" id="bank-rbi" aria-labelledby="bank-rbi-title">
+      <section className="ep-section ep-section-tinted gi-section" id="bank-rbi" aria-labelledby="bank-rbi-title">
         <div className="container">
           <div className="ep-section-head">
             <span className="ep-eyebrow">Interest Rate Cycles</span>
             <h2 id="bank-rbi-title">RBI Monetary Policy &amp; Rate Transmission</h2>
             <p>
-              Because floating loans (EBLR) reprice faster than fixed deposits, repo-rate hikes
-              often expand bank NIMs initially, whereas rate cuts can squeeze spreads temporarily.
+              Not all banks react equally to repo-rate moves. Loan-repricing speed (EBLR vs. fixed),
+              CASA mix, and G-Sec bond holdings decide who wins near term.
             </p>
           </div>
           <RbiTransmissionChain />
@@ -236,32 +314,79 @@ export function BankingLandingPage() {
       </section>
 
       {/* ── Asset Quality & NPA Lifecycle ────────────────────────── */}
-      <section className="ep-section ep-section-tinted" id="bank-npa" aria-labelledby="bank-npa-title">
+      <section className="ep-section" id="bank-npa" aria-labelledby="bank-npa-title">
         <div className="container">
           <div className="ep-section-head">
             <span className="ep-eyebrow">Credit Risk &amp; Recovery</span>
             <h2 id="bank-npa-title">Asset Quality: From Standard Loan to NPA Recovery</h2>
             <p>
-              In banking, profits look strong until borrowers miss payments. Follow a loan through
-              the 90-day NPA clock, provisioning (PCR), and recovery under IBC or SARFAESI.
+              Follow a loan through the 90-day NPA clock, provisioning (PCR), and recovery via IBC
+              or SARFAESI — the single biggest driver of bank stock cycles.
             </p>
           </div>
           <NpaLifecycleFlow />
         </div>
       </section>
 
-      {/* ── Interactive Financial Metrics Decoder ────────────────── */}
-      <section className="ep-section" id="bank-metrics" aria-labelledby="bank-metrics-title">
+      {/* ── Global Financial Dependencies ────────────────────────── */}
+      <section className="ep-section ep-section-tinted" id="bank-global" aria-labelledby="bank-global-title">
+        <div className="container">
+          <div className="ep-section-head">
+            <span className="ep-eyebrow">
+              <Globe2 size={13} aria-hidden="true" /> Global Links &amp; FX Exposure
+            </span>
+            <h2 id="bank-global-title">How Global Developments Affect Indian Banks</h2>
+            <p>
+              Even domestically focused Indian lenders respond to US Fed policy, USD/INR shifts,
+              FII equity flows, trade finance, and global banking stress.
+            </p>
+          </div>
+          <div className="ep-metrics-check-grid">
+            {BANKING_GLOBAL_DRIVERS.map((item) => (
+              <div key={item.factor} className="gi-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <strong>{item.factor}</strong>
+                  <span className="vs-badge">{item.direction} · {item.severity}</span>
+                </div>
+                <p style={{ margin: '6px 0 6px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                  {item.mechanism}
+                </p>
+                <small style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                  <strong>Most affected:</strong> {item.affectedBanks}
+                </small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Interactive 9-Bank FY26 Research Studio ──────────────── */}
+      <section className="ep-section" id="bank-companies" aria-labelledby="bank-companies-title">
+        <div className="container">
+          <div className="ep-section-head">
+            <span className="ep-eyebrow">Company-Level Research · {BANKING_VERIFIED_META.bankResultsAsOf}</span>
+            <h2 id="bank-companies-title">Compare 9 Major Listed Indian Banks</h2>
+            <p>
+              Filter by bank category, toggle NIM, CASA, GNPA, ROA, or ROE on the chart, and select
+              any lender to open its complete FY26 research dossier.
+            </p>
+          </div>
+          <BankComparisonStudio />
+        </div>
+      </section>
+
+      {/* ── Metrics Decoder & Scenario Lab ───────────────────────── */}
+      <section className="ep-section ep-section-tinted" id="bank-metrics" aria-labelledby="bank-metrics-title">
         <div className="container">
           <div className="ep-section-head">
             <span className="ep-eyebrow">Investor Cheat Sheet</span>
             <h2 id="bank-metrics-title">12 Essential Banking Metrics Decoded</h2>
             <p>
-              Banks cannot be analysed like factories — EBITDA and Debt-to-Equity do not work. Use
-              these 12 core metrics to judge spread quality, safety, efficiency, and valuation.
+              Banks cannot be analysed with EBITDA or Debt-to-Equity. Use these 12 metrics to judge
+              spread quality, safety, efficiency, and valuation.
             </p>
           </div>
-          <div className="ep-metrics-check-grid">
+          <div className="ep-metrics-check-grid" style={{ marginBottom: 24 }}>
             {BANKING_METRICS_DECODER.map((m) => (
               <div key={m.code} className="gi-panel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
@@ -277,7 +402,8 @@ export function BankingLandingPage() {
               </div>
             ))}
           </div>
-          <details className="ep-deep-note" style={{ marginTop: 18 }}>
+
+          <details className="ep-deep-note" style={{ marginBottom: 28 }}>
             <summary>
               <ShieldCheck size={15} aria-hidden="true" /> Valuation Note: Why Price-to-Book (P/B) replaces P/E for banks
             </summary>
@@ -288,34 +414,6 @@ export function BankingLandingPage() {
               (P/B). This is an analytical framework, not a buy/sell recommendation.
             </p>
           </details>
-        </div>
-      </section>
-
-      {/* ── Bank Comparisons & What-If Scenario Lab ──────────────── */}
-      <section className="ep-section ep-section-tinted" id="bank-compare" aria-labelledby="bank-compare-title">
-        <div className="container">
-          <div className="ep-section-head">
-            <span className="ep-eyebrow">Competitive Positioning</span>
-            <h2 id="bank-compare-title">Major Indian Banks &amp; Scenario Stress Lab</h2>
-            <p>
-              Compare how PSBs, large private banks, and Small Finance Banks differ in franchise
-              strength — then test illustrative macro shocks on NIM / margin sensitivity.
-            </p>
-          </div>
-
-          <div className="ep-metrics-check-grid" style={{ marginBottom: 28 }}>
-            {BANK_COMPARISON_SNAPSHOT.map((row) => (
-              <div key={row.bank} className="gi-panel">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <strong>{row.bank}</strong>
-                  <span className="vs-badge">{row.type}</span>
-                </div>
-                <p style={{ margin: '6px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                  {row.strength}
-                </p>
-              </div>
-            ))}
-          </div>
 
           <WhatIfScenarioSimulator
             id="bank-scenarios"
@@ -332,7 +430,7 @@ export function BankingLandingPage() {
         id="bank-timeline"
         eyebrow="Industry Developments"
         title="Key Indian Banking Milestones (2016–2026)"
-        subtitle="From IBC clean-up and unsecured retail risk weights to December 2026 monetary tightening."
+        subtitle="From IBC clean-up and the HDFC mega-merger to unsecured retail risk weights, the 2025 rate-cut pivot, and December 2026 calibrated tightening."
         events={BANKING_TIMELINE_EVENTS}
       />
 
@@ -343,8 +441,8 @@ export function BankingLandingPage() {
             <span className="ep-eyebrow">Data Provenance</span>
             <h2 id="bank-sources-title">Official Sources &amp; API Availability</h2>
             <p>
-              Every dataset below notes its real access method so users know what is live via REST
-              API versus manually downloaded from official portals.
+              Every dataset notes its true access method, cost, and refresh frequency — keeping live
+              API feeds strictly separate from dated official PDF/UI publications.
             </p>
           </div>
 
@@ -355,6 +453,7 @@ export function BankingLandingPage() {
                   <th>Source</th>
                   <th>Coverage</th>
                   <th>Access Method</th>
+                  <th>Frequency</th>
                   <th>Cost / Key</th>
                   <th>Link</th>
                 </tr>
@@ -365,6 +464,7 @@ export function BankingLandingPage() {
                     <td><strong>{src.name}</strong></td>
                     <td>{src.scope}</td>
                     <td>{src.access}</td>
+                    <td>{src.freq}</td>
                     <td>{src.cost}</td>
                     <td>
                       <a href={src.url} target="_blank" rel="noreferrer" className="ep-source-link">

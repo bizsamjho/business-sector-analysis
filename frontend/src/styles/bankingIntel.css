@@ -1,0 +1,252 @@
+/* Banking & Financial Services Intelligence — Editorial Styles */
+
+.bk-pulse-wrap,
+.bk-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bk-chart-frame {
+  width: 100%;
+  min-height: 260px;
+}
+
+.bk-live-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.bk-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ₹100 Waterfall Simulator */
+.bk-waterfall {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.bk-wf-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.3fr) 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.bk-wf-row.is-total {
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.bk-wf-row strong {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.bk-wf-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.bk-wf-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.bk-wf-fill.is-pos {
+  background: var(--brand-primary);
+}
+
+.bk-wf-fill.is-mid {
+  background: #58a6c9;
+}
+
+.bk-wf-fill.is-warn {
+  background: #c99738;
+}
+
+.bk-wf-fill.is-neg {
+  background: #d96b52;
+}
+
+.bk-sim-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.bk-sim-summary strong {
+  display: block;
+  font-size: 1.25rem;
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+/* RBI Transmission Bank-Group Impact Strip */
+.bk-impact-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.bk-impact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.bk-impact-cell strong {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.bk-impact-cell small {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Sector Credit Exposure */
+.bk-sector-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bk-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+
+.bk-detail-grid strong {
+  display: block;
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+
+.bk-ripple-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-tinted);
+  border: 1px solid var(--status-positive-border);
+}
+
+.bk-ripple-box p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Bank Selector Chips & Dossier */
+.bk-bank-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 8px;
+}
+
+.bk-bank-chip {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bk-bank-chip:hover {
+  border-color: var(--brand-primary);
+}
+
+.bk-bank-chip.is-active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.bk-bank-chip strong {
+  font-size: 0.86rem;
+}
+
+.bk-bank-chip span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bk-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.bk-dossier-grid p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .bk-impact-strip,
+  .bk-dossier-grid,
+  .bk-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bk-wf-row {
+    grid-template-columns: 1fr 70px;
+  }
+
+  .bk-wf-track {
+    display: none;
+  }
+}

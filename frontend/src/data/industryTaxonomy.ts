@@ -349,9 +349,10 @@ export const BUSINESS_LANDSCAPE: TaxonomyMacroSector[] = [
       'How lenders gather deposits, price credit risk, manage asset-liability cycles, and earn net interest spreads.',
     iconKey: 'landmark',
     accent: 'teal',
-    status: 'planned',
-    publishedGuides: 0,
+    status: 'published',
+    publishedGuides: 1,
     publishedCompanies: 0,
+    to: '/sectors/banking-finance',
     relatedMacroIds: ['energy-power', 'industrials'],
     industries: [
       {
@@ -360,7 +361,9 @@ export const BUSINESS_LANDSCAPE: TaxonomyMacroSector[] = [
         sector_id: 'lending',
         sector_name: 'Credit & Lending',
         name: 'Banking',
-        status: 'planned',
+        status: 'published',
+        guideCount: 1,
+        to: '/sectors/banking-finance',
         businessActivity: 'Financial Services',
         summary: 'Universal retail, SME, and corporate banks.',
         related_industry_ids: ['nbfcs', 'insurance'],
