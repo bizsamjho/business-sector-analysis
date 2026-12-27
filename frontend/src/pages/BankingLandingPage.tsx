@@ -80,19 +80,19 @@ export function BankingLandingPage() {
             <div className="ep-hero-stats">
               <div>
                 <strong>6.00%</strong>
-                <span>RBI Repo · Dec 2026</span>
+                <span>RBI Repo Rate · Dec 2026</span>
               </div>
               <div>
                 <strong>1.8%</strong>
-                <span>SCB GNPA · Mar 2026</span>
+                <span>Bad Loans (GNPA) · Mar 2026</span>
               </div>
               <div>
                 <strong>17.7%</strong>
-                <span>CRAR · Mar 2026</span>
+                <span>Safety Buffer (CRAR) · Mar 2026</span>
               </div>
               <div>
                 <strong>~14.5%</strong>
-                <span>Credit Growth YoY</span>
+                <span>Loan Growth YoY</span>
               </div>
             </div>
 
@@ -297,9 +297,9 @@ export function BankingLandingPage() {
               <ShieldCheck size={15} aria-hidden="true" /> Cheat Sheet: 12 Banking Metrics &amp; Why P/B Replaces P/E
             </summary>
             <p style={{ margin: '10px 0 12px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-              A bank&apos;s raw material is cash and financial assets marked near fair value. Clean
-              books (high PCR, low NNPA) plus sustainable ROA &gt;1.5% earn higher Price-to-Book
-              (P/B) multiples. Informational framework only.
+              A bank&apos;s main raw material is money itself. When bad loans are low and profits are
+              steady (around ₹1.5+ earned for every ₹100 of assets), investors are usually willing
+              to pay a higher Price-to-Book (P/B) ratio — meaning more per rupee of net worth.
             </p>
             <div className="ep-metrics-check-grid">
               {BANKING_METRICS_DECODER.map((m) => (

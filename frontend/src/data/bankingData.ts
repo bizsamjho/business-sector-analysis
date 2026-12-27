@@ -92,14 +92,14 @@ export const REVENUE_PILLARS = [
   {
     label: 'Fee & Commission Income',
     typicalShare: '12%–22%',
-    summary: 'Loan processing fees, card interchange, trade letters of credit, FX markup & wealth distribution.',
-    watchFor: 'Asset-light and ROE-accretive — stronger at private and foreign banks.',
+    summary: 'Everyday charges like loan processing fees, card swipes, money transfers, and selling insurance or mutual funds.',
+    watchFor: 'Banks earn these fees without lending extra money — private and foreign banks do this best.',
   },
   {
     label: 'Treasury & Investment Income',
     typicalShare: '4%–12%',
-    summary: 'Interest coupons and trading/MTM gains on SLR government securities (G-Secs) and corporate bonds.',
-    watchFor: 'Bond prices jump when yields fall; surge in rate-cut cycles, dip during rate hikes.',
+    summary: 'Interest and trading profits from buying safe government bonds (G-Secs) and corporate bonds.',
+    watchFor: 'Bond prices go up when interest rates fall, so this profit jumps during rate cuts and dips during rate hikes.',
   },
   {
     label: 'Wholesale & Investment Banking',
@@ -136,18 +136,18 @@ export const NPA_STAGES = [
 ];
 
 export const BANKING_METRICS_DECODER = [
-  { code: 'NII', name: 'Net Interest Income', formula: 'Interest Earned − Interest Paid', why: 'Core top-line engine of any commercial bank before fees and operating costs.' },
-  { code: 'NIM', name: 'Net Interest Margin', formula: 'NII ÷ Average Earning Assets', why: 'Shows the lending spread per ₹100 of assets. Large Indian banks sit ~2.6%–4.5%.' },
-  { code: 'CASA', name: 'CASA Ratio', formula: '(Current + Savings) ÷ Total Deposits', why: 'Higher CASA means cheaper, stickier funding — protecting NIMs when rates rise.' },
-  { code: 'CD Ratio', name: 'Credit-to-Deposit Ratio', formula: 'Total Loans ÷ Total Deposits', why: 'Measures liquidity stretch; high CD ratios trigger fierce deposit competition.' },
-  { code: 'GNPA / NNPA', name: 'Gross & Net NPA', formula: 'Bad Loans ÷ Total Loans', why: 'GNPA measures total stress; NNPA shows unprovided stress left after provisions.' },
-  { code: 'PCR', name: 'Provision Coverage Ratio', formula: 'Provisions ÷ Gross NPAs', why: 'Measures how well bad loans are already cushioned on the balance sheet.' },
-  { code: 'Credit Cost', name: 'Credit Cost', formula: 'Loan Provisions ÷ Avg Loans', why: 'Annual profit drag from bad loans — lower credit cost drives ROE booms.' },
-  { code: 'ROA / ROE', name: 'Return on Assets / Equity', formula: 'Net Profit ÷ Avg Assets (or Equity)', why: 'ROA shows true asset profitability; ROE adds leverage (ROA × Assets/Equity).' },
-  { code: 'CRAR / CET1', name: 'Capital Adequacy', formula: 'Eligible Capital ÷ Risk-Weighted Assets', why: 'Regulatory safety cushion (India SCB CRAR: 17.7%, CET-1: 15.3%, Mar 2026).' },
-  { code: 'C/I', name: 'Cost-to-Income Ratio', formula: 'Operating Expenses ÷ Net Income', why: 'Efficiency gauge — lower C/I means more revenue flows into profit.' },
-  { code: 'P/B', name: 'Price-to-Book Ratio', formula: 'Market Cap ÷ Book Value of Equity', why: 'Primary bank valuation metric — higher sustainable ROE & clean books earn higher P/B.' },
-  { code: 'BVPS', name: 'Book Value Per Share', formula: 'Net Worth ÷ Shares Outstanding', why: 'Core balance-sheet value backing each share; grows steadily via retained profits.' },
+  { code: 'NII', name: 'Net Interest Income', formula: 'Interest Earned − Interest Paid', why: 'The core money a bank makes from lending, before staff costs, rent, and fees.' },
+  { code: 'NIM', name: 'Net Interest Margin', formula: 'NII ÷ Average Earning Assets', why: 'Shows how much a bank earns per ₹100 lent after paying depositors. Large Indian banks typically earn ₹2.6 to ₹4.5 per ₹100.' },
+  { code: 'CASA', name: 'CASA Ratio', formula: '(Current + Savings) ÷ Total Deposits', why: 'Money in savings and current accounts costs banks less than Fixed Deposits (FDs). Higher CASA means cheaper funding.' },
+  { code: 'CD Ratio', name: 'Credit-to-Deposit Ratio', formula: 'Total Loans ÷ Total Deposits', why: 'Shows how much of its deposits a bank has lent out. If this gets too high, banks must fight harder to attract new deposits.' },
+  { code: 'GNPA / NNPA', name: 'Gross & Net NPA', formula: 'Bad Loans ÷ Total Loans', why: 'A loan becomes an NPA when payments stop for 90+ days. GNPA is total bad loans; NNPA is what remains after setting aside safety money.' },
+  { code: 'PCR', name: 'Provision Coverage Ratio', formula: 'Provisions ÷ Gross NPAs', why: 'Shows how much cash a bank has already kept aside to absorb bad loans — higher means safer profits ahead.' },
+  { code: 'Credit Cost', name: 'Credit Cost', formula: 'Loan Provisions ÷ Avg Loans', why: 'How much profit a bank loses each year because of bad loans. Falling credit cost helps bank profits jump.' },
+  { code: 'ROA / ROE', name: 'Return on Assets / Equity', formula: 'Net Profit ÷ Avg Assets (or Equity)', why: 'ROA shows profit earned on every ₹100 of assets. ROE shows profit earned for shareholders’ money.' },
+  { code: 'CRAR / CET1', name: 'Capital Adequacy', formula: 'Eligible Capital ÷ Risk-Weighted Assets', why: 'A safety cushion so a bank survives sudden loan losses (Indian banks averaged 17.7% vs. 9% minimum, Mar 2026).' },
+  { code: 'C/I', name: 'Cost-to-Income Ratio', formula: 'Operating Expenses ÷ Net Income', why: 'Shows how much of each ₹100 earned goes to staff, branches, and tech. Lower means a more efficient bank.' },
+  { code: 'P/B', name: 'Price-to-Book Ratio', formula: 'Market Cap ÷ Book Value of Equity', why: 'The main way investors value banks — safe, profitable banks usually trade at a higher multiple of their net worth.' },
+  { code: 'BVPS', name: 'Book Value Per Share', formula: 'Net Worth ÷ Shares Outstanding', why: 'The net asset value behind each share of the bank, which grows each year as profits are kept inside the business.' },
 ];
 
 export const BANK_SCENARIO_ARCHETYPES: ScenarioArchetype[] = [

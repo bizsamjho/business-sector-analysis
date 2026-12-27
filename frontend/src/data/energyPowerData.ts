@@ -91,8 +91,8 @@ export const ENERGY_STAGES: EnergyStage[] = [
       'Power plants convert primary energy — coal, sunlight, wind, falling water, or nuclear heat — into electrical energy.',
     businesses: ['NTPC', 'Tata Power', 'Adani Power', 'NHPC', 'Solar & Wind IPPs'],
     howTheyEarn:
-      'Long-term Power Purchase Agreements (PPAs) or selling units on short-term power exchanges (₹/kWh).',
-    keyChallenge: 'Fuel availability, weather variability (solar/wind), and large upfront plant CAPEX.',
+      'Long-term contracts (Power Purchase Agreements, or PPAs) that lock in a price per unit (kWh), or selling power daily on electricity exchanges.',
+    keyChallenge: 'Getting steady fuel, dealing with weather changes (for solar and wind), and the huge upfront cost to build a plant.',
     accent: '#22b573',
   },
   {

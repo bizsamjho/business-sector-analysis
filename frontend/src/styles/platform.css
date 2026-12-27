@@ -210,6 +210,32 @@ html[data-theme='light'] .bk-hero-svg-wrap {
   border-color: var(--border-strong);
 }
 
+/* Consistent hover & keyboard focus feedback across expandable notes, KPIs & buttons */
+details.ep-deep-note > summary {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+details.ep-deep-note > summary:hover {
+  color: var(--brand-primary);
+}
+
+.ep-kpi-card:hover,
+.bk-pipe-node:hover,
+.bk-impact-cell:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+details.ep-deep-note > summary:focus-visible,
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
 /* Override light-hardcoded utility surfaces from earlier CSS layers */
 html[data-theme='dark'] .site-header,
 html[data-theme='dark'] .ix-explorer-bar,
