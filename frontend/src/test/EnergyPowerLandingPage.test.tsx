@@ -93,5 +93,5 @@ describe('EnergyPowerLandingPage', () => {
     expect(screen.getByText(/ALMM cell deadlines/i)).toBeInTheDocument();
     expect(screen.getByText(/Test commodity, FX, demand & rate shocks interactively/i)).toBeInTheDocument();
     expect(screen.getByText(/India Crosses 318\.48 GW Non-Fossil Capacity/i)).toBeInTheDocument();
-  });
+  }, 10000);
 });

@@ -29,6 +29,7 @@ export function Sidebar({
   const { pathname, hash, search } = useLocation();
   const inSectors = pathname === '/sectors' || pathname.startsWith('/sectors/');
   const [sectorsOpen, setSectorsOpen] = useState(true);
+  const [scrollActiveHash, setScrollActiveHash] = useState<string>('');
 
   // Automatically expand Business Sectors when navigating into any sector route
   useEffect(() => {
@@ -36,6 +37,41 @@ export function Sidebar({
       setSectorsOpen(true);
     }
   }, [inSectors]);
+
+  // Reset scroll-tracked hash cleanly on route changes
+  useEffect(() => {
+    setScrollActiveHash(hash);
+  }, [pathname, hash]);
+
+  // Sync active sidebar topic as the user scrolls through sections
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const activeSector = SIDEBAR_SECTORS.find(
+      (s) => s.status === 'published' && s.to === pathname && (s.topics?.length ?? 0) > 0,
+    );
+    if (!activeSector?.topics) return undefined;
+
+    const elements = activeSector.topics
+      .map((t) => document.getElementById(t.hash.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setScrollActiveHash(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: 0.01 },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const isActive = (to: string) => {
     if (to === '/') return pathname === '/';
@@ -179,16 +215,20 @@ export function Sidebar({
                           aria-label={`${sector.name} learning topics`}
                         >
                           {sector.topics!.map((topic, idx) => {
+                            const effectiveHash = scrollActiveHash || hash;
                             const isTopicActive =
                               pathname === sector.to &&
-                              (hash === topic.hash || (!hash && idx === 0));
+                              (effectiveHash === topic.hash || (!effectiveHash && idx === 0));
                             return (
                               <Link
                                 key={topic.id}
                                 to={`${sector.to}${topic.hash}`}
                                 className={`sb-topic-item ${isTopicActive ? 'is-active' : ''}`}
                                 aria-current={isTopicActive ? 'location' : undefined}
-                                onClick={handleNavClick}
+                                onClick={() => {
+                                  setScrollActiveHash(topic.hash);
+                                  handleNavClick();
+                                }}
                               >
                                 {topic.label}
                               </Link>

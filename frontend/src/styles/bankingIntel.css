@@ -234,12 +234,316 @@
   color: var(--text-secondary);
 }
 
+/* ── Animated SVG Hero, Ecosystem Map & Global Link Map ──────────── */
+@keyframes bkDashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.bk-hero-svg-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.bk-hero-svg,
+.bk-eco-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bk-flow-line {
+  fill: none;
+  stroke: var(--brand-primary);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+  animation: bkDashFlow 2.2s linear infinite;
+  opacity: 0.72;
+}
+
+.bk-flow-line.is-gold {
+  stroke: #c99738;
+}
+
+.bk-flow-line.is-blue {
+  stroke: #58a6c9;
+}
+
+.bk-flow-line.is-rev {
+  animation-direction: reverse;
+}
+
+.bk-svg-node {
+  fill: var(--bg-subtle);
+  stroke: var(--border-subtle);
+  stroke-width: 1.5;
+}
+
+.bk-svg-node.is-center {
+  fill: var(--bg-tinted);
+  stroke: var(--brand-primary);
+  stroke-width: 2.2;
+}
+
+.bk-svg-title {
+  fill: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.bk-svg-title.is-sm {
+  font-size: 11px;
+}
+
+.bk-svg-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.bk-eco-layout {
+  grid-template-columns: 1.35fr 0.95fr;
+}
+
+.bk-eco-edge {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  transition: stroke 0.2s ease, opacity 0.2s ease;
+  opacity: 0.65;
+}
+
+.bk-eco-edge.is-lit {
+  stroke: var(--brand-primary);
+  stroke-width: 2.4;
+  opacity: 1;
+  animation: bkDashFlow 1.8s linear infinite;
+}
+
+.bk-eco-edge-label {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.bk-eco-node-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.bk-eco-node-group:focus-visible rect {
+  stroke-dasharray: 4 3;
+}
+
+.bk-eco-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bk-eco-detail-box {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.bk-eco-detail-box strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+/* ── Interactive Balance Sheet X-Ray ─────────────────────────────── */
+.bk-bs-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: stretch;
+  margin: 8px 0;
+}
+
+.bk-bs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bk-bs-head {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.bk-bs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 290px;
+}
+
+.bk-bs-block {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  border-left: 5px solid var(--brand-primary);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.bk-bs-block:hover,
+.bk-bs-block.is-active {
+  background: var(--bg-tinted);
+  border-color: var(--brand-primary);
+}
+
+.bk-bs-block span {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.bk-bs-block strong {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.bk-bs-eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--text-muted);
+}
+
+/* ── Live ₹100 Pipeline & NPA Stress Bar ─────────────────────────── */
+.bk-sim-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bk-pipe-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.bk-pipe-node {
+  flex: 1 1 125px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  text-align: center;
+}
+
+.bk-pipe-node.is-accent {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.bk-pipe-node.is-risk {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+}
+
+.bk-pipe-node strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  margin-top: 2px;
+}
+
+.bk-pipe-node small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.bk-stress-bar {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.bk-stress-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+
+.bk-stress-metrics strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  margin-top: 2px;
+}
+
+/* Sticky-header anchor clearance on Banking sections */
+#bank-overview,
+#bank-ecosystem,
+#bank-balance-sheet,
+#bank-money,
+#bank-rbi,
+#bank-npa,
+#bank-pulse,
+#bank-credit,
+#bank-global,
+#bank-companies,
+#bank-timeline,
+#bank-sources {
+  scroll-margin-top: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-flow-line,
+  .bk-eco-edge.is-lit {
+    animation: none;
+  }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .bk-impact-strip,
   .bk-dossier-grid,
-  .bk-detail-grid {
+  .bk-detail-grid,
+  .bk-eco-layout,
+  .bk-bs-grid,
+  .bk-stress-bar {
     grid-template-columns: 1fr;
+  }
+
+  .bk-bs-eq {
+    display: none;
   }
 
   .bk-wf-row {

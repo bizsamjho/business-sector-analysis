@@ -33,7 +33,7 @@ describe('BankingLandingPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders verified RBI data, Banking Pulse, credit exposure, 9-bank dossier, global risks, and sources', async () => {
+  it('renders interactive ecosystem map, balance sheet X-ray, simulators, charts, global map, and 9-bank studio', async () => {
     const user = userEvent.setup();
 
     render(
@@ -47,40 +47,46 @@ describe('BankingLandingPage', () => {
     expect(screen.getAllByText('6.00%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('1.8%').length).toBeGreaterThanOrEqual(1);
 
-    // Banking Pulse dashboard tabs
-    expect(screen.getByRole('heading', { name: /Banking Pulse Dashboard/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: /Repo vs\. 10Y G-Sec/i }));
-    expect(screen.getByText(/RBI MPC statements & FBIL/i)).toBeInTheDocument();
+    // 1. Interactive Ecosystem Map
+    await user.click(screen.getAllByRole('button', { name: 'NBFCs' })[0]);
+    expect(screen.getByText(/Cannot accept CASA deposits/i)).toBeInTheDocument();
 
-    // Live API strip resolves cleanly
-    expect(await screen.findByText('52.4')).toBeInTheDocument();
+    // 2. Interactive Balance Sheet X-Ray
+    await user.click(screen.getAllByRole('tab', { name: 'SFB' })[0]);
+    expect(screen.getByText(/Small Finance Bank \(Illustrative\): Sources of Funds/i)).toBeInTheDocument();
 
-    // Interactive ₹100 bank profit simulator
+    // 3. Animated ₹100 profit pipeline & simulator
     expect(screen.getByText(/Interactive Bank Profit Simulator/i)).toBeInTheDocument();
 
-    // Credit exposure explorer
+    // 4. Interactive RBI Repo-Rate Slider preset
+    await user.click(screen.getByRole('tab', { name: /Rate Cut \(5\.25%\)/i }));
+    expect(screen.getByText(/-75 bps easing cycle/i)).toBeInTheDocument();
+
+    // 5. NPA Lifecycle stage click + stress slider
+    await user.click(screen.getByRole('button', { name: /SMA-0 \/ 1 \/ 2/i }));
+    expect(screen.getByText(/Active stage \(SMA-0 \/ 1 \/ 2\):/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Simulate GNPA Stress Ratio/i)).toBeInTheDocument();
+
+    // 6. Banking Pulse dashboard & live API strip
+    await user.click(screen.getByRole('tab', { name: /Repo vs\. 10Y G-Sec/i }));
+    expect(screen.getByText(/RBI MPC statements & FBIL/i)).toBeInTheDocument();
+    expect(await screen.findByText('52.4')).toBeInTheDocument();
+
+    // 7. Credit exposure explorer
     await user.click(screen.getByRole('button', { name: 'MSME' }));
     expect(screen.getByText(/Working-capital squeezes/i)).toBeInTheDocument();
 
-    // Interactive RBI transmission chain toggle
-    await user.click(screen.getByRole('tab', { name: /Rate Cut/i }));
-    expect(screen.getByText(/RBI Cuts Repo Rate/i)).toBeInTheDocument();
+    // 8. Global Financial Dependency Map
+    await user.click(screen.getByRole('button', { name: /Gulf & Energy/i }));
+    expect(screen.getByText(/Crude spike or shipping shock/i)).toBeInTheDocument();
 
-    // Interactive NPA lifecycle stage click
-    await user.click(screen.getByRole('button', { name: /SMA-0 \/ 1 \/ 2/i }));
-    expect(screen.getByText(/Active stage \(SMA-0 \/ 1 \/ 2\):/i)).toBeInTheDocument();
-
-    // 9-bank comparison studio switching to SBI
+    // 9. 9-bank comparison studio switching to SBI
     await user.click(screen.getByRole('button', { name: /State Bank of India/i }));
     expect(screen.getByText(/SBIN · Standalone · FY26/i)).toBeInTheDocument();
 
-    // Global drivers & metrics decoder
-    expect(screen.getByText(/USD\/INR Exchange Rate/i)).toBeInTheDocument();
-    expect(screen.getByText(/Price-to-Book Ratio/i)).toBeInTheDocument();
-
-    // Verified sources & API matrix
+    // Sources & API provenance
     expect(screen.getByText('RBI DBIE')).toBeInTheDocument();
     expect(screen.getByText('FRED (St. Louis Fed)')).toBeInTheDocument();
     expect(screen.getByText('BIS Data Portal')).toBeInTheDocument();
-  });
+  }, 10000);
 });

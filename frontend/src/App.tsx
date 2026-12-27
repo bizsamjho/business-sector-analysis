@@ -75,9 +75,19 @@ const SectorAtlasPage = lazy(() =>
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo({ top: 0 });
+    if (hash) {
+      const targetId = hash.slice(1);
+      // Wait a tick for lazy-loaded routes to mount their section element
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+      return () => window.clearTimeout(timer);
     }
+    window.scrollTo({ top: 0 });
+    return undefined;
   }, [pathname, hash]);
   return null;
 }
