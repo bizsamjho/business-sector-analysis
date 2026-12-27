@@ -1,0 +1,333 @@
+/* Animated Nuclear Energy Deep Dive — Theme-Aware (Dark + Light) */
+
+.nuc-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.nuc-hero-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.nuc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nuc-copy h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.nuc-lead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 64ch;
+}
+
+/* Animated 3-stage roadmap track */
+.nuc-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.nuc-milestone {
+  flex: 1 1 120px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.nuc-milestone.is-goal {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.nuc-milestone strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.18rem;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.nuc-milestone.is-goal strong {
+  color: var(--brand-primary);
+}
+
+.nuc-milestone small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.nuc-rail {
+  position: relative;
+  width: 34px;
+  height: 2px;
+  background: var(--border-strong);
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+@keyframes nucSlide {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(38px);
+  }
+}
+
+.nuc-pulse-orb {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 8px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chart-1);
+  animation: nucSlide 1.8s ease-in-out infinite;
+}
+
+.nuc-pulse-orb.is-delay {
+  animation-delay: 0.6s;
+}
+
+/* Animated Orbital Atom SVG */
+.nuc-visual-box {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nuc-svg {
+  width: 100%;
+  max-width: 270px;
+  height: auto;
+  display: block;
+}
+
+@keyframes nucSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nuc-orbit-group {
+  transform-origin: 140px 110px;
+  animation: nucSpin 24s linear infinite;
+}
+
+.nuc-orbit {
+  fill: none;
+  stroke: var(--chart-1);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 5;
+  opacity: 0.7;
+}
+
+.nuc-orbit.is-tilt-a {
+  transform: rotate(60deg);
+  transform-origin: 140px 110px;
+  stroke: var(--chart-2);
+}
+
+.nuc-orbit.is-tilt-b {
+  transform: rotate(-60deg);
+  transform-origin: 140px 110px;
+  stroke: var(--chart-3);
+}
+
+.nuc-core {
+  fill: var(--bg-tinted);
+  stroke: var(--chart-1);
+  stroke-width: 2.2;
+}
+
+.nuc-core-label {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nuc-caption {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+/* Reactor Switcher & Panels */
+.nuc-panel {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nuc-reactor-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nuc-reactor-meta strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.nuc-stat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.nuc-stat-chips strong {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.nuc-reactor-body {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.nuc-reactor-tradeoff {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.nuc-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.nuc-small {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.nuc-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.nuc-mini-card {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nuc-mini-card strong {
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.nuc-mini-card span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--brand-primary);
+}
+
+.nuc-mini-card small {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.nuc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.nuc-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.nuc-list-row strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.nuc-list-row small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuc-orbit-group,
+  .nuc-pulse-orb {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .nuc-hero-grid,
+  .nuc-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .nuc-rail {
+    display: none;
+  }
+}

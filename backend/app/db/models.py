@@ -148,3 +148,24 @@ class SectorEntityProfileRecord(TimestampMixin, Base):
     source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
     verified_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     profile_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class SectorSegmentRecord(TimestampMixin, Base):
+    """Normalized entries for value chain, segments, regulations, risks, markets & guides."""
+
+    __tablename__ = "sector_segments"
+    __table_args__ = (
+        UniqueConstraint("sector_slug", "segment_type", "item_key", name="uq_sector_segment_key"),
+        Index("ix_sector_segments_sector_type", "sector_slug", "segment_type"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    sector_slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    segment_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    item_key: Mapped[str] = mapped_column(String(100), nullable=False)
+    title: Mapped[str] = mapped_column(String(220), nullable=False)
+    subtitle: Mapped[str] = mapped_column(String(260), nullable=False, default="")
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    details_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)

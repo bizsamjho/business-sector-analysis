@@ -27,7 +27,9 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
               ? '/sectors/automotive'
               : meta.id === 'banking-finance'
                 ? '/sectors/banking-finance'
-                : `/sectors?macro_sector=${encodeURIComponent(meta.id)}`;
+                : meta.id === 'pharmaceuticals'
+                  ? '/sectors/pharmaceuticals'
+                  : `/sectors?macro_sector=${encodeURIComponent(meta.id)}`;
 
         return (
           <Link

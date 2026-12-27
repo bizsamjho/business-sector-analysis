@@ -49,6 +49,17 @@ const SECTOR_TOPICS: Record<string, SectorNavTopic[]> = {
     { id: 'companies', label: '9-Bank FY26 Studio', hash: '#bank-companies' },
     { id: 'timeline', label: 'Timeline & Sources', hash: '#bank-timeline' },
   ],
+  'pharmaceuticals': [
+    { id: 'overview', label: 'Overview & FY26 Exports', hash: '#pharma-overview' },
+    { id: 'chain', label: '7-Stage Value Chain', hash: '#pharma-chain' },
+    { id: 'rd', label: 'R&D & Clinical Journey', hash: '#pharma-rd' },
+    { id: 'segments', label: '9 Business Models', hash: '#pharma-segments' },
+    { id: 'shocks', label: 'FDA & API Shock Stories', hash: '#pharma-shocks' },
+    { id: 'global', label: 'Global Markets & Rules', hash: '#pharma-global' },
+    { id: 'companies', label: '12 Indian Companies', hash: '#pharma-companies' },
+    { id: 'metrics', label: '12 Analyst Metrics', hash: '#pharma-metrics' },
+    { id: 'sources', label: 'Timeline & Sources', hash: '#pharma-sources' },
+  ],
 };
 
 /** Route overrides for macro-sectors with dedicated interactive landing pages. */
@@ -56,6 +67,7 @@ const SECTOR_ROUTES: Record<string, string> = {
   'energy-power': '/sectors/energy-power',
   'automotive': '/sectors/automotive',
   'banking-finance': '/sectors/banking-finance',
+  'pharmaceuticals': '/sectors/pharmaceuticals',
 };
 
 /** Data-driven Business Sectors tree for the unified Sidebar navigation. */

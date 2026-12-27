@@ -405,9 +405,10 @@ export const BUSINESS_LANDSCAPE: TaxonomyMacroSector[] = [
       'From chemical active ingredients to regulated formulations, clinical trials, and global generic supply chains.',
     iconKey: 'flask',
     accent: 'sage',
-    status: 'planned',
-    publishedGuides: 0,
+    status: 'published',
+    publishedGuides: 1,
     publishedCompanies: 0,
+    to: '/sectors/pharmaceuticals',
     relatedMacroIds: ['industrials', 'technology'],
     industries: [
       {

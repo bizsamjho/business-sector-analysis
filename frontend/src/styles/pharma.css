@@ -1,0 +1,420 @@
+/* Pharmaceuticals Sector — Theme-Aware, Zero Hardcoded Content */
+
+.ph-page {
+  gap: 36px;
+}
+
+.ph-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.ph-state-card.is-error {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+}
+
+.ph-state-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.ph-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 28px 32px;
+}
+
+.ph-hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.ph-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ph-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.95rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.ph-lead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+.ph-kpi-strip {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ph-kpi-strip strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  color: var(--brand-primary);
+}
+
+.ph-kpi-strip span {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Animated Molecule SVG */
+.ph-hero-visual {
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  padding: 16px;
+}
+
+.ph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ph-hex {
+  fill: var(--bg-surface);
+  stroke: var(--chart-1);
+  stroke-width: 1.8;
+}
+
+.ph-hex.is-accent {
+  stroke: var(--chart-3);
+}
+
+.ph-hex.is-blue {
+  stroke: var(--chart-2);
+}
+
+@keyframes phPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.ph-node-dot {
+  fill: var(--chart-1);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: phPulse 2.4s ease-in-out infinite;
+}
+
+.ph-node-dot.is-gold {
+  fill: var(--chart-3);
+  animation-delay: 0.5s;
+}
+
+.ph-node-dot.is-blue {
+  fill: var(--chart-2);
+  animation-delay: 1s;
+}
+
+.ph-svg-cap {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* Section Headers */
+.ph-sec-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.ph-sec-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  color: var(--text-primary);
+}
+
+.ph-sec-head p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+
+/* Value-Chain Rail */
+.ph-stage-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+}
+
+.ph-stage-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ph-stage-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+.ph-stage-btn.is-active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.ph-stage-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.ph-stage-btn strong {
+  font-size: 0.84rem;
+}
+
+.ph-detail-box h3 {
+  margin: 2px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  color: var(--text-primary);
+}
+
+.ph-body {
+  margin: 0 0 12px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.ph-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ph-meta-grid strong {
+  display: block;
+  font-size: 0.86rem;
+  margin-top: 2px;
+  color: var(--text-primary);
+}
+
+.ph-domino-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.ph-domino-step {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.ph-domino-step strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  margin-top: 3px;
+}
+
+.ph-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ph-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ph-list-row {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ph-list-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ph-subtag {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--brand-primary);
+}
+
+.ph-list-row p {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ph-company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.ph-comp-chip {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ph-comp-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+.ph-comp-chip.is-active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.ph-comp-chip strong {
+  font-size: 0.84rem;
+}
+
+.ph-comp-chip span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ph-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.ph-small {
+  margin: 4px 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Illustrative ₹100 Economics Bars */
+.ph-econ-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ph-econ-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.2fr) 1fr 110px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ph-econ-row strong {
+  text-align: right;
+  font-family: var(--font-mono);
+  color: var(--brand-primary);
+}
+
+.ph-econ-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.ph-econ-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--chart-1);
+}
+
+/* Sticky-header anchor clearance */
+#pharma-overview,
+#pharma-chain,
+#pharma-rd,
+#pharma-segments,
+#pharma-shocks,
+#pharma-global,
+#pharma-companies,
+#pharma-metrics,
+#pharma-sources {
+  scroll-margin-top: 84px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-node-dot {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .ph-hero-grid,
+  .ph-two-col,
+  .ph-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ph-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

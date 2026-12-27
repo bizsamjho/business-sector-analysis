@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.api.routes.sector_content import clear_sector_content_cache
 from app.db.base import Base
 from app.db.models import (
     SectorEntityProfileRecord,
@@ -29,6 +30,7 @@ def test_sector_content_empty_and_database_modes(tmp_path) -> None:
     client = TestClient(test_app)
 
     # Empty mode explicitly reported (no silent mock data)
+    clear_sector_content_cache()
     empty_resp = client.get("/api/sectors/banking-finance/content")
     assert empty_resp.status_code == 200
     assert empty_resp.json()["source_mode"] == "empty"
@@ -76,6 +78,7 @@ def test_sector_content_empty_and_database_modes(tmp_path) -> None:
         )
         session.commit()
 
+    clear_sector_content_cache()
     populated_resp = client.get("/api/sectors/banking-finance/content")
     assert populated_resp.status_code == 200
     payload = populated_resp.json()

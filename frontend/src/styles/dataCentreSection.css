@@ -1,0 +1,232 @@
+/* Animated Data Centre & AI Power Demand Section — Theme-Aware */
+
+.dc-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.dc-hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.dc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dc-copy h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.dc-lead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 64ch;
+}
+
+.dc-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.dc-kpi {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.dc-kpi.is-accent {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.dc-kpi strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.dc-kpi.is-accent strong {
+  color: var(--brand-primary);
+}
+
+.dc-kpi small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Animated Power-to-Rack SVG */
+.dc-visual-box {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dc-svg {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  display: block;
+}
+
+@keyframes dcWireFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.dc-flow-wire {
+  stroke: var(--chart-1);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: dcWireFlow 1.8s linear infinite;
+}
+
+.dc-flow-wire.is-gold {
+  stroke: var(--chart-3);
+}
+
+.dc-flow-wire.is-blue {
+  stroke: var(--chart-2);
+}
+
+.dc-node {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+}
+
+.dc-node.is-rack {
+  fill: var(--bg-tinted);
+  stroke: var(--chart-1);
+  stroke-width: 2;
+}
+
+.dc-node-title {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dc-node-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+/* Panels */
+.dc-panel {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dc-layer-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dc-small {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
+.dc-player-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dc-player-chip {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.dc-player-chip strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.dc-player-chip small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.dc-watch {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.dc-hub-strip {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 1.2fr;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-flow-wire,
+  .dc-orb {
+    animation: none;
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .dc-hero-grid,
+  .dc-kpi-row,
+  .dc-player-grid,
+  .dc-hub-strip {
+    grid-template-columns: 1fr;
+  }
+}

@@ -101,14 +101,21 @@ export async function apiGet<T>(path: string, options: ApiGetOptions = {}): Prom
     retries = 0,
   } = options;
 
+  // Only deduplicate requests that aren't tied to a cancellable caller AbortSignal.
+  // Otherwise React StrictMode's mount -> abort -> remount would hand the second mount
+  // an already-aborted promise and leave loading=true permanently.
+  const canDedupe = !skipCache && !signal;
+
   if (!skipCache) {
     const cached = responseCache.get(path);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.data as T;
     }
-    const existing = inflightRequests.get(path);
-    if (existing) {
-      return existing as Promise<T>;
+    if (canDedupe) {
+      const existing = inflightRequests.get(path);
+      if (existing) {
+        return existing as Promise<T>;
+      }
     }
   }
 
@@ -134,14 +141,14 @@ export async function apiGet<T>(path: string, options: ApiGetOptions = {}): Prom
       }
       throw lastError;
     } finally {
-      if (!skipCache) {
+      if (canDedupe) {
         inflightRequests.delete(path);
       }
     }
   };
 
   const promise = execute();
-  if (!skipCache) {
+  if (canDedupe) {
     inflightRequests.set(path, promise);
   }
   return promise;

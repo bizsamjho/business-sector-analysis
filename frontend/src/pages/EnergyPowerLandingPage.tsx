@@ -53,6 +53,8 @@ import {
 } from '../components/sectors/EnergyResearchSections';
 import { EnergySegmentArt } from '../components/sectors/EnergySegmentArt';
 import { GenerationTechShowcase } from '../components/sectors/GenerationTechShowcase';
+import { NuclearEnergySection } from '../components/sectors/NuclearEnergySection';
+import { DataCentrePowerSection } from '../components/sectors/DataCentrePowerSection';
 import { MetricsDecoderSection } from '../components/sectors/MetricsDecoderSection';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import {
@@ -226,6 +228,12 @@ export function EnergyPowerLandingPage() {
 
       {/* 3b. Verified India Installed Capacity Snapshot (CEA / MNRE / PIB) */}
       <IndiaCapacitySnapshotSection />
+
+      {/* 3b-ii. Animated Nuclear Energy Deep Dive (ref: Markets by Zerodha Hindi) */}
+      <NuclearEnergySection />
+
+      {/* 3b-iii. Animated Data Centre & AI Power Demand Deep Dive */}
+      <DataCentrePowerSection />
 
       {/* 3c. Global Dependencies, Trade & Energy Security */}
       <GlobalTradeDependencySection
