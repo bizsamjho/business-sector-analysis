@@ -36,12 +36,23 @@ const SECTOR_TOPICS: Record<string, SectorNavTopic[]> = {
     { id: 'economics', label: 'Business Models & Costs', hash: '#auto-economics' },
     { id: 'regulations', label: 'Metrics & Regulations', hash: '#auto-regulations' },
   ],
+  'banking-finance': [
+    { id: 'overview', label: 'Overview & RBI Rates', hash: '#bank-overview' },
+    { id: 'ecosystem', label: 'Banks & Institutions', hash: '#bank-ecosystem' },
+    { id: 'money', label: 'How Banks Make Money', hash: '#bank-money' },
+    { id: 'rbi', label: 'RBI Policy Transmission', hash: '#bank-rbi' },
+    { id: 'npa', label: 'Asset Quality & NPAs', hash: '#bank-npa' },
+    { id: 'metrics', label: '12 Metrics Decoded', hash: '#bank-metrics' },
+    { id: 'compare', label: 'Banks & Scenario Lab', hash: '#bank-compare' },
+    { id: 'timeline', label: 'Timeline & Sources', hash: '#bank-timeline' },
+  ],
 };
 
 /** Route overrides for macro-sectors with dedicated interactive landing pages. */
 const SECTOR_ROUTES: Record<string, string> = {
   'energy-power': '/sectors/energy-power',
   'automotive': '/sectors/automotive',
+  'banking-finance': '/sectors/banking-finance',
 };
 
 /** Data-driven Business Sectors tree for the unified Sidebar navigation. */

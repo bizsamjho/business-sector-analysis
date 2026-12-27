@@ -58,6 +58,11 @@ const AutomotiveLandingPage = lazy(() =>
     default: mod.AutomotiveLandingPage,
   })),
 );
+const BankingLandingPage = lazy(() =>
+  import('./pages/BankingLandingPage').then((mod) => ({
+    default: mod.BankingLandingPage,
+  })),
+);
 const EnergyPowerLandingPage = lazy(() =>
   import('./pages/EnergyPowerLandingPage').then((mod) => ({
     default: mod.EnergyPowerLandingPage,
@@ -198,6 +203,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <AutomotiveLandingPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/sectors/banking-finance"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <BankingLandingPage />
             </Suspense>
           }
         />
