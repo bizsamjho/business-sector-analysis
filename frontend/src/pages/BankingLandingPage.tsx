@@ -51,7 +51,7 @@ const reveal = {
 
 export function BankingLandingPage() {
   return (
-    <div className="ep-page">
+    <div className="ep-page bk-page">
       {/* ── Visual Editorial Hero ────────────────────────────────── */}
       <section className="ep-cinematic-hero" id="bank-overview" aria-labelledby="bank-hero-title">
         <div className="container ep-hero-grid">

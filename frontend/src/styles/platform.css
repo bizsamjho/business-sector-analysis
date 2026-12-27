@@ -86,20 +86,20 @@ html[data-theme='dark'] {
 }
 
 html[data-theme='light'] {
-  --bg-canvas: #f7f7f4;
-  --bg-subtle: #eff0eb;
-  --bg-surface: #ffffff;
-  --bg-surface-hover: #fbfbf9;
-  --bg-elevated: #ffffff;
-  --bg-tinted: #e8f1ec;
-  --bg-amber-soft: #faf3e4;
-  --bg-slate-soft: #edf1f4;
-  --bg-rose-soft: #f9edeb;
+  --bg-canvas: #eeece5;
+  --bg-subtle: #e6e3da;
+  --bg-surface: #f7f5f0;
+  --bg-surface-hover: #f1efe9;
+  --bg-elevated: #f9f8f4;
+  --bg-tinted: #e1ece5;
+  --bg-amber-soft: #f3ead4;
+  --bg-slate-soft: #e3e9ed;
+  --bg-rose-soft: #f2e4e1;
 
-  --text-primary: #141c18;
-  --text-secondary: #37433d;
-  --text-muted: #55615b;
-  --text-on-brand: #ffffff;
+  --text-primary: #1c231f;
+  --text-secondary: #3a443e;
+  --text-muted: #525c56;
+  --text-on-brand: #f7f5f0;
 
   --brand-primary: #133c2e;
   --brand-primary-hover: #0b291f;
@@ -108,9 +108,9 @@ html[data-theme='light'] {
   --brand-gold: #b88a35;
   --brand-rule: #212925;
 
-  --border-subtle: #dfdfd6;
-  --border-strong: #c4c7bc;
-  --border-hairline: #e6e7df;
+  --border-subtle: #d5d1c6;
+  --border-strong: #bbb6a9;
+  --border-hairline: #ddd9cf;
 
   --status-positive-bg: #e5f2e9;
   --status-positive-text: #145331;
@@ -150,8 +150,8 @@ html[data-theme='light'] {
   --chart-3: #9a6914;
   --chart-4: #b53d2a;
   --chart-5: #516072;
-  --tooltip-bg: #ffffff;
-  --tooltip-border: #c4c7bc;
+  --tooltip-bg: #f7f5f0;
+  --tooltip-border: #bbb6a9;
   --hover-ring: rgba(19, 60, 46, 0.18);
 
   --shadow-xs: 0 1px 2px rgba(19, 60, 46, 0.04);
@@ -164,7 +164,7 @@ html[data-theme='light'] .site-header,
 html[data-theme='light'] .ix-explorer-bar,
 html[data-theme='light'] .explorer-tabs-bar,
 html[data-theme='light'] .company-sticky-nav {
-  background: rgba(247, 247, 244, 0.94);
+  background: rgba(238, 236, 229, 0.94);
   border-color: var(--border-subtle);
 }
 
