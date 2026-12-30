@@ -68,6 +68,11 @@ const PharmaceuticalsLandingPage = lazy(() =>
     default: mod.PharmaceuticalsLandingPage,
   })),
 );
+const PharmaBusinessModelsPage = lazy(() =>
+  import('./pages/PharmaBusinessModelsPage').then((mod) => ({
+    default: mod.PharmaBusinessModelsPage,
+  })),
+);
 const EnergyPowerLandingPage = lazy(() =>
   import('./pages/EnergyPowerLandingPage').then((mod) => ({
     default: mod.EnergyPowerLandingPage,
@@ -226,6 +231,14 @@ export function AppRoutes() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <BankingLandingPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/sectors/pharmaceuticals/business-models"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <PharmaBusinessModelsPage />
             </Suspense>
           }
         />

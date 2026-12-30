@@ -4,15 +4,21 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
-  Building2,
   Database,
   ExternalLink,
   FlaskConical,
-  Globe2,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import {
+  PharmaCompanyStudio,
+  PharmaEconomicsLab,
+  PharmaGlobalSupplyMap,
+  PharmaRdFunnel,
+  PharmaShockVisualizer,
+  PharmaValueChainDiagram,
+} from '../components/sectors/PharmaVisuals';
 import { useAsyncData } from '../hooks/useAsyncData';
 import {
   fetchPharmaceuticalsContent,
@@ -26,7 +32,7 @@ function byType(segments: SectorSegmentDto[], type: string): SectorSegmentDto[] 
   return segments.filter((s) => s.segment_type === type);
 }
 
-/** Animated Molecule-to-Medicine SVG visual (UI artwork only — zero business facts hardcoded). */
+/** Animated Molecule-to-Medicine SVG visual (UI artwork only). */
 function PharmaHeroVisual() {
   return (
     <div className="ph-hero-visual" aria-hidden="true">
@@ -38,7 +44,6 @@ function PharmaHeroVisual() {
           </radialGradient>
         </defs>
         <circle cx="190" cy="120" r="108" fill="url(#phGlow)" />
-        {/* Clean hexagon ring chain */}
         <polygon points="118,86 150,68 182,86 182,122 150,140 118,122" className="ph-hex" />
         <polygon points="182,86 214,68 246,86 246,122 214,140 182,122" className="ph-hex is-accent" />
         <polygon points="150,140 182,122 214,140 214,176 182,194 150,176" className="ph-hex is-blue" />
@@ -58,12 +63,7 @@ export function PharmaceuticalsLandingPage() {
     (signal) => fetchPharmaceuticalsContent(signal),
     [],
   );
-
-  const [vcKey, setVcKey] = useState<string>('ksm');
-  const [rdKey, setRdKey] = useState<string>('clinical');
   const [segKey, setSegKey] = useState<string>('branded-generics');
-  const [shockKey, setShockKey] = useState<string>('fda-warning');
-  const [companySlug, setCompanySlug] = useState<string>('sun-pharma');
 
   if (loading) {
     return (
@@ -105,7 +105,6 @@ export function PharmaceuticalsLandingPage() {
   }
 
   const headlines = data.metrics.filter((m) => m.metric_group === 'headline');
-  const economics = data.metrics.filter((m) => m.metric_group === 'economics');
   const valueChain = byType(data.segments, 'value_chain');
   const rdStages = byType(data.segments, 'rd_stage');
   const segments = byType(data.segments, 'segment');
@@ -115,16 +114,7 @@ export function PharmaceuticalsLandingPage() {
   const metricGuide = byType(data.segments, 'metric_guide');
   const sources = byType(data.segments, 'source');
 
-  const activeVc = valueChain.find((v) => v.item_key === vcKey) ?? valueChain[0];
-  const activeRd = rdStages.find((r) => r.item_key === rdKey) ?? rdStages[0];
   const activeSeg = segments.find((s) => s.item_key === segKey) ?? segments[0];
-  const activeShock = shocks.find((s) => s.item_key === shockKey) ?? shocks[0];
-  const activeCompany =
-    data.entity_profiles.find((c) => c.entity_slug === companySlug) ?? data.entity_profiles[0];
-
-  const shockSteps = Array.isArray(activeShock?.details_payload?.steps)
-    ? (activeShock.details_payload.steps as string[])
-    : [];
 
   return (
     <div className="ep-page ph-page">
@@ -149,9 +139,8 @@ export function PharmaceuticalsLandingPage() {
               Pharmacy of the World.
             </h1>
             <p className="ph-lead">
-              Follow the real business behind every tablet — from Chinese chemical inputs and US FDA
-              inspections to why two drugmakers with the same sales can earn completely different
-              profits.
+              An interactive visual journey through India’s medicine business — follow chemical
+              inputs, explore R&amp;D risk, simulate profit margins, and compare 12 listed leaders.
             </p>
 
             <div className="ph-kpi-strip">
@@ -165,10 +154,10 @@ export function PharmaceuticalsLandingPage() {
 
             <div className="ep-hero-actions">
               <a href="#pharma-chain" className="btn btn-primary">
-                Explore Value Chain <ArrowRight size={15} aria-hidden="true" />
+                Follow a Medicine <ArrowRight size={15} aria-hidden="true" />
               </a>
               <a href="#pharma-companies" className="btn btn-ghost">
-                12 Indian Companies
+                Compare 12 Companies
               </a>
             </div>
           </div>
@@ -177,126 +166,40 @@ export function PharmaceuticalsLandingPage() {
         </div>
       </section>
 
-      {/* ── 01 · 7-Stage Value Chain ─────────────────────────────── */}
+      {/* ── 01 · Animated 7-Stage Value Chain ────────────────────── */}
       <section className="ep-section" id="pharma-chain" aria-labelledby="pharma-chain-title">
         <div className="ph-sec-head">
           <span className="ep-eyebrow">01 · Follow the Medicine</span>
           <h2 id="pharma-chain-title">From Raw Chemical to Pharmacy Counter</h2>
-          <p>Click any stage to see who participates, how they earn money, and where risks hide.</p>
         </div>
-
-        <div className="ph-stage-rail" role="tablist" aria-label="Pharmaceutical value chain stages">
-          {valueChain.map((st, idx) => (
-            <button
-              key={st.item_key}
-              type="button"
-              role="tab"
-              aria-selected={activeVc?.item_key === st.item_key}
-              className={`ph-stage-btn ${activeVc?.item_key === st.item_key ? 'is-active' : ''}`}
-              onClick={() => setVcKey(st.item_key)}
-            >
-              <span className="ph-stage-num">0{idx + 1}</span>
-              <strong>{st.title}</strong>
-            </button>
-          ))}
-        </div>
-
-        {activeVc && (
-          <motion.div
-            key={activeVc.item_key}
-            initial={{ opacity: 0.45, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
-            className="gi-panel ph-detail-box"
-          >
-            <span className="gi-mini-label">{activeVc.subtitle} · Source: {activeVc.source_label}</span>
-            <h3>{activeVc.title}</h3>
-            <p className="ph-body">{activeVc.summary}</p>
-            <div className="ph-meta-grid">
-              <div><span className="ep-kpi-label">Key Players</span><strong>{String(activeVc.details_payload.players ?? '—')}</strong></div>
-              <div><span className="ep-kpi-label">How They Earn</span><strong>{String(activeVc.details_payload.revenue ?? '—')}</strong></div>
-              <div><span className="ep-kpi-label">Main Risk</span><strong>{String(activeVc.details_payload.risk ?? '—')}</strong></div>
-            </div>
-          </motion.div>
-        )}
+        <PharmaValueChainDiagram stages={valueChain} />
       </section>
 
-      {/* ── 01b · R&D & Commercialization Journey (API-driven) ──── */}
+      {/* ── 02 · Animated R&D & Clinical Trial Risk Funnel ───────── */}
       {rdStages.length > 0 && (
         <section className="ep-section" id="pharma-rd" aria-labelledby="pharma-rd-title">
           <div className="ph-sec-head">
             <span className="ep-eyebrow">02 · Innovators vs. Generics &amp; CRAMS</span>
             <h2 id="pharma-rd-title">The Long, Risky Journey From Lab Idea to Medicine</h2>
             <p>
-              Innovators risk years and billions on trials before earning a patent; Indian generics
-              and CDMO/CRAMS partners step in with speed, chemistry, and manufacturing scale.
+              Bar length shows remaining commercial odds; innovators shoulder trial risk while
+              Indian generics and CDMOs earn from scale, speed, and chemistry.
             </p>
           </div>
-
-          <div className="ph-stage-rail" role="tablist" aria-label="R&D and clinical trial stages">
-            {rdStages.map((r, idx) => (
-              <button
-                key={r.item_key}
-                type="button"
-                role="tab"
-                aria-selected={activeRd?.item_key === r.item_key}
-                className={`ph-stage-btn ${activeRd?.item_key === r.item_key ? 'is-active' : ''}`}
-                onClick={() => setRdKey(r.item_key)}
-              >
-                <span className="ph-stage-num">0{idx + 1}</span>
-                <strong>{r.title}</strong>
-              </button>
-            ))}
-          </div>
-
-          {activeRd && (
-            <motion.div
-              key={activeRd.item_key}
-              initial={{ opacity: 0.45, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22 }}
-              className="gi-panel ph-detail-box"
-            >
-              <span className="gi-mini-label">{activeRd.subtitle} · Source: {activeRd.source_label}</span>
-              <h3>{activeRd.title}</h3>
-              <p className="ph-body">{activeRd.summary}</p>
-              <div className="ph-meta-grid">
-                <div><span className="ep-kpi-label">Who Leads Here</span><strong>{String(activeRd.details_payload.who ?? '—')}</strong></div>
-                <div><span className="ep-kpi-label">Typical Timeline</span><strong>{String(activeRd.details_payload.duration ?? '—')}</strong></div>
-                <div><span className="ep-kpi-label">Business Risk</span><strong>{String(activeRd.details_payload.risk ?? '—')}</strong></div>
-              </div>
-            </motion.div>
-          )}
-
-          {economics.length > 0 && (
-            <div className="gi-panel" style={{ marginTop: 12 }}>
-              <span className="gi-mini-label">Illustrative Unit Economics (from Backend API)</span>
-              <div className="ph-econ-bars">
-                {economics.map((ec) => {
-                  const num = Number(ec.value_numeric) || 0;
-                  return (
-                    <div key={ec.metric_key} className="ph-econ-row">
-                      <span>{ec.label}</span>
-                      <div className="ph-econ-track">
-                        <div className="ph-econ-fill" style={{ width: `${Math.min(100, num * 3)}%` }} />
-                      </div>
-                      <strong>₹{ec.value_numeric} profit</strong>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="gi-source-line">Illustrative comparison showing why branded/specialty drugs retain more profit per ₹100 than plain generics.</p>
-            </div>
-          )}
+          <PharmaRdFunnel stages={rdStages} />
         </section>
       )}
 
-      {/* ── 02 · 9 Business Segments ─────────────────────────────── */}
+      {/* ── 03 · Business Models Explorer ────────────────────────── */}
       <section className="ep-section" id="pharma-segments" aria-labelledby="pharma-seg-title">
-        <div className="ph-sec-head">
-          <span className="ep-eyebrow">02 · Business Models</span>
-          <h2 id="pharma-seg-title">Nine Ways Pharma Companies Make Money</h2>
-          <p>Making plain generic pills is a very different business from inventing specialty drugs or running lab research.</p>
+        <div className="ph-seg-actions">
+          <div className="ph-sec-head" style={{ marginBottom: 0 }}>
+            <span className="ep-eyebrow">03 · Business Models</span>
+            <h2 id="pharma-seg-title">How Different Pharma Companies Earn Money</h2>
+          </div>
+          <Link to="/sectors/pharmaceuticals/business-models" className="btn btn-primary">
+            Explore Visual Deep Dive <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
 
         <div className="gi-pill-row" role="tablist" aria-label="Pharmaceutical business segments">
@@ -319,7 +222,7 @@ export function PharmaceuticalsLandingPage() {
             key={activeSeg.item_key}
             initial={{ opacity: 0.45, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="gi-panel ph-detail-box"
           >
             <span className="gi-mini-label">{activeSeg.subtitle}</span>
@@ -330,145 +233,68 @@ export function PharmaceuticalsLandingPage() {
               <div><span className="ep-kpi-label">Upfront CAPEX</span><strong>{String(activeSeg.details_payload.capex ?? '—')}</strong></div>
               <div><span className="ep-kpi-label">Competitive Edge</span><strong>{String(activeSeg.details_payload.edge ?? '—')}</strong></div>
             </div>
+            <div className="ph-meta-grid" style={{ marginTop: 10 }}>
+              <div><span className="ep-kpi-label">Who Pays</span><strong>{String(activeSeg.details_payload.who_pays ?? '—')}</strong></div>
+              <div><span className="ep-kpi-label">How It Earns</span><strong>{String(activeSeg.details_payload.revenue_model ?? '—')}</strong></div>
+              <div><span className="ep-kpi-label">Indian Examples</span><strong>{String(activeSeg.details_payload.examples ?? '—')}</strong></div>
+            </div>
           </motion.div>
         )}
       </section>
 
-      {/* ── 03 · Cause-and-Effect Shock Stories ──────────────────── */}
-      <section className="ep-section" id="pharma-shocks" aria-labelledby="pharma-shock-title">
+      {/* ── 04 · Interactive ₹100 Profit Lab ─────────────────────── */}
+      <section className="ep-section" aria-labelledby="pharma-econ-title">
         <div className="ph-sec-head">
-          <span className="ep-eyebrow">03 · Real-World Cause &amp; Effect</span>
-          <h2 id="pharma-shock-title">What Happens When Things Go Wrong?</h2>
-          <p>Switch between three classic pharma shocks — including why a US FDA Warning Letter is different from an Import Alert.</p>
+          <span className="ep-eyebrow">04 · Financial Storytelling</span>
+          <h2 id="pharma-econ-title">Why Two Drugmakers Earn Completely Different Margins</h2>
         </div>
-
-        <div className="gi-pill-row" role="tablist" aria-label="Pharmaceutical shock scenario">
-          {shocks.map((sh) => (
-            <button
-              key={sh.item_key}
-              type="button"
-              role="tab"
-              aria-selected={activeShock?.item_key === sh.item_key}
-              className={`gi-pill ${activeShock?.item_key === sh.item_key ? 'is-active' : ''}`}
-              onClick={() => setShockKey(sh.item_key)}
-            >
-              {sh.title}
-            </button>
-          ))}
-        </div>
-
-        {activeShock && (
-          <div className="gi-panel ph-detail-box">
-            <span className="gi-mini-label">{activeShock.subtitle} · Source: {activeShock.source_label}</span>
-            <p className="ph-body">{activeShock.summary}</p>
-            <div className="ph-domino-grid">
-              {shockSteps.map((step, i) => (
-                <div key={step} className="ph-domino-step">
-                  <span className="gi-domino-num">0{i + 1}</span>
-                  <strong>{step}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <PharmaEconomicsLab />
       </section>
 
-      {/* ── 04 · Global Markets & Regulations ────────────────────── */}
+      {/* ── 05 · Interactive Global Supply-Chain Map ─────────────── */}
       <section className="ep-section" id="pharma-global" aria-labelledby="pharma-global-title">
         <div className="ph-sec-head">
-          <span className="ep-eyebrow">
-            <Globe2 size={13} aria-hidden="true" /> 04 · Markets &amp; Rules
-          </span>
-          <h2 id="pharma-global-title">Where Indian Medicines Sell &amp; Who Sets the Rules</h2>
+          <span className="ep-eyebrow">05 · Global Supply Chain</span>
+          <h2 id="pharma-global-title">China Inputs In, Global Medicines Out</h2>
         </div>
+        <PharmaGlobalSupplyMap markets={markets} />
 
-        <div className="ph-two-col">
-          <div className="gi-panel">
-            <span className="gi-mini-label">Key Markets</span>
-            <div className="ph-stack-list">
-              {markets.map((m) => (
-                <div key={m.item_key} className="ph-list-row">
-                  <div>
-                    <strong>{m.title}</strong>
-                    <span className="ph-subtag">{m.subtitle}</span>
-                    <p>{m.summary}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <details className="ep-deep-note" style={{ marginTop: 14 }}>
+          <summary>
+            <ShieldCheck size={15} aria-hidden="true" /> Regulators &amp; Policy Reference (CDSCO, US FDA, NPPA, PLI)
+          </summary>
+          <div className="ep-metrics-check-grid" style={{ marginTop: 12 }}>
+            {regs.map((r) => (
+              <div key={r.item_key} className="gi-panel">
+                <strong>{r.title}</strong>
+                <span className="ph-subtag">{r.subtitle}</span>
+                <p className="ph-small">{r.summary}</p>
+              </div>
+            ))}
           </div>
-
-          <div className="gi-panel">
-            <span className="gi-mini-label">Regulators &amp; Government Policy</span>
-            <div className="ph-stack-list">
-              {regs.map((r) => (
-                <div key={r.item_key} className="ph-list-row">
-                  <div>
-                    <strong>{r.title}</strong>
-                    <span className="ph-subtag">{r.subtitle}</span>
-                    <p>{r.summary}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        </details>
       </section>
 
-      {/* ── 05 · 12 Indian Pharma Companies ──────────────────────── */}
+      {/* ── 06 · Animated Cause-and-Effect Shock Stories ─────────── */}
+      <section className="ep-section" id="pharma-shocks" aria-labelledby="pharma-shock-title">
+        <div className="ph-sec-head">
+          <span className="ep-eyebrow">06 · Cause &amp; Effect Lab</span>
+          <h2 id="pharma-shock-title">What Happens When Things Go Wrong?</h2>
+        </div>
+        <PharmaShockVisualizer shocks={shocks} />
+      </section>
+
+      {/* ── 07 · Filterable 12-Company Studio ────────────────────── */}
       <section className="ep-section" id="pharma-companies" aria-labelledby="pharma-comp-title">
         <div className="ph-sec-head">
-          <span className="ep-eyebrow">
-            <Building2 size={13} aria-hidden="true" /> 05 · Company Explorer
-          </span>
-          <h2 id="pharma-comp-title">12 Listed Indian Pharma Leaders Compared</h2>
-          <p>Not every pharma company does the same thing — click a company to inspect its business model, moat, and main risk.</p>
+          <span className="ep-eyebrow">07 · Company Comparison Studio</span>
+          <h2 id="pharma-comp-title">12 Listed Indian Pharma Leaders</h2>
         </div>
-
-        <div className="ph-company-grid" aria-label="Select a pharmaceutical company">
-          {data.entity_profiles.map((c) => (
-            <button
-              key={c.entity_slug}
-              type="button"
-              className={`ph-comp-chip ${activeCompany?.entity_slug === c.entity_slug ? 'is-active' : ''}`}
-              aria-pressed={activeCompany?.entity_slug === c.entity_slug}
-              onClick={() => setCompanySlug(c.entity_slug)}
-            >
-              <strong>{c.name}</strong>
-              <span>{c.category}</span>
-            </button>
-          ))}
-        </div>
-
-        {activeCompany && (
-          <motion.article
-            key={activeCompany.entity_slug}
-            initial={{ opacity: 0.45, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
-            className="gi-panel ph-detail-box"
-          >
-            <div className="gi-head" style={{ alignItems: 'center' }}>
-              <div>
-                <span className="gi-mini-label">
-                  {activeCompany.ticker} · {activeCompany.reporting_basis} · {activeCompany.reporting_period}
-                </span>
-                <h3>{activeCompany.name}</h3>
-              </div>
-              <span className="vs-badge">{activeCompany.category}</span>
-            </div>
-            <p className="ph-body">{String(activeCompany.profile_payload.model ?? '')}</p>
-            <div className="ph-meta-grid">
-              <div><span className="ep-kpi-label">Competitive Edge</span><strong>{String(activeCompany.profile_payload.edge ?? '—')}</strong></div>
-              <div><span className="ep-kpi-label">Key Risk to Watch</span><strong>{String(activeCompany.profile_payload.risk ?? '—')}</strong></div>
-              <div><span className="ep-kpi-label">Source</span><strong>{activeCompany.source_label}</strong></div>
-            </div>
-          </motion.article>
-        )}
+        <PharmaCompanyStudio companies={data.entity_profiles} />
       </section>
 
-      {/* ── 06 · Metrics Cheat Sheet, Timeline & Sources ─────────── */}
-      <section className="ep-section" id="pharma-metrics" aria-labelledby="pharma-met-title">
+      {/* ── 08 · Metrics Cheat Sheet, Timeline & Sources ─────────── */}
+      <section className="ep-section" id="pharma-metrics">
         <details className="ep-deep-note">
           <summary>
             <ShieldCheck size={15} aria-hidden="true" /> Cheat Sheet: 12 Pharma Metrics Every Investor Checks
@@ -478,7 +304,7 @@ export function PharmaceuticalsLandingPage() {
               <div key={mg.item_key} className="gi-panel">
                 <strong style={{ color: 'var(--brand-primary)' }}>{mg.title}</strong>
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}> · {mg.subtitle}</span>
-                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{mg.summary}</p>
+                <p className="ph-small">{mg.summary}</p>
               </div>
             ))}
           </div>
@@ -487,8 +313,8 @@ export function PharmaceuticalsLandingPage() {
 
       <section className="ep-section" id="pharma-sources" aria-labelledby="pharma-src-title">
         <div className="ph-sec-head">
-          <span className="ep-eyebrow">06 · Milestones &amp; Sources</span>
-          <h2 id="pharma-src-title">Key Developments &amp; Official Data Provenance</h2>
+          <span className="ep-eyebrow">08 · Milestones &amp; Provenance</span>
+          <h2 id="pharma-src-title">Key Developments &amp; Official Sources</h2>
         </div>
 
         <div className="ph-timeline-grid">

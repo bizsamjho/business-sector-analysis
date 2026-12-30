@@ -388,6 +388,299 @@
   background: var(--chart-1);
 }
 
+/* Visual Documentary Components */
+.ph-visual-panel {
+  gap: 16px;
+}
+
+.ph-chain-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ph-detail-inner {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ph-detail-inner h3 {
+  margin: 2px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  color: var(--text-primary);
+}
+
+.ph-funnel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.ph-funnel-step {
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ph-funnel-step:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+.ph-funnel-step.is-active {
+  border-color: var(--brand-primary);
+  background: var(--bg-tinted);
+}
+
+.ph-funnel-step strong {
+  font-size: 0.85rem;
+}
+
+.ph-funnel-step small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ph-funnel-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.ph-funnel-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms ease;
+}
+
+/* Self-contained Global Supply-Chain SVG styles (decoupled from Banking) */
+.ph-svg-node-group {
+  cursor: pointer;
+}
+
+.ph-svg-node-group:focus-visible .ph-map-node,
+.ph-svg-node-group:hover .ph-map-node {
+  stroke: var(--chart-1);
+  stroke-width: 2;
+}
+
+.ph-map-node {
+  fill: var(--bg-surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+  transition: fill 160ms ease, stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.ph-map-node.is-center {
+  fill: var(--bg-tinted);
+  stroke: var(--chart-1);
+  stroke-width: 2.2;
+}
+
+.ph-map-node.is-selected {
+  fill: var(--bg-tinted);
+  stroke: var(--chart-1);
+  stroke-width: 2.2;
+}
+
+.ph-map-title {
+  fill: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ph-map-title.is-sm {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+
+.ph-map-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.ph-map-pill {
+  fill: var(--bg-surface);
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.ph-map-pill-text {
+  fill: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.ph-map-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ph-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ph-legend-line {
+  width: 18px;
+  height: 0;
+  border-top-width: 2px;
+  display: inline-block;
+}
+
+.ph-legend-line.is-import {
+  border-top-style: dashed;
+  border-top-color: var(--chart-4);
+}
+
+.ph-legend-line.is-us {
+  border-top-style: solid;
+  border-top-color: var(--chart-1);
+}
+
+.ph-legend-line.is-other {
+  border-top-style: dashed;
+  border-top-color: var(--chart-2);
+}
+
+/* Business Models Sub-Page */
+.ph-seg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.ph-bm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.ph-bm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.ph-bm-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.ph-bm-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ph-bm-card h3 {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  color: var(--text-primary);
+}
+
+.ph-bm-margin-pill {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-tinted);
+  color: var(--brand-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.ph-bm-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.ph-bm-flow-step span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ph-bm-flow-step strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.79rem;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.ph-bm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+}
+
+.ph-bm-facts span {
+  display: block;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ph-bm-facts strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-primary);
+}
+
+.ph-bm-source {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 6px;
+}
+
 /* Sticky-header anchor clearance */
 #pharma-overview,
 #pharma-chain,
@@ -410,7 +703,8 @@
 @media (max-width: 960px) {
   .ph-hero-grid,
   .ph-two-col,
-  .ph-meta-grid {
+  .ph-meta-grid,
+  .ph-bm-flow {
     grid-template-columns: 1fr;
   }
 
