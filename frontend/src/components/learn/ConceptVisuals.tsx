@@ -1,4 +1,5 @@
 import type { ConceptVisualKey } from '../../data/learningCurriculum';
+import type { FundamentalVisualKey } from '../../data/businessFundamentalsData';
 import {
   INDUSTRY_CLASSIFICATION_TREE,
   MANUFACTURING_STAGES,
@@ -12,12 +13,21 @@ import {
   RevenueProfitVisualizer,
   ThreeStatementsMap,
 } from './FinancialVisuals';
+import {
+  BalanceSheetExplorer,
+  BusinessModelsVisual,
+  CapexOpexVisual,
+  CompetitionScaleVisual,
+  GlobalTradeFlowVisual,
+  MarginsRoiVisual,
+  SupplyDemandChart,
+} from './FundamentalsVisuals';
 import { InteractiveEcosystemFlow } from './InteractiveEcosystemFlow';
 import { InteractiveIndustryTreeMini } from './InteractiveIndustryTreeMini';
 import { ProcessFlowDiagram } from './ProcessFlowDiagram';
 
 interface ConceptVisualProps {
-  visualKey: ConceptVisualKey;
+  visualKey: ConceptVisualKey | FundamentalVisualKey;
 }
 
 function ValueVsSupplyComparison() {
@@ -92,7 +102,7 @@ export function ConceptVisual({ visualKey }: ConceptVisualProps) {
       return <FixedVariableInteractive />;
     case 'margin-bridge':
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="lk-stacked-visuals">
           <MarginBridgeInteractive />
           <ThreeStatementsMap />
         </div>
@@ -105,6 +115,20 @@ export function ConceptVisual({ visualKey }: ConceptVisualProps) {
           stages={WORKING_CAPITAL_STAGES}
         />
       );
+    case 'assets-liabilities-equity':
+      return <BalanceSheetExplorer />;
+    case 'demand-supply-pricing':
+      return <SupplyDemandChart />;
+    case 'business-models-revenue':
+      return <BusinessModelsVisual />;
+    case 'competition-scale':
+      return <CompetitionScaleVisual />;
+    case 'imports-exports-supply-chains':
+      return <GlobalTradeFlowVisual />;
+    case 'capex-vs-opex':
+      return <CapexOpexVisual />;
+    case 'margins-profitability-roi':
+      return <MarginsRoiVisual />;
     default:
       return null;
   }

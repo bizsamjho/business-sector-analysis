@@ -1,49 +1,302 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
-  Factory,
-  Layers,
-  Scale,
+  Lightbulb,
+  Menu,
   Search,
+  Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { ConceptVisual } from '../components/learn/ConceptVisuals';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import {
-  LEARN_CATEGORIES,
-  findLearnTopic,
-  searchLearnTopics,
-  type LearnIconKey,
-} from '../data/learningCurriculum';
+  ALL_FUNDAMENTAL_TOPICS,
+  FUNDAMENTAL_MODULES,
+  findFundamentalTopic,
+  searchFundamentalTopics,
+} from '../data/businessFundamentalsData';
+import { findLearnTopic } from '../data/learningCurriculum';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import '../styles/learn.css';
 
-const CATEGORY_ICONS: Record<LearnIconKey, typeof Compass> = {
-  compass: Compass,
-  factory: Factory,
-  layers: Layers,
-  scale: Scale,
-  'bar-chart': BarChart3,
-};
+function FundamentalsWorkspace({ topicId }: { topicId?: string }) {
+  const { module, topic, index, total, prev, next } = findFundamentalTopic(topicId);
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(FUNDAMENTAL_MODULES.map((m) => [m.id, true])),
+  );
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useDocumentTitle(`${topic.title} · Business Fundamentals · BizSamjho`);
+
+  const toggleModule = (modId: string) => {
+    setOpenModules((prevState) => ({ ...prevState, [modId]: !prevState[modId] }));
+  };
+
+  return (
+    <div className="lk-studio-shell explorer-fade-in">
+      {/* Persistent Left Topic Sidebar (Collapsible module groups) */}
+      <aside
+        className={`lk-studio-sidebar ${mobileNavOpen ? 'is-mobile-open' : ''}`}
+        aria-label="Business Fundamentals curriculum navigation"
+      >
+        <div className="lk-studio-sb-head">
+          <div className="lk-studio-sb-brand">
+            <span className="lk-studio-icon" aria-hidden="true">
+              <Compass size={16} />
+            </span>
+            <div>
+              <strong>Business Fundamentals</strong>
+              <span>{total} Visual Topics</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="lk-mobile-drawer-close"
+            onClick={() => setMobileNavOpen(false)}
+            aria-label="Close topics menu"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="lk-studio-nav" aria-label="Fundamentals topics">
+          {FUNDAMENTAL_MODULES.map((mod) => {
+            const isOpen = openModules[mod.id] ?? true;
+            return (
+              <div key={mod.id} className="lk-mod-group">
+                <button
+                  type="button"
+                  className="lk-mod-toggle"
+                  onClick={() => toggleModule(mod.id)}
+                  aria-expanded={isOpen}
+                >
+                  <span>{mod.title}</span>
+                  {isOpen ? (
+                    <ChevronDown size={14} aria-hidden="true" />
+                  ) : (
+                    <ChevronRight size={14} aria-hidden="true" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <div className="lk-mod-list">
+                    {mod.topics.map((item) => {
+                      const isCurrent = item.id === topic.id;
+                      return (
+                        <Link
+                          key={item.id}
+                          to={`/learn/business-fundamentals/${item.id}`}
+                          className={`lk-studio-topic-link ${isCurrent ? 'is-active' : ''}`}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          onClick={() => setMobileNavOpen(false)}
+                        >
+                          <span className="lk-topic-num">{item.number}</span>
+                          <span className="lk-topic-label">{item.shortTitle}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="lk-studio-sb-foot">
+          <Link to="/learn" className="lk-back-hub">
+            <ArrowLeft size={13} aria-hidden="true" /> All Learning Areas
+          </Link>
+        </div>
+      </aside>
+
+      {/* Main Visual Learning Stage */}
+      <main className="lk-studio-main">
+        <div className="lk-studio-inner">
+          {/* Top bar: Breadcrumbs + Mobile Topics button + Topic progress indicator */}
+          <div className="lk-studio-topbar">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', to: '/' },
+                { label: 'Business Fundamentals', to: '/learn/business-fundamentals' },
+                { label: topic.shortTitle },
+              ]}
+            />
+            <div className="lk-topbar-actions">
+              <span className="lk-step-indicator">
+                Topic {String(index + 1).padStart(2, '0')} of {total}
+              </span>
+              <button
+                type="button"
+                className="lk-mobile-topics-btn"
+                onClick={() => setMobileNavOpen((v) => !v)}
+                aria-expanded={mobileNavOpen}
+              >
+                <Menu size={14} aria-hidden="true" /> Topics
+              </button>
+            </div>
+          </div>
+
+          <motion.article
+            key={topic.id}
+            initial={{ opacity: 0.45, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22 }}
+            className="lk-lesson"
+          >
+            {/* Editorial Lesson Header */}
+            <header className="lk-lesson-head">
+              <div className="lk-lesson-meta">
+                <span className="lk-cat-eyebrow">
+                  {module.title} · Lesson {topic.number}
+                </span>
+                <span className="lk-read-time mono-figure">
+                  <Clock size={13} aria-hidden="true" /> {topic.readingMinutes} min interactive
+                </span>
+              </div>
+              <h1 className="lk-lesson-title">{topic.title}</h1>
+              <p className="lk-lesson-summary">{topic.summary}</p>
+            </header>
+
+            {/* Primary Interactive Visual Diagram (front and center!) */}
+            <section aria-label="Interactive visual explanation" className="lk-lesson-visual">
+              <ConceptVisual visualKey={topic.visualKey} />
+            </section>
+
+            {/* 1. What is it & 2. Why does it matter */}
+            <section className="lk-duo-grid" aria-label="Concept fundamentals">
+              <div className="lk-info-card">
+                <span className="lk-card-eyebrow">
+                  <BookOpen size={13} aria-hidden="true" /> What Is This Concept?
+                </span>
+                <p>{topic.whatIsIt}</p>
+              </div>
+              <div className="lk-info-card is-highlight">
+                <span className="lk-card-eyebrow">
+                  <Sparkles size={13} aria-hidden="true" /> Why Does It Matter?
+                </span>
+                <p>{topic.whyItMatters}</p>
+              </div>
+            </section>
+
+            {/* 3. How does it work & 6. Business impact */}
+            <section className="lk-duo-grid" aria-label="How it works and business impact">
+              <div className="lk-info-card">
+                <span className="lk-card-eyebrow">How It Works</span>
+                <ul className="lk-step-bullets">
+                  {topic.howItWorks.map((step, i) => (
+                    <li key={step}>
+                      <span className="lk-step-dot">{i + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="lk-info-card">
+                <span className="lk-card-eyebrow">
+                  <TrendingUp size={13} aria-hidden="true" /> How It Affects a Business
+                </span>
+                <ul className="lk-clean-bullets">
+                  {topic.businessImpact.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            {/* 5. Real-World Example */}
+            <section className="lk-example-card" aria-label="Real-world example">
+              <div className="lk-example-head">
+                <span className="lk-example-icon" aria-hidden="true">
+                  <Lightbulb size={16} />
+                </span>
+                <span className="eyebrow">Real-World Example · {topic.example.sectorTag}</span>
+              </div>
+              <h3>{topic.example.title}</h3>
+              <p>{topic.example.body}</p>
+              {topic.example.sectorLink && (
+                <Link to={topic.example.sectorLink.to} className="lk-inline-link">
+                  {topic.example.sectorLink.label} <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              )}
+            </section>
+
+            {/* 7. Key Terms to Remember */}
+            <section className="lk-terms-section" aria-label="Key terms to remember">
+              <span className="eyebrow" style={{ marginBottom: '0.75rem', display: 'inline-block' }}>
+                Key Terms to Remember
+              </span>
+              <div className="lk-terms-grid">
+                {topic.keyTerms.map((kt) => (
+                  <div key={kt.term} className="lk-term-card">
+                    <strong>{kt.term}</strong>
+                    <p>{kt.definition}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Previous / Next Navigation */}
+            <nav className="lk-prev-next" aria-label="Previous and next topics">
+              {prev ? (
+                <Link to={`/learn/business-fundamentals/${prev.id}`} className="lk-pn-link">
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  <span>
+                    <small>Previous topic</small>
+                    <strong>
+                      {prev.number}. {prev.shortTitle}
+                    </strong>
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+
+              {next && (
+                <Link
+                  to={`/learn/business-fundamentals/${next.id}`}
+                  className="lk-pn-link is-next"
+                >
+                  <span>
+                    <small>Next topic</small>
+                    <strong>
+                      {next.number}. {next.shortTitle}
+                    </strong>
+                  </span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              )}
+            </nav>
+          </motion.article>
+        </div>
+      </main>
+    </div>
+  );
+}
 
 function LearnHubView() {
-  useDocumentTitle('Learn · Understand the Fundamentals of Business');
+  useDocumentTitle('Business Fundamentals · Start Learning · BizSamjho');
   const [query, setQuery] = useState('');
-  const searchHits = query.trim() ? searchLearnTopics(query) : [];
+  const hits = query.trim() ? searchFundamentalTopics(query) : [];
 
   return (
     <div className="lk-hub-wrap explorer-fade-in">
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Learn' }]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Business Fundamentals' }]} />
 
       <header className="lk-hub-head">
-        <span className="eyebrow">Business Knowledge Hub</span>
-        <h1>Understand the Fundamentals of Business</h1>
+        <span className="eyebrow">Start Learning · Universal Concepts</span>
+        <h1 className="lk-hub-title">Business Fundamentals</h1>
         <p className="lk-hub-desc">
-          Explore how businesses operate, create value, generate revenue and build profitability.
+          Learn the {ALL_FUNDAMENTAL_TOPICS.length} core concepts shared across every industry —
+          visually, interactively, and in plain English — before diving into specific sectors.
         </p>
 
         <div className="lk-search-box" role="search" aria-label="Search learning topics">
@@ -54,7 +307,7 @@ function LearnHubView() {
           <input
             id="learn-topic-search"
             type="search"
-            placeholder="Search topics or concepts (e.g. profit, manufacturing, EBITDA)…"
+            placeholder="Search concepts (e.g. CAPEX, balance sheet, supply & demand, ROI)…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -74,23 +327,23 @@ function LearnHubView() {
       {query.trim() ? (
         <section className="lk-search-results" aria-label="Matching topics">
           <div className="eyebrow" style={{ marginBottom: '0.8rem' }}>
-            {searchHits.length} matching {searchHits.length === 1 ? 'topic' : 'topics'}
+            {hits.length} matching {hits.length === 1 ? 'topic' : 'topics'}
           </div>
-          {searchHits.length === 0 ? (
+          {hits.length === 0 ? (
             <div className="info-panel">
               <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-                No topics matched &ldquo;{query}&rdquo;. Try searching for &ldquo;revenue&rdquo;,
-                &ldquo;value chain&rdquo;, &ldquo;costs&rdquo;, or &ldquo;working capital&rdquo;.
+                No topics matched &ldquo;{query}&rdquo;. Try &ldquo;profit&rdquo;, &ldquo;assets&rdquo;,
+                &ldquo;CAPEX&rdquo;, or &ldquo;supply&rdquo;.
               </p>
             </div>
           ) : (
             <div className="lk-hit-list">
-              {searchHits.map((hit) => (
-                <Link key={hit.to} to={hit.to} className="lk-hit-card">
+              {hits.map((t) => (
+                <Link key={t.id} to={`/learn/business-fundamentals/${t.id}`} className="lk-hit-card">
                   <div>
-                    <span className="lk-hit-cat">{hit.categoryTitle}</span>
-                    <h3>{hit.title}</h3>
-                    <p>{hit.summary}</p>
+                    <span className="lk-hit-cat">Lesson {t.number}</span>
+                    <h3>{t.title}</h3>
+                    <p>{t.summary}</p>
                   </div>
                   <ArrowRight size={16} className="lk-hit-arrow" aria-hidden="true" />
                 </Link>
@@ -99,228 +352,44 @@ function LearnHubView() {
           )}
         </section>
       ) : (
-        <section className="lk-category-grid" aria-label="Business learning categories">
-          {LEARN_CATEGORIES.map((cat) => {
-            const Icon = CATEGORY_ICONS[cat.iconKey];
-            const firstTopic = cat.topics[0];
-            const targetUrl = firstTopic ? `/learn/${cat.id}/${firstTopic.id}` : `/learn/${cat.id}`;
-            return (
-              <Link key={cat.id} to={targetUrl} className="lk-category-card">
-                <div className="lk-cat-top">
-                  <span className="lk-cat-icon" aria-hidden="true">
-                    <Icon size={20} />
-                  </span>
-                  <span className="mono-figure lk-topic-count">
-                    {cat.topics.length} {cat.topics.length === 1 ? 'topic' : 'topics'}
-                  </span>
-                </div>
-                <h2>{cat.title}</h2>
-                <p>{cat.description}</p>
-                <span className="lk-cat-cta">
-                  Explore Topics <ArrowRight size={15} aria-hidden="true" />
-                </span>
-              </Link>
-            );
-          })}
+        <section className="lk-modules-overview" aria-label="Business Fundamentals modules">
+          {FUNDAMENTAL_MODULES.map((mod) => (
+            <div key={mod.id} className="lk-mod-section">
+              <h2 className="lk-mod-section-title">{mod.title}</h2>
+              <div className="lk-topic-cards-grid">
+                {mod.topics.map((t) => (
+                  <Link
+                    key={t.id}
+                    to={`/learn/business-fundamentals/${t.id}`}
+                    className="lk-topic-card"
+                  >
+                    <div className="lk-cat-top">
+                      <span className="lk-topic-badge mono-figure">Lesson {t.number}</span>
+                      <span className="lk-read-time mono-figure">{t.readingMinutes} min</span>
+                    </div>
+                    <h3>{t.shortTitle}</h3>
+                    <p>{t.summary}</p>
+                    <span className="lk-cat-cta">
+                      Explore Visually <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
       )}
     </div>
   );
 }
 
-function LearnArticleView({ categoryId, topicId }: { categoryId: string; topicId?: string }) {
+/** Backward-compatible fallback for legacy category slugs */
+function LegacyArticleFallback({ categoryId, topicId }: { categoryId: string; topicId?: string }) {
   const match = findLearnTopic(categoryId, topicId);
-
-  useDocumentTitle(
-    match ? `${match.topic.title} · ${match.category.title}` : 'Learn · BizSamjho',
-  );
-
   if (!match) {
-    return (
-      <div className="lk-hub-wrap">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Learn', to: '/learn' }]} />
-        <div className="info-panel" style={{ marginTop: '1.5rem' }}>
-          <h2>Topic not found</h2>
-          <p style={{ color: 'var(--text-secondary)' }}>
-            We could not find that learning topic. Browse all available business concepts below.
-          </p>
-          <Link to="/learn" className="btn btn-primary">
-            <ArrowLeft size={15} aria-hidden="true" /> Back to Learn
-          </Link>
-        </div>
-      </div>
-    );
+    return <FundamentalsWorkspace topicId={topicId} />;
   }
-
-  const { category, topic, prev, next } = match;
-
-  return (
-    <div className="lk-article-wrap explorer-fade-in">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', to: '/' },
-          { label: 'Learn', to: '/learn' },
-          { label: category.title, to: `/learn/${category.id}` },
-          { label: topic.title },
-        ]}
-      />
-
-      <div className="lk-reading-layout">
-        {/* Left: Compact Topic Navigation (No checkboxes, no progress bars) */}
-        <aside className="lk-toc-sidebar" aria-label="Topics navigation">
-          <Link to="/learn" className="lk-back-hub">
-            <ArrowLeft size={14} aria-hidden="true" /> All learning topics
-          </Link>
-
-          <div className="lk-toc-group">
-            <div className="lk-toc-heading">{category.title}</div>
-            <nav aria-label={`${category.title} topics`} className="lk-toc-list">
-              {category.topics.map((item) => {
-                const isCurrent = item.id === topic.id;
-                return (
-                  <Link
-                    key={item.id}
-                    to={`/learn/${category.id}/${item.id}`}
-                    className={`lk-toc-link ${isCurrent ? 'is-active' : ''}`}
-                    aria-current={isCurrent ? 'page' : undefined}
-                  >
-                    {item.title}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="lk-toc-group lk-toc-other">
-            <div className="lk-toc-heading">Other Areas</div>
-            <nav aria-label="Other learning areas" className="lk-toc-list">
-              {LEARN_CATEGORIES.filter((c) => c.id !== category.id).map((other) => (
-                <Link
-                  key={other.id}
-                  to={`/learn/${other.id}`}
-                  className="lk-toc-link"
-                >
-                  {other.title}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </aside>
-
-        {/* Right: Clean Visual Knowledge Article */}
-        <article className="lk-article explorer-panel-in" key={`${category.id}-${topic.id}`}>
-          <header className="lk-article-head">
-            <div className="lk-article-meta">
-              <span className="lk-cat-eyebrow">{category.title}</span>
-              <span className="mono-figure lk-read-time">
-                <Clock size={13} aria-hidden="true" /> {topic.readingMinutes} min read
-              </span>
-            </div>
-            <h1>{topic.title}</h1>
-            <p className="lk-article-intro">{topic.summary}</p>
-          </header>
-
-          {topic.visualKey && <ConceptVisual visualKey={topic.visualKey} />}
-
-          <div className="lk-article-body">
-            {topic.sections.map((section) => (
-              <section key={section.heading} className="lk-section">
-                <h2>{section.heading}</h2>
-                {section.paragraphs?.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-                {section.bullets && (
-                  <ul className="lk-clean-bullets">
-                    {section.bullets.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            ))}
-
-            {topic.example && (
-              <section className="lk-callout">
-                <div className="eyebrow">Practical Example</div>
-                <h3>{topic.example.title}</h3>
-                <p>{topic.example.body}</p>
-              </section>
-            )}
-
-            {topic.industryExample && (
-              <section className="lk-callout is-industry">
-                <div className="eyebrow">Industry Example</div>
-                <h3>{topic.industryExample.title}</h3>
-                <p>{topic.industryExample.body}</p>
-                {topic.industryExample.link && (
-                  <Link to={topic.industryExample.link.to} className="lk-inline-link">
-                    {topic.industryExample.link.label} <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                )}
-              </section>
-            )}
-
-            {topic.keyPoints.length > 0 && (
-              <section className="lk-keypoints">
-                <h2>Key things to understand</h2>
-                <ul className="lk-clean-bullets">
-                  {topic.keyPoints.map((pt) => (
-                    <li key={pt}>{pt}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {topic.relatedLinks.length > 0 && (
-              <section className="lk-related">
-                <div className="eyebrow" style={{ marginBottom: '0.6rem' }}>
-                  Related Concepts
-                </div>
-                <div className="lk-related-grid">
-                  {topic.relatedLinks.map((link) => (
-                    <Link key={link.to} to={link.to} className="lk-related-chip">
-                      <span>{link.label}</span>
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-
-          <nav className="lk-prev-next" aria-label="Previous and next topics">
-            {prev ? (
-              <Link
-                to={`/learn/${prev.categoryId}/${prev.topic.id}`}
-                className="lk-pn-link"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>
-                  <small>Previous topic</small>
-                  <strong>{prev.topic.title}</strong>
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-
-            {next && (
-              <Link
-                to={`/learn/${next.categoryId}/${next.topic.id}`}
-                className="lk-pn-link is-next"
-              >
-                <span>
-                  <small>Next topic</small>
-                  <strong>{next.topic.title}</strong>
-                </span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            )}
-          </nav>
-        </article>
-      </div>
-    </div>
-  );
+  return <FundamentalsWorkspace topicId={match.topic.id} />;
 }
 
 export function LearnPage() {
@@ -328,5 +397,12 @@ export function LearnPage() {
   if (!trackId) {
     return <LearnHubView />;
   }
-  return <LearnArticleView categoryId={trackId} topicId={topicId} />;
+  if (trackId === 'business-fundamentals') {
+    return <FundamentalsWorkspace topicId={topicId} />;
+  }
+  // Route legacy learning slugs gracefully into the unified Fundamentals experience
+  if (topicId && ALL_FUNDAMENTAL_TOPICS.some((t) => t.id === topicId)) {
+    return <FundamentalsWorkspace topicId={topicId} />;
+  }
+  return <LegacyArticleFallback categoryId={trackId} topicId={topicId} />;
 }
