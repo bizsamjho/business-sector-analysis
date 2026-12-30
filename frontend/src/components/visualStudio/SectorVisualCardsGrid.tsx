@@ -42,7 +42,7 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
 
             <div>
               <div className="vs-section-head" style={{ marginBottom: 6 }}>
-                <h3 className="vs-card-title" style={{ margin: 0, fontSize: '1.12rem' }}>
+                <h3 className="vs-card-title">
                   {meta.name}
                 </h3>
                 <span className="vs-badge">{meta.capitalIntensity} Capex</span>
@@ -55,9 +55,9 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
             </div>
 
             <div className="vs-share-row" style={{ marginBottom: 0 }}>
-              <div className="vs-share-head" style={{ fontSize: '0.78rem' }}>
+              <div className="vs-share-head">
                 <span>Typical Margin / Return</span>
-                <strong style={{ fontFamily: 'var(--font-mono)' }}>{meta.ebitdaRange}</strong>
+                <strong>{meta.ebitdaRange}</strong>
               </div>
               <div className="vs-share-track" style={{ height: 7 }}>
                 <div
@@ -67,8 +67,8 @@ export function SectorVisualCardsGrid({ className = '' }: SectorVisualCardsGridP
               </div>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              <strong style={{ color: 'var(--text-secondary)' }}>Investor Lens:</strong>{' '}
+            <p className="vs-atlas-card-lens">
+              <strong>Investor Lens:</strong>{' '}
               {meta.investorLens}
             </p>
 

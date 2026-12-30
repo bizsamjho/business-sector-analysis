@@ -16,7 +16,10 @@ export function HomePage() {
       {/* Section 1: Welcome & Introduction */}
       <section className="mh-hero" aria-label="Welcome to BizSamjho">
         <span className="mh-eyebrow">BizSamjho · Business Learning Platform</span>
-        <h1 className="mh-title">Understand How Businesses Really Work.</h1>
+        <h1 className="mh-title">
+          Understand How Businesses{' '}
+          <em className="mh-title-accent">Really</em> Work.
+        </h1>
         <p className="mh-subtitle">
           Explore industries, discover how companies make money, and learn the business fundamentals
           behind the products and services we use every day.
