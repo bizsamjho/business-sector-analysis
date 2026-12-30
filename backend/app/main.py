@@ -14,6 +14,7 @@ from app.api.routes import (
     energy_live,
     glossary,
     health,
+    learning,
     sector_content,
     sectors,
 )
@@ -81,6 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(energy_live.router)
     application.include_router(banking_live.router)
+    application.include_router(learning.router)
     application.include_router(sector_content.router)
     application.include_router(sectors.router)
     application.include_router(glossary.router)

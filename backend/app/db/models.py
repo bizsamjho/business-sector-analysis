@@ -169,3 +169,63 @@ class SectorSegmentRecord(TimestampMixin, Base):
     source_label: Mapped[str] = mapped_column(String(240), nullable=False, default="")
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     details_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
+
+
+class LearningModuleRecord(TimestampMixin, Base):
+    """Normalized module grouping for cross-industry Business Fundamentals learning."""
+
+    __tablename__ = "learning_modules"
+    __table_args__ = (
+        UniqueConstraint("track_slug", "slug", name="uq_learning_module_track_slug"),
+        Index("ix_learning_modules_track", "track_slug", "sort_order"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    track_slug: Mapped[str] = mapped_column(
+        String(80), nullable=False, default="business-fundamentals"
+    )
+    slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    topics: Mapped[list["LearningTopicRecord"]] = relationship(
+        back_populates="module",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="LearningTopicRecord.sort_order",
+    )
+
+
+class LearningTopicRecord(TimestampMixin, Base):
+    """Normalized learning topic with structured content and flexible visual config JSON."""
+
+    __tablename__ = "learning_topics"
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_learning_topics_slug"),
+        Index("ix_learning_topics_module_order", "module_id", "sort_order"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    module_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("learning_modules.id", ondelete="CASCADE"), nullable=False
+    )
+    slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    lesson_number: Mapped[str] = mapped_column(String(8), nullable=False)
+    title: Mapped[str] = mapped_column(String(220), nullable=False)
+    short_title: Mapped[str] = mapped_column(String(100), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    reading_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
+    layout_variant: Mapped[str] = mapped_column(String(48), nullable=False, default="stage")
+    visual_key: Mapped[str] = mapped_column(String(80), nullable=False)
+    what_is_it: Mapped[str] = mapped_column(Text, nullable=False)
+    why_it_matters: Mapped[str] = mapped_column(Text, nullable=False)
+    how_it_works: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    business_impact: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    example_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
+    key_terms: Mapped[list[dict[str, str]]] = mapped_column(JSON, nullable=False, default=list)
+    visual_config: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
+    sources: Mapped[list[dict[str, str]]] = mapped_column(JSON, nullable=False, default=list)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    module: Mapped[LearningModuleRecord] = relationship(back_populates="topics")
