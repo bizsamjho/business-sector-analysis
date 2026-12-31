@@ -1,5 +1,12 @@
 import { apiGet } from './apiClient';
 
+export const FUNDAMENTALS_TRACK = 'business-fundamentals';
+export const FUNDAMENTALS_PATH = `/learn/${FUNDAMENTALS_TRACK}`;
+
+export function learningLessonPath(slug: string): string {
+  return `${FUNDAMENTALS_PATH}/${encodeURIComponent(slug)}`;
+}
+
 export interface KeyTermDto {
   term: string;
   definition: string;
@@ -59,12 +66,33 @@ export interface LearningTrackPayload {
   modules: LearningModuleDto[];
 }
 
+export function flattenLearningTopics(modules: LearningModuleDto[]) {
+  return modules.flatMap((mod) => mod.topics.map((topic) => ({ mod, topic })));
+}
+
+export function searchLearningTopics(modules: LearningModuleDto[], query: string) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+
+  return flattenLearningTopics(modules).filter(({ mod, topic }) => {
+    const index = [
+      mod.title,
+      topic.title,
+      topic.short_title,
+      topic.summary,
+      topic.what_is_it,
+      ...topic.key_terms.map(({ term }) => term),
+    ].join(' ').toLowerCase();
+    return words.every((word) => index.includes(word));
+  });
+}
+
 /**
  * Fetch 100% backend/database-driven Business Fundamentals curriculum.
  * Zero lesson content or visual preset datasets are hardcoded on the client.
  */
 export function fetchLearningTrack(
-  trackSlug = 'business-fundamentals',
+  trackSlug = FUNDAMENTALS_TRACK,
   signal?: AbortSignal,
 ): Promise<LearningTrackPayload> {
   return apiGet<LearningTrackPayload>(`/api/learning/${encodeURIComponent(trackSlug)}`, {

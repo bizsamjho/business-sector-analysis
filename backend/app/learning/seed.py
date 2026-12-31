@@ -1,9 +1,7 @@
 # ruff: noqa: E501
-"""Idempotent seed & snapshot builder for 13 plain-language Business Fundamentals lessons.
+"""Seed and snapshot builder for the Business Fundamentals curriculum."""
 
-All actual Indian company figures are sourced from FY25/FY26 consolidated filings and
-clearly distinguished from illustrative business simulations.
-"""
+from typing import cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,7 +9,8 @@ from sqlalchemy.orm import Session
 from app.db.models import LearningModuleRecord, LearningTopicRecord
 
 TRACK_SLUG = "business-fundamentals"
-VERIFIED_DATE = "2026-12-31"
+LEARNING_SEED_VERSION = 1
+_SEED_VERSION_KEY = "_seed_version"
 
 MODULES_DATA: list[dict[str, object]] = [
     {
@@ -29,33 +28,33 @@ MODULES_DATA: list[dict[str, object]] = [
                 "reading_minutes": 4,
                 "layout_variant": "stage",
                 "visual_key": "grocery-journey",
-                "what_is_it": "A business buys products or supplies, offers them in a way customers find useful, collects money from sales, pays all its costs, and keeps what is left as profit.",
+                "what_is_it": "A business creates value when customers are willing to pay for what it provides. An order is a request, a sale is recognized on delivery in this example, payment settles what the customer owes, and profit is what remains after deducting costs.",
                 "why_it_matters": "Lots of orders do not automatically mean a healthy business. What really matters is how much money stays after paying for groceries, staff, warehouses, and deliveries.",
                 "how_it_works": [
                     "Buy Products — The business spends money to buy groceries from suppliers. Unsold stock stays in the warehouse for future sales.",
-                    "Store & Prepare — Groceries are stored safely and packed quickly once a customer places an order.",
-                    "Sell & Receive Payment — Customers place orders on the app and pay by UPI, card, or cash on delivery.",
-                    "Orders, sales, and cash collection do not always happen at the same moment — for example, a payment gateway may transfer today’s card payments tomorrow.",
+                    "Take the order — The app records what the customer requested. An order canceled before delivery is not a sale.",
+                    "Record the sale — The grocer recognizes revenue and the cost of the items sold when the groceries are delivered.",
+                    "Collect the cash — A customer can pay at checkout or on delivery, and a payment provider can settle with the grocer later.",
+                    "Calculate profit — Deduct the period’s costs from recognized revenue, whether or not every bill has been paid.",
                 ],
                 "business_impact": [
                     "In this example, ₹30 lakh in monthly sales minus ₹24 lakh for groceries leaves ₹6 lakh before running costs.",
-                    "After ₹4 lakh for staff, warehouse, and deliveries, ₹2 lakh stays as operating profit (6.67% margin — ₹6.67 kept from every ₹100 sold).",
+                    "After ₹4 lakh for staff, warehouse, and deliveries, ₹2 lakh remains before depreciation, interest, and tax (6.67% of sales). That is not cash in the bank.",
                 ],
                 "example_payload": {
                     "sector_tag": "Online Grocery · Illustrative Monthly Model",
                     "classification": "illustrative",
                     "reporting_period": "Monthly operating view",
                     "currency": "INR (₹ Lakh)",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "How ₹30 lakh in monthly sales turns into ₹2 lakh profit",
-                    "body": "Out of ₹30 lakh in customer sales, ₹24 lakh goes toward the groceries actually sold (not unsold stock sitting on shelves). After paying ₹4 lakh for employees, warehouse rent, delivery partners, and app costs, the business keeps ₹2 lakh — a 6.67% operating profit margin. Big equipment purchases (like racks or chillers) and depreciation are kept separate from these monthly operating costs.",
-                    "assumptions": "Illustrative online grocery simulation only (not actual company data): Sales ₹30L, Cost of groceries sold ₹24L (80%), Operating costs ₹4L (13.33%), Operating profit ₹2L (6.67%). Excludes upfront equipment CAPEX, depreciation, interest, and income tax.",
+                    "title": "How ₹30 lakh in monthly sales leaves ₹2 lakh before depreciation",
+                    "body": "The grocer recognizes ₹30 lakh of revenue from deliveries this month, even if some card payments settle next month. It deducts ₹24 lakh for stock sold and ₹4 lakh in running expenses, leaving ₹2 lakh before depreciation, interest, and tax.",
+                    "assumptions": "Illustrative online grocery model, not company data. Unsold stock is inventory. The model excludes upfront equipment purchases, depreciation, interest, and income tax.",
                     "link": {"label": "Explore Real Retail & Consumer Sectors", "to": "/sectors"},
                 },
                 "key_terms": [
                     {"term": "Cost of Goods Sold", "definition": "What the business paid for the groceries that were actually sold this month."},
                     {"term": "Operating Costs", "definition": "Everyday bills to run the business — salaries, warehouse rent, power, and deliveries."},
-                    {"term": "Operating Margin", "definition": "Operating profit divided by sales. Here, ₹2L ÷ ₹30L = 6.67% (₹6.67 kept per ₹100 sold)."},
+                    {"term": "EBITDA Margin", "definition": "Earnings before interest, tax, depreciation, and amortization divided by sales. Here, ₹2 lakh ÷ ₹30 lakh = 6.67%."},
                 ],
                 "visual_config": {
                     "defaultSalesLakh": 30,
@@ -64,10 +63,10 @@ MODULES_DATA: list[dict[str, object]] = [
                     "steps": [
                         {"id": "buy", "label": "Buy Products", "amount": "Stock In", "note": "The business buys vegetables, milk, and packaged food from suppliers. Any unsold stock stays available for future orders."},
                         {"id": "store", "label": "Store & Prepare", "amount": "Warehouse", "note": "Groceries are stored on racks and packed into bags as soon as a customer order comes in."},
-                        {"id": "sell", "label": "Sell Products", "amount": "₹30L sales", "note": "Customers pick groceries in the app and place orders throughout the month."},
+                        {"id": "sell", "label": "Record the Sale", "amount": "₹30L sales", "note": "The grocer recognizes the sale on delivery. The order alone is not a sale."},
                         {"id": "pay", "label": "Receive Payment", "amount": "Cash / UPI", "note": "Customers pay online or on delivery. Sometimes bank settlement arrives a day or two after the order."},
                         {"id": "costs", "label": "Pay Business Costs", "amount": "−₹28L total", "note": "₹24 lakh pays for the groceries sold, plus ₹4 lakh pays staff, warehouse rent, delivery partners, and upkeep."},
-                        {"id": "profit", "label": "Keep the Profit", "amount": "₹2L (6.67%)", "note": "₹2 lakh is left as operating profit — ₹6.67 earned from every ₹100 of groceries sold."},
+                        {"id": "profit", "label": "Calculate Profit", "amount": "₹2L (6.67%)", "note": "₹2 lakh remains before depreciation, interest, and tax. Profit does not tell you when cash arrives."},
                     ],
                 },
                 "sources": [
@@ -88,22 +87,21 @@ MODULES_DATA: list[dict[str, object]] = [
                 "why_it_matters": "The quality and price of the products a business buys affect what it can sell and how much money it can make. If one link gets delayed or raises prices, everyone else feels it.",
                 "how_it_works": [
                     "Physical groceries move forward — from farms and factories to warehouses, shops, and homes.",
-                    "Customer payments move backward — each business keeps its share to cover costs and profit.",
-                    "Companies that buy directly from producers (like DMart) skip middle layers and keep prices lower for shoppers.",
+                    "Payments travel in the other direction: each business pays its own supplier and those payments need not happen on the same day.",
+                    "In the illustrative ₹100 split, ₹24 goes to producers, ₹32 to processors, ₹12 to distributors, and ₹32 to retailers. These shares cover costs as well as any profit.",
                 ],
                 "business_impact": [
-                    "Depending on just one supplier is risky if they run out of stock or raise prices.",
-                    "Faster warehouses mean fresher vegetables, fewer wasted items, and lower delivery bills.",
+                    "If a mill is late, a packaged-food producer may pause its line, the distributor may miss delivery, and the store may run out of stock.",
+                    "A backup supplier or buffer stock can protect sales, but either may raise costs.",
                 ],
                 "example_payload": {
-                    "sector_tag": "DMart & Quick Commerce · FY25 Context",
-                    "classification": "actual",
-                    "reporting_period": "FY25 (ended 31 Mar 2025)",
-                    "currency": "INR Crore",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "Real Indian retail chains doing this at massive scale",
-                    "body": "DMart (Avenue Supermarts) reported ₹57,790 Cr in standalone FY25 revenue with ₹4,543 Cr EBITDA and ₹2,927 Cr net profit by keeping its supply chain lean and buying in huge bulk. Meanwhile, Blinkit (owned by Eternal) ran 1,301 dark stores and 5.2 million sq. ft. of warehouse space in FY25 to deliver groceries in minutes.",
-                    "assumptions": "The ₹100 split in the diagram is an illustrative grocery example. DMart and Blinkit FY25 numbers are actual reported results.",
+                    "sector_tag": "Packaged Food Supply Chain",
+                    "classification": "illustrative",
+                    "reporting_period": "Per ₹100 of retail sales",
+                    "currency": "INR",
+                    "title": "What happens when the flour delivery is late?",
+                    "body": "Trace a ₹100 packet from the mill to the shelf: the producer’s share is ₹24, the brand’s ₹32, the distributor’s ₹12, and the store’s ₹32. If the mill misses its delivery, the brand may have fewer packets to ship. The store must find a substitute or risk losing the sale.",
+                    "assumptions": "The amounts add to ₹100 and represent illustrative allocations, not actual invoices or profit margins.",
                     "link": {"label": "Explore How Pharma Uses Supply Chains", "to": "/sectors/pharmaceuticals"},
                 },
                 "key_terms": [
@@ -120,10 +118,7 @@ MODULES_DATA: list[dict[str, object]] = [
                         {"id": "customer", "title": "Customers", "sub": "Households", "share": "Pays ₹100", "role": "Your ₹100 payment pays every business in this chain."},
                     ]
                 },
-                "sources": [
-                    {"label": "Avenue Supermarts (DMart) FY25 Results", "url": "https://www.dmartindia.com/"},
-                    {"label": "Eternal (Blinkit) FY25 Disclosures", "url": "https://www.eternal.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 2,
             },
             {
@@ -131,12 +126,12 @@ MODULES_DATA: list[dict[str, object]] = [
                 "lesson_number": "03",
                 "title": "Business Models",
                 "short_title": "Business Models",
-                "summary": "Compare how real Indian companies make money — from low-price supermarkets and quick-delivery apps to banks, carmakers, and software firms.",
+                "summary": "Compare six Indian business examples by who pays, what they buy, and how the company earns revenue.",
                 "reading_minutes": 5,
                 "layout_variant": "compare",
                 "visual_key": "business-models",
-                "what_is_it": "A business model is simply the plan for who pays the company, what they get in return, and how often they come back to buy again.",
-                "why_it_matters": "Companies that earn steady repeat sales (like groceries or long-term IT contracts) are usually more predictable than companies that rely on big one-time purchases.",
+                "what_is_it": "A business model describes who pays, what they get, and how the business earns revenue. Gross order value (GOV) measures what customers order; it is not necessarily what the business recognizes as revenue.",
+                "why_it_matters": "An agent can recognize just its fee even when customers spend the same amount as they would at a retailer selling its own stock.",
                 "how_it_works": [
                     "DMart buys huge volumes cheaply and sells groceries every day at low prices.",
                     "Maruti Suzuki earns larger amounts from each car sale, through its dealer network.",
@@ -148,14 +143,13 @@ MODULES_DATA: list[dict[str, object]] = [
                     "Different business models naturally have very different profit margins — always compare similar businesses.",
                 ],
                 "example_payload": {
-                    "sector_tag": "5 Real Indian Companies · FY25 Reported",
-                    "classification": "actual",
-                    "reporting_period": "FY25 (ended 31 Mar 2025)",
-                    "currency": "INR Crore / USD Billion",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "Different ways big businesses actually earn money",
-                    "body": "DMart (₹57,790 Cr rev, ₹2,927 Cr PAT), Blinkit (₹28,273 Cr GOV, ₹5,206 Cr rev), Maruti Suzuki (₹1,52,913 Cr rev), TCS (₹2,55,324 Cr rev, 24.3% operating margin), Sun Pharma (₹52,041 Cr rev), and HDFC Bank (₹67,347 Cr PAT) all succeed using completely different ways of charging customers.",
-                    "assumptions": "Company numbers are actual FY25 reported figures. The marketplace card and predictability bars are illustrative comparisons.",
+                    "sector_tag": "Six Indian Business Models",
+                    "classification": "illustrative",
+                    "reporting_period": "Hypothetical order",
+                    "currency": "INR",
+                    "title": "Who gets the ₹100 when a customer places an order?",
+                    "body": "A retailer selling its own ₹100 basket could recognize ₹100 of sales, then deduct product costs. If a platform acts only as an agent and earns a ₹10 fee on that same ₹100 order, it recognizes ₹10 of revenue. Compare who pays, what they buy, and how the business earns revenue across six models.",
+                    "assumptions": "The order value and fees are hypothetical, not claims about the named companies’ accounting. Cash-predictability scores are fictional teaching inputs, not probabilities or measured company results.",
                     "link": {"label": "Explore Banking & Finance", "to": "/sectors/banking-finance"},
                 },
                 "key_terms": [
@@ -165,19 +159,15 @@ MODULES_DATA: list[dict[str, object]] = [
                 ],
                 "visual_config": {
                     "models": [
-                        {"id": "retail", "name": "Value Supermarket", "whoPays": "Everyday households", "whatSold": "Daily groceries & home goods", "howEarned": "DMart · FY25 ₹57,790 Cr rev, ₹2,927 Cr PAT", "example": "DMart (FY25 Actual)", "stability": 88},
-                        {"id": "qcom", "name": "Quick-Commerce App", "whoPays": "Busy urban shoppers", "whatSold": "10-min grocery delivery", "howEarned": "Blinkit · FY25 ₹28,273 Cr GOV, ₹5,206 Cr rev", "example": "Blinkit / Eternal (FY25)", "stability": 76},
-                        {"id": "auto", "name": "Product Sales (One-Time)", "whoPays": "Car buyers", "whatSold": "Passenger cars & SUVs", "howEarned": "Maruti Suzuki · FY25 ₹1,52,913 Cr rev, ₹14,500 Cr PAT", "example": "Maruti Suzuki (FY25)", "stability": 62},
-                        {"id": "it", "name": "Multi-Year Contracts", "whoPays": "Global enterprises", "whatSold": "IT, cloud & support services", "howEarned": "TCS · FY25 ₹2,55,324 Cr rev, 24.3% OPM, $39.4B deals", "example": "TCS (FY25 Actual)", "stability": 89},
-                        {"id": "pharma", "name": "Branded & Specialty Drugs", "whoPays": "Patients & insurers", "whatSold": "Prescribed medicines", "howEarned": "Sun Pharma · FY25 ₹52,041 Cr rev, 29.0% EBITDA", "example": "Sun Pharma (FY25)", "stability": 83},
-                        {"id": "bank", "name": "Banking Interest Spread", "whoPays": "Loan borrowers", "whatSold": "Home, car & business loans", "howEarned": "HDFC Bank · FY25 ₹27.15L Cr deposits, ~3.4–3.5% NIM", "example": "HDFC Bank (FY25)", "stability": 79},
+                        {"id": "retail", "name": "Value Supermarket", "whoPays": "Everyday households", "whatSold": "Daily groceries & home goods", "howEarned": "Earns sales on the groceries it sells", "example": "DMart", "stability": 88},
+                        {"id": "qcom", "name": "Quick-Commerce App", "whoPays": "Busy urban shoppers", "whatSold": "10-min grocery delivery", "howEarned": "Can earn delivery fees, platform fees, or a retail margin depending on the arrangement", "example": "Blinkit / Eternal", "stability": 76},
+                        {"id": "auto", "name": "Product Sales (One-Time)", "whoPays": "Car buyers", "whatSold": "Passenger cars & SUVs", "howEarned": "Earns revenue when vehicles are sold to customers or dealers", "example": "Maruti Suzuki", "stability": 62},
+                        {"id": "it", "name": "Multi-Year Contracts", "whoPays": "Global enterprises", "whatSold": "IT, cloud & support services", "howEarned": "Earns fees for delivering contracted services", "example": "TCS", "stability": 89},
+                        {"id": "pharma", "name": "Branded & Specialty Drugs", "whoPays": "Patients & insurers", "whatSold": "Prescribed medicines", "howEarned": "Earns sales on medicines sold through distribution channels", "example": "Sun Pharma", "stability": 83},
+                        {"id": "bank", "name": "Banking Interest Spread", "whoPays": "Loan borrowers", "whatSold": "Home, car & business loans", "howEarned": "Earns interest on loans and other assets and pays interest on funding", "example": "HDFC Bank", "stability": 79},
                     ]
                 },
-                "sources": [
-                    {"label": "DMart FY25 Results", "url": "https://www.dmartindia.com/"},
-                    {"label": "TCS FY25 Results", "url": "https://www.tcs.com/"},
-                    {"label": "HDFC Bank FY25 Results", "url": "https://www.hdfcbank.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 3,
             },
         ],
@@ -197,7 +187,7 @@ MODULES_DATA: list[dict[str, object]] = [
                 "reading_minutes": 4,
                 "layout_variant": "lab",
                 "visual_key": "revenue-waterfall",
-                "what_is_it": "Revenue is the total money coming in from sales (Price × Units Sold). Profit is the money left after the business pays all its costs.",
+                "what_is_it": "Revenue is recorded when the business delivers what it promised, not necessarily when cash arrives. In this lab, revenue is selling price × fulfilled orders. Profit subtracts the costs recognized for the same period.",
                 "why_it_matters": "Giving a small discount or letting grocery wastage creep up can quietly wipe out most of a company’s profit.",
                 "how_it_works": [
                     "Start with monthly sales (Average Order Value × Number of Orders).",
@@ -214,9 +204,8 @@ MODULES_DATA: list[dict[str, object]] = [
                     "classification": "illustrative",
                     "reporting_period": "Monthly",
                     "currency": "INR (₹ Lakh)",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "Watch a ₹30 lakh month step down to final profit",
-                    "body": "At 6,000 orders × ₹500 average order = ₹30.0 lakh sales. If the groceries cost ₹24.0 lakh (80%) and everyday operating bills are ₹4.0 lakh, operating profit is ₹2.0 lakh (6.67%). Move any slider above to test what happens during a discount sale or supplier price hike.",
+                    "title": "Follow ₹15 lakh of sales to ₹1,08,750 of net profit",
+                    "body": "At 6,000 fulfilled orders × ₹250, recognized revenue is ₹15 lakh. Product cost of ₹9 lakh (60%) leaves ₹6 lakh gross profit. After ₹4 lakh in running expenses, EBITDA is ₹2 lakh. Depreciation and interest leave ₹1.45 lakh before tax; after 25% tax, net profit is ₹1,08,750. Card payments may settle later without changing the P&L.",
                     "assumptions": "Illustrative monthly model with configurable price, orders, product cost %, and fixed monthly expenses; depreciation ₹40k, interest ₹15k, and 25% tax shown separately when PBT > 0.",
                 },
                 "key_terms": [
@@ -225,9 +214,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     {"term": "Profit Margin", "definition": "Profit as a percentage of sales — how many rupees stay from every ₹100 sold."},
                 ],
                 "visual_config": {
-                    "defaultPrice": 500,
+                    "defaultPrice": 250,
                     "defaultUnits": 6000,
-                    "defaultCogsPct": 80,
+                    "defaultCogsPct": 60,
                     "defaultFixedOpex": 400000,
                     "monthlyDep": 40000,
                     "monthlyInterest": 15000,
@@ -246,7 +235,7 @@ MODULES_DATA: list[dict[str, object]] = [
                 "layout_variant": "lab",
                 "visual_key": "order-volume",
                 "what_is_it": "Fixed costs stay roughly the same each month whether you get 100 orders or 5,000 (warehouse rent, permanent staff). Variable costs happen only when an order goes out (bags, delivery fee, extra stock).",
-                "why_it_matters": "Once monthly orders cross the break-even point, fixed costs are already paid — so extra orders add profit much faster.",
+                "why_it_matters": "Contribution per order is the selling price minus variable cost. It first covers fixed costs; above break-even it adds to profit while fixed costs stay in the same band.",
                 "how_it_works": [
                     "Each ₹500 grocery order gives ₹100 after paying ₹400 for the groceries and packing/delivery.",
                     "If warehouse rent and staff cost ₹4,00,000/month, the store needs 4,000 orders just to break even.",
@@ -261,10 +250,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     "classification": "illustrative",
                     "reporting_period": "Monthly (30 days)",
                     "currency": "INR (₹)",
-                    "verified_date": VERIFIED_DATE,
                     "title": "Why every extra order above 4,000 helps so much",
                     "body": "With ₹4,00,000 in monthly fixed bills and ₹100 earned per order after variable costs, order #4,000 brings the business to ₹0 profit/loss. By order #6,000 (200 orders/day), fixed bills are spread thinner and profit climbs to ₹2,00,000/month.",
-                    "assumptions": "Avg order ₹500; variable cost ₹400/order (groceries + pack/delivery); fixed warehouse + staff ₹4,00,000/mo. Illustrative example (Blinkit’s FY25 expansion shows how front-loaded store costs weigh on short-term profit).",
+                    "assumptions": "Illustrative: ₹500 of sales minus ₹400 variable cost gives ₹100 contribution per order. Fixed costs are ₹4 lakh a month within this capacity band; renting another warehouse or adding a full shift would create a step up and raise break-even.",
                     "link": {"label": "Explore Automotive Sector", "to": "/sectors/automotive"},
                 },
                 "key_terms": [
@@ -278,9 +266,7 @@ MODULES_DATA: list[dict[str, object]] = [
                     "pricePerUnit": 500,
                     "defaultUnits": 6000,
                 },
-                "sources": [
-                    {"label": "Eternal (Blinkit) FY25 Store Expansion Context", "url": "https://www.eternal.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 5,
             },
             {
@@ -305,14 +291,13 @@ MODULES_DATA: list[dict[str, object]] = [
                     "If Net Profit drops while EBITDA looks fine, check loans and interest payments.",
                 ],
                 "example_payload": {
-                    "sector_tag": "Sun Pharma · FY25 Actual Benchmark",
-                    "classification": "actual",
-                    "reporting_period": "FY25 Consolidated (ended 31 Mar 2025)",
-                    "currency": "INR Crore",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "How a high-margin business compares to grocery retail",
-                    "body": "While groceries often keep ~6–8% operating margins, Sun Pharma reported ₹52,041.2 Cr in FY25 sales, ₹15,271.7 Cr EBITDA (29.0% margin), and ₹11,984.4 Cr adjusted net profit because medicines cost far less to make relative to their selling price — though they spend ~6.2% on R&D.",
-                    "assumptions": "The 10-step ₹100 bridge above is an illustrative example near a 29% EBITDA margin. Sun Pharma figures are actual FY25 reported results.",
+                    "sector_tag": "Illustrative Profit Bridge",
+                    "classification": "illustrative",
+                    "reporting_period": "Per ₹100 of sales",
+                    "currency": "INR",
+                    "title": "How ₹100 of sales becomes ₹16.50 of net profit",
+                    "body": "Deduct ₹42 of product costs to get ₹58 gross profit, then ₹29 of expenses before depreciation and amortization to get ₹29 EBITDA. Subtract ₹5 of depreciation and amortization for ₹24 EBIT. Subtract ₹2 interest and ₹5.50 income tax for ₹16.50 net profit.",
+                    "assumptions": "The ten steps illustrate one business, not grocery or pharma benchmarks. Compare like-for-like margins: EBITDA excludes depreciation and amortization, while EBIT includes them. Product mix, pricing, R&D, and other costs can all affect margins.",
                     "link": {"label": "Compare Pharma Business Models", "to": "/sectors/pharmaceuticals/business-models"},
                 },
                 "key_terms": [
@@ -322,7 +307,7 @@ MODULES_DATA: list[dict[str, object]] = [
                 ],
                 "visual_config": {
                     "steps": [
-                        {"id": "rev", "label": "Revenue", "base": 0, "val": 100, "kind": "total", "explain": "Every ₹100 customers pay for the product or service."},
+                        {"id": "rev", "label": "Revenue", "base": 0, "val": 100, "kind": "total", "explain": "Every ₹100 of sales recognized, whether or not cash is collected."},
                         {"id": "cogs", "label": "Product Cost", "base": 58, "val": 42, "kind": "cost", "explain": "Direct cost of raw materials, ingredients, and packaging."},
                         {"id": "gp", "label": "Gross Profit", "base": 0, "val": 58, "kind": "sub", "explain": "Money left after product cost to pay staff, rent, and profits."},
                         {"id": "opex", "label": "Running Costs", "base": 29, "val": 29, "kind": "cost", "explain": "Salaries, R&D, marketing, offices, and delivery costs."},
@@ -331,12 +316,10 @@ MODULES_DATA: list[dict[str, object]] = [
                         {"id": "ebit", "label": "EBIT", "base": 0, "val": 24, "kind": "sub", "explain": "Operating profit after counting equipment wear."},
                         {"id": "int", "label": "Loan Interest", "base": 22, "val": 2, "kind": "cost", "explain": "Interest paid to banks or lenders for borrowed money."},
                         {"id": "tax", "label": "Income Tax", "base": 16.5, "val": 5.5, "kind": "cost", "explain": "Government tax paid on profit before tax (illustrative 25%)."},
-                        {"id": "net", "label": "Net Profit", "base": 0, "val": 16.5, "kind": "total", "explain": "Final money left over to reinvest or share with owners."},
+                        {"id": "net", "label": "Net Profit", "base": 0, "val": 16.5, "kind": "total", "explain": "Reported earnings after expenses, interest, and tax, not available cash."},
                     ]
                 },
-                "sources": [
-                    {"label": "Sun Pharma FY25 Annual Results", "url": "https://sunpharma.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 6,
             },
             {
@@ -360,14 +343,13 @@ MODULES_DATA: list[dict[str, object]] = [
                     "A software firm like TCS stays light on physical gear and keeps lots of cash.",
                 ],
                 "example_payload": {
-                    "sector_tag": "HDFC Bank · FY25 Actual Snapshot",
-                    "classification": "actual",
-                    "reporting_period": "As of 31 Mar 2025",
-                    "currency": "INR Crore",
-                    "verified_date": VERIFIED_DATE,
+                    "sector_tag": "Illustrative Balance Sheet Mix",
+                    "classification": "illustrative",
+                    "reporting_period": "At one point in time",
+                    "currency": "INR per ₹100 of assets",
                     "title": "Why a bank’s balance sheet looks different from a shop",
-                    "body": "At the end of FY25, HDFC Bank had a ₹39,10,199 Cr balance sheet. Its main assets were loans given to customers (₹26,19,609 Cr), funded mostly by customer deposits (₹27,14,715 Cr). Every industry shapes its balance sheet around how it operates.",
-                    "assumptions": "The ₹100 stacked bars above are simplified visual comparisons. HDFC Bank’s crore figures are actual FY25 year-end results.",
+                    "body": "In the normalized bank model, loans account for ₹67 of every ₹100 of assets and deposits provide ₹69 of every ₹100 of funding. In the shop model, shelf stock accounts for ₹42 of every ₹100 of assets. Every preset has ₹100 of assets and ₹100 of liabilities plus equity.",
+                    "assumptions": "These normalized ₹100 bars are simplified examples, not actual company balance sheets or industry averages.",
                     "link": {"label": "Explore Banking & Finance", "to": "/sectors/banking-finance"},
                 },
                 "key_terms": [
@@ -403,9 +385,7 @@ MODULES_DATA: list[dict[str, object]] = [
                         },
                     }
                 },
-                "sources": [
-                    {"label": "HDFC Bank FY25 Investor Relations", "url": "https://www.hdfcbank.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 7,
             },
             {
@@ -417,7 +397,7 @@ MODULES_DATA: list[dict[str, object]] = [
                 "reading_minutes": 4,
                 "layout_variant": "stage",
                 "visual_key": "cash-cycle",
-                "what_is_it": "Cash flow is the real money moving in and out of a company’s bank account. Working capital is the cash stuck in stock and unpaid customer bills.",
+                "what_is_it": "Cash flow tracks when money moves. Here, operating working capital means inventory plus trade receivables minus trade payables. Stock and unpaid invoices tie up cash, while supplier credit helps fund them.",
                 "why_it_matters": "A business can look profitable and still run out of cash to pay salaries if customers take months to pay while suppliers want money now.",
                 "how_it_works": [
                     "First, the business pays money to buy stock (inventory).",
@@ -434,10 +414,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     "classification": "illustrative",
                     "reporting_period": "30-day rolling estimate",
                     "currency": "INR (₹)",
-                    "verified_date": VERIFIED_DATE,
                     "title": "Why waiting for payment hurts so much",
-                    "body": "At ₹30 lakh monthly sales (₹1,00,000 per day), if stock sits for 15 days, customers pay in 2 days, and suppliers give 20 days to pay, the business gets paid 3 days BEFORE paying suppliers — freeing cash! Stretch customer wait to 60 days and ₹55 lakh suddenly gets stuck.",
-                    "assumptions": "Simplified operational estimate using ₹1,00,000/day sales (₹30L ÷ 30 days) × Net Cash Days. Real accounting uses cost-of-goods-sold for stock and supplier days.",
+                    "body": "Inventory held 15 days, customers paying in 2 days, and suppliers granting 20 days of credit give a cash cycle of −3 days. The shop collects three days before paying suppliers. If customers instead pay in 60 days, the cycle is 55 days; at ₹1 lakh of daily sales, the lab’s simplified estimate is ₹55 lakh tied up.",
+                    "assumptions": "Daily sales × cash-cycle days is only a rough teaching estimate. Use daily sales for receivables, daily cost of goods sold for inventory, and daily credit purchases for payables (often approximated by cost of goods sold). A negative cycle is a timing advantage, not negative cash locked.",
                 },
                 "key_terms": [
                     {"term": "Cash Conversion Cycle", "definition": "Stock days + Customer wait days − Supplier credit days."},
@@ -466,11 +445,11 @@ MODULES_DATA: list[dict[str, object]] = [
                 "lesson_number": "09",
                 "title": "Demand & Supply",
                 "short_title": "Demand & Supply",
-                "summary": "Try real market events — summer power peaks, oil shortages, and new paint competitors — to watch prices react instantly.",
+                "summary": "Simulate summer power peaks, oil shortages, and new paint competitors to see how equilibrium prices change.",
                 "reading_minutes": 4,
                 "layout_variant": "market",
                 "visual_key": "demand-supply-lab",
-                "what_is_it": "Demand is how much buyers want. Supply is how much sellers have ready. When buyers want more than sellers have, prices rise — and vice versa.",
+                "what_is_it": "Demand shows what buyers would buy at different prices; supply shows what sellers would offer. A change in the product’s own price moves along a curve. A change in tastes, input costs, or capacity can shift a curve.",
                 "why_it_matters": "Even a strong, popular brand can see profits drop when new competitors flood the market with extra supply and discounts.",
                 "how_it_works": [
                     "High demand + limited supply (like peak summer electricity) pushes prices up.",
@@ -478,18 +457,17 @@ MODULES_DATA: list[dict[str, object]] = [
                     "Smart investors watch whether an industry is adding too much capacity too quickly.",
                 ],
                 "business_impact": [
-                    "When new competitors entered India’s paint market in FY25, Asian Paints faced price pressure and softer sales (−4.5% YoY to ₹33,797 Cr).",
+                    "New production capacity can put pressure on selling prices if demand does not rise at the same pace.",
                     "Companies with scarce products or strong brands hold prices better.",
                 ],
                 "example_payload": {
-                    "sector_tag": "Asian Paints · FY25 Actual Market Shift",
-                    "classification": "actual",
-                    "reporting_period": "FY25 Consolidated (ended 31 Mar 2025)",
-                    "currency": "INR Crore",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "When new competitors push prices down",
-                    "body": "Asian Paints earned ₹33,797 Cr in FY25 with a ~17.2% operating margin — still healthy, yet lower than before because softer demand and aggressive new supply squeezed pricing power across the paint industry.",
-                    "assumptions": "The curve chart is an illustrative supply/demand model. Asian Paints FY25 revenue and margin figures are actual consolidated disclosures (PAT ₹3,667 Cr included a one-time Indonesia divestment loss).",
+                    "sector_tag": "Illustrative Paint Market",
+                    "classification": "illustrative",
+                    "reporting_period": "Before and after new capacity",
+                    "currency": "INR per unit",
+                    "title": "What changes when new paint makers enter?",
+                    "body": "If new factories increase the amount of paint available at every price, the supply curve shifts right. With demand unchanged, the new equilibrium has a lower price and higher quantity. Buyers purchasing more at that lower price move along the original demand curve; the demand curve itself does not shift.",
+                    "assumptions": "The model illustrates possible outcomes; it does not measure historical prices or explain any company’s reported results.",
                     "link": {"label": "Explore Energy & Power", "to": "/sectors/energy-power"},
                 },
                 "key_terms": [
@@ -502,13 +480,11 @@ MODULES_DATA: list[dict[str, object]] = [
                         {"id": "normal", "label": "Balanced Market", "demand": 0, "supply": 0, "story": "Buyers and sellers match comfortably; prices stay steady."},
                         {"id": "power", "label": "Summer AC Demand", "demand": 28, "supply": -5, "story": "Peak heat pushes electricity use up while supply is tight — spot prices rise."},
                         {"id": "crude", "label": "Oil Supply Cut", "demand": 5, "supply": -25, "story": "Less crude oil raises fuel, plastic, and paint raw-material prices."},
-                        {"id": "paints", "label": "New Paint Competitors", "demand": -5, "supply": 28, "story": "New brands enter with heavy discounts — squeezing margins like FY25 paints."},
+                        {"id": "paints", "label": "New Paint Competitors", "demand": 0, "supply": 28, "story": "New brands add capacity. With demand unchanged, the model shows a lower selling price."},
                         {"id": "pharma", "label": "Flu Season Surge", "demand": 22, "supply": 2, "story": "More prescriptions lift sales quickly across ready medicine suppliers."},
                     ]
                 },
-                "sources": [
-                    {"label": "Asian Paints FY25 Annual Results", "url": "https://www.asianpaints.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 9,
             },
             {
@@ -520,7 +496,7 @@ MODULES_DATA: list[dict[str, object]] = [
                 "reading_minutes": 4,
                 "layout_variant": "compare",
                 "visual_key": "scale-duel",
-                "what_is_it": "Growing bigger lowers the cost of each item sold — because large companies buy in bulk, fill full trucks, and spread running bills across far more orders.",
+                "what_is_it": "Scale can lower cost per order through bulk buying, fuller trucks, or spreading fixed costs over more sales. It only helps if there is enough demand to use the extra capacity.",
                 "why_it_matters": "That cost gap lets market leaders sell at prices where smaller rivals barely make any money.",
                 "how_it_works": [
                     "Bulk buying gives large chains big supplier discounts.",
@@ -536,10 +512,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     "classification": "illustrative",
                     "reporting_period": "Per ₹100 sold",
                     "currency": "INR (₹)",
-                    "verified_date": VERIFIED_DATE,
                     "title": "Why selling at the exact same price gives ₹7 vs. ₹31",
-                    "body": "Both bars add up to exactly ₹100. The small seller pays ₹54 for stock, ₹20 for operations, ₹11 for delivery, and ₹8 for ads/admin — keeping ₹7. The big chain buys cheaper (₹40) and runs leaner (₹14 + ₹7 + ₹8) — keeping ₹31.",
-                    "assumptions": "Illustrative ₹100 unit-cost comparison highlighting how scale lowers costs per order.",
+                    "body": "Each seller’s five entries add to ₹100. Small shop: ₹54 stock + ₹20 operations + ₹11 delivery + ₹8 ads/admin + ₹7 operating profit. Large chain: ₹40 stock + ₹14 operations + ₹7 delivery + ₹8 ads/admin + ₹31 operating profit.",
+                    "assumptions": "This comparison assumes the chain uses enough capacity to achieve the costs shown. An underused warehouse could raise cost per order; ₹31 is not a prediction.",
                 },
                 "key_terms": [
                     {"term": "Economies of Scale", "definition": "Paying less per item simply because you buy and sell much larger volumes."},
@@ -578,23 +553,22 @@ MODULES_DATA: list[dict[str, object]] = [
                 "what_is_it": "Companies often buy raw materials or parts from other countries (imports), build or finish products at home, and sell them overseas (exports).",
                 "why_it_matters": "A border tax, shipping delay, or jump in the US dollar rate can change a company’s profits quickly — even if nothing changed inside its own offices.",
                 "how_it_works": [
-                    "India buys crude oil, electronics, and ~73.7% of pharma raw ingredients (APIs) from China.",
+                    "India buys crude oil from suppliers in the Middle East and imports some electronics and active pharmaceutical ingredients (APIs) from China.",
                     "Indian companies turn those inputs or skilled talent into finished medicines, cars, and software.",
                     "Exports bring in dollars and euros — helping when the rupee gets weaker.",
                 ],
                 "business_impact": [
-                    "A weaker rupee boosts rupee sales for exporters like TCS and pharma firms, but raises oil and import bills.",
+                    "A weaker rupee can raise rupee revenue from foreign sales and raise import costs. Contracts, imported inputs, and hedging affect the net result.",
                     "Buying from more than one country reduces the shock if one supplier gets blocked.",
                 ],
                 "example_payload": {
-                    "sector_tag": "India Pharma & IT · Verified Trade Scale",
-                    "classification": "actual",
-                    "reporting_period": "FY25–FY26",
-                    "currency": "USD Billion",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "Strong exports alongside key import dependencies",
-                    "body": "India exported $31.12B of medicines in FY26 (Pharmexcil) and TCS alone earned $30.18B in global IT revenue in FY25. At the same time, heavy reliance on China for ~73.7% of pharma APIs (Dept. of Pharma) shows why local alternatives matter.",
-                    "assumptions": "World map routes are stylized for clarity. Export and import share numbers cite Pharmexcil, Dept. of Pharmaceuticals, and TCS FY25 disclosures.",
+                    "sector_tag": "Illustrative India Trade Corridors",
+                    "classification": "illustrative",
+                    "reporting_period": "Illustrative scenarios",
+                    "currency": "Not applicable",
+                    "title": "Oil and pharmaceutical inputs follow different routes",
+                    "body": "The map traces crude oil from the Middle East and pharmaceutical ingredients from China into India, and goods and services from India to overseas customers. China’s API import share means the value of India’s imports from China divided by the value of India’s imports from all countries in the same API category and period. It does not measure the share of all APIs India uses; domestic production is not in the denominator.",
+                    "assumptions": "The map is schematic. No trade share is shown without a dated trade table with a defined product scope. FX and tariff effects depend on pricing terms, input mix, and hedging.",
                     "link": {"label": "See Pharma Global Supply Map", "to": "/sectors/pharmaceuticals#pharma-global"},
                 },
                 "key_terms": [
@@ -604,19 +578,15 @@ MODULES_DATA: list[dict[str, object]] = [
                 ],
                 "visual_config": {
                     "corridors": [
-                        {"id": "china", "label": "China", "type": "import", "goods": "~73.7% pharma APIs, electronics, solar", "x": 510, "y": 135},
+                        {"id": "china", "label": "China", "type": "import", "goods": "Active pharmaceutical ingredients, electronics, and solar components", "x": 510, "y": 135},
                         {"id": "gulf", "label": "Middle East", "type": "import", "goods": "Crude oil & gas", "x": 365, "y": 175},
                         {"id": "eu", "label": "Europe", "type": "export", "goods": "Medicines, IT services, auto parts", "x": 325, "y": 95},
-                        {"id": "us", "label": "United States", "type": "export", "goods": "34–35% pharma exports + big IT market", "x": 145, "y": 118},
+                        {"id": "us", "label": "United States", "type": "export", "goods": "Medicines and IT services", "x": 145, "y": 118},
                         {"id": "africa", "label": "Africa / LatAm", "type": "export", "goods": "Vaccines, medicines & vehicles", "x": 355, "y": 248},
                     ],
                     "hub": {"label": "India Hub", "x": 452, "y": 182},
                 },
-                "sources": [
-                    {"label": "Pharmexcil Export Data", "url": "https://pharmexcil.com/"},
-                    {"label": "Dept. of Pharmaceuticals", "url": "https://pharma-dept.gov.in/"},
-                    {"label": "TCS FY25 Results ($30.18B)", "url": "https://www.tcs.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 11,
             },
             {
@@ -644,10 +614,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     "classification": "illustrative",
                     "reporting_period": "5-year view",
                     "currency": "INR Crore",
-                    "verified_date": VERIFIED_DATE,
                     "title": "Setting up the warehouse vs. running it every day",
-                    "body": "Opening a large distribution centre costs heavy cash upfront for racks, chillers, and automation (CAPEX). Paying workers, electricity, and deliveries every month is OPEX. Keeping the two separate gives you an honest picture of everyday profitability.",
-                    "assumptions": "Illustrative ₹100 Cr Year 1 build cost spread evenly over 10 years (₹10 Cr/yr depreciation), plus ₹6–8 Cr annual upkeep CAPEX and ₹42–50 Cr annual OPEX.",
+                    "body": "In Year 1 the warehouse pays ₹100 crore of CAPEX and incurs ₹42 crore of OPEX. The ₹10 crore depreciation charge reduces accounting profit but is not another cash payment. If the operating bills are paid in full in Year 1, those two categories total ₹142 crore of cash outflow, not ₹152 crore.",
+                    "assumptions": "All bars are in ₹ crore. The ₹100 crore build cost is depreciated straight-line over ten years with no assumed residual value. Later upkeep purchases add ₹0.60–0.80 crore to annual depreciation in this model.",
                 },
                 "key_terms": [
                     {"term": "CAPEX", "definition": "Upfront spending on long-lasting assets like stores, warehouses, machines, or plants."},
@@ -675,45 +644,41 @@ MODULES_DATA: list[dict[str, object]] = [
                 "reading_minutes": 4,
                 "layout_variant": "lab",
                 "visual_key": "margins-roi-duel",
-                "what_is_it": "Profit margin shows how much you keep per ₹100 sold. ROI / ROCE shows how much profit you earn per ₹100 tied up in the business.",
+                "what_is_it": "Operating margin here means EBIT divided by sales. Multiply it by sales divided by average capital employed to find ROCE (EBIT divided by that same average capital employed). ROI is a broader measure and must specify the gain and investment used.",
                 "why_it_matters": "A 25% margin sounds great — unless you had to spend huge money on buildings and slow stock just to get small yearly sales.",
                 "how_it_works": [
-                    "Return on Capital (ROCE) ≈ Profit Margin × How Fast You Sell Stock & Use Assets.",
-                    "A supermarket with a tiny 4% margin that turns stock over 4.2 times a year earns 16.8%.",
-                    "A specialty factory with a 22% margin turning assets 0.8 times earns 17.6% — almost identical!",
+                    "ROCE = EBIT margin × capital employed turnover when both ratios use the same sales figure and accounting period.",
+                    "A supermarket with a 4% EBIT margin and sales 4.2 times average capital employed earns 16.8% ROCE.",
+                    "A factory with a 22% EBIT margin and sales 0.8 times average capital employed earns 17.6% ROCE.",
                 ],
                 "business_impact": [
-                    "If a business earns more than bank borrowing rates (~9–11%), reinvesting profits creates real wealth.",
+                    "To judge reinvestment, compare expected returns and capital costs on a consistent basis and consider the risk of those returns.",
                     "Banks are judged by RoA and RoE instead, because deposits and loans are their everyday product.",
                 ],
                 "example_payload": {
-                    "sector_tag": "DMart, TCS & HDFC Bank · FY25 Context",
-                    "classification": "actual",
-                    "reporting_period": "FY25 (ended 31 Mar 2025)",
-                    "currency": "% Ratios",
-                    "verified_date": VERIFIED_DATE,
-                    "title": "Three different paths to strong business returns",
-                    "body": "DMart succeeds on low prices and fast shelf turnover (FY25 ~5.1% net margin on ₹57,790 Cr sales). TCS earns high margins (24.3% operating margin) without heavy factories. HDFC Bank uses banking scale — turning 1.91% RoA into 14.6% RoE.",
-                    "assumptions": "Grocery (4% × 4.2×) and Specialty Mfg. (22% × 0.8×) bars are illustrative examples showing the math clearly. TCS, DMart, and HDFC Bank ratios cite FY25 actual results.",
+                    "sector_tag": "Illustrative Return on Capital",
+                    "classification": "illustrative",
+                    "reporting_period": "Annual example",
+                    "currency": "Percent (%) and turnover multiples (×)",
+                    "title": "Different margins can produce similar returns",
+                    "body": "A hypothetical grocer with a 4% EBIT margin and sales of 4.2× average capital employed earns 16.8% ROCE. A factory with a 22% EBIT margin and 0.8× capital turnover earns 17.6%. Banks use different measures: return on assets (net income ÷ average total assets) and return on equity (net income ÷ average equity).",
+                    "assumptions": "The grocery, factory, and IT services presets are hypothetical. Compare reporting periods, sectors, and accounting definitions before drawing conclusions from reported returns.",
                 },
                 "key_terms": [
-                    {"term": "ROCE / ROI", "definition": "How much profit a business makes compared to the total money invested inside it."},
-                    {"term": "Asset Turnover", "definition": "How many times over a year’s sales match the money tied up in stores, stock, or plants."},
+                    {"term": "ROCE", "definition": "EBIT divided by average capital employed; this is one specific measure of returns, not a synonym for ROI."},
+                    {"term": "ROI", "definition": "A gain relative to an investment. To interpret it, ask which gain and investment the calculation uses."},
+                    {"term": "Capital Employed Turnover", "definition": "Annual sales divided by average capital employed. Unlike asset turnover, its denominator is not total assets."},
                     {"term": "RoA / RoE (Banks)", "definition": "Return on Assets and Return on Equity — the main return checks used for banks."},
                 ],
                 "visual_config": {
                     "benchmarks": [
                         {"id": "supermarket", "name": "Grocery Chain (Illust.)", "margin": 4, "turnover": 4.2},
                         {"id": "factory", "name": "Specialty Mfg. (Illust.)", "margin": 22, "turnover": 0.8},
-                        {"id": "it", "name": "IT Services (TCS-like)", "margin": 24, "turnover": 1.6},
+                        {"id": "it", "name": "IT Services (Illust.)", "margin": 24, "turnover": 1.6},
                     ],
-                    "bankNote": "HDFC Bank FY25 Actual: 1.91% RoA · 14.6% RoE (banks use RoA/RoE instead of EBIT/ROCE).",
+                    "bankNote": "Bank ROA (net income ÷ average assets) and ROE (net income ÷ average equity) are separate from this ROCE model.",
                 },
-                "sources": [
-                    {"label": "DMart FY25 Results", "url": "https://www.dmartindia.com/"},
-                    {"label": "TCS FY25 Results (24.3% OPM)", "url": "https://www.tcs.com/"},
-                    {"label": "HDFC Bank FY25 Results (1.91% RoA, 14.6% RoE)", "url": "https://www.hdfcbank.com/"},
-                ],
+                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
                 "sort_order": 13,
             },
         ],
@@ -721,49 +686,73 @@ MODULES_DATA: list[dict[str, object]] = [
 ]
 
 
-def seed_learning_if_empty(db: Session) -> None:
-    """Populate normalized learning modules & 13 topics idempotently."""
-    existing = db.scalar(
-        select(LearningModuleRecord.id).where(LearningModuleRecord.track_slug == TRACK_SLUG).limit(1)
-    )
-    if existing is not None:
-        return
+def public_visual_config(config: dict[str, object] | None) -> dict[str, object]:
+    return {key: value for key, value in (config or {}).items() if key != _SEED_VERSION_KEY}
 
-    for mod in MODULES_DATA:
-        mod_rec = LearningModuleRecord(
-            track_slug=TRACK_SLUG,
-            slug=str(mod["slug"]),
-            title=str(mod["title"]),
-            description=str(mod["description"]),
-            sort_order=int(mod["sort_order"]),  # type: ignore[arg-type]
+
+def _seed_version(topic: LearningTopicRecord) -> int:
+    version = (topic.visual_config or {}).get(_SEED_VERSION_KEY)
+    return version if type(version) is int else 0
+
+
+def sync_learning_seed(db: Session) -> None:
+    """Upsert the curated slugs in place when their stored seed version is older."""
+    modules = {
+        module.slug: module
+        for module in db.scalars(
+            select(LearningModuleRecord)
+            .where(LearningModuleRecord.track_slug == TRACK_SLUG)
+            .order_by(LearningModuleRecord.id)
+            .with_for_update()
         )
-        db.add(mod_rec)
-        db.flush()
-
-        for topic in mod["topics"]:  # type: ignore[union-attr]
-            db.add(
-                LearningTopicRecord(
-                    module_id=mod_rec.id,
-                    slug=str(topic["slug"]),
-                    lesson_number=str(topic["lesson_number"]),
-                    title=str(topic["title"]),
-                    short_title=str(topic["short_title"]),
-                    summary=str(topic["summary"]),
-                    reading_minutes=int(topic["reading_minutes"]),
-                    layout_variant=str(topic["layout_variant"]),
-                    visual_key=str(topic["visual_key"]),
-                    what_is_it=str(topic["what_is_it"]),
-                    why_it_matters=str(topic["why_it_matters"]),
-                    how_it_works=list(topic["how_it_works"]),
-                    business_impact=list(topic["business_impact"]),
-                    example_payload=dict(topic["example_payload"]),
-                    key_terms=list(topic["key_terms"]),
-                    visual_config=dict(topic["visual_config"]),
-                    sources=list(topic["sources"]),
-                    sort_order=int(topic["sort_order"]),
-                )
+    }
+    topics = {topic.slug: topic for module in modules.values() for topic in module.topics}
+    changed = False
+    for module_data in MODULES_DATA:
+        module_slug = str(module_data["slug"])
+        module = modules.get(module_slug)
+        if module is None:
+            module = LearningModuleRecord(
+                track_slug=TRACK_SLUG,
+                slug=module_slug,
+                title=str(module_data["title"]),
+                description=str(module_data["description"]),
+                sort_order=cast(int, module_data["sort_order"]),
             )
-    db.commit()
+            db.add(module)
+            changed = True
+
+        updated = False
+        newer = False
+        for topic_data in cast(list[dict[str, object]], module_data["topics"]):
+            slug = str(topic_data["slug"])
+            topic = topics.get(slug)
+            version = _seed_version(topic) if topic is not None else 0
+            if version >= LEARNING_SEED_VERSION:
+                newer |= version > LEARNING_SEED_VERSION
+                continue
+            if topic is None:
+                topic = LearningTopicRecord(slug=slug)
+                db.add(topic)
+            topic.module = module
+            for key, value in topic_data.items():
+                if key not in {"slug", "visual_config"}:
+                    setattr(topic, key, value)
+            # Keep the version with its seed data without requiring new schema on existing stores.
+            topic.visual_config = {
+                **cast(dict[str, object], topic_data["visual_config"]),
+                _SEED_VERSION_KEY: LEARNING_SEED_VERSION,
+            }
+            updated = True
+
+        if updated and not newer:
+            module.title = str(module_data["title"])
+            module.description = str(module_data["description"])
+            module.sort_order = cast(int, module_data["sort_order"])
+        changed |= updated
+
+    if changed:
+        db.commit()
 
 
 def build_learning_snapshot(track_slug: str = TRACK_SLUG) -> list[dict[str, object]]:

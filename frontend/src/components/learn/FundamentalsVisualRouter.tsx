@@ -51,6 +51,6 @@ export function FundamentalsVisualRouter({ visualKey, config }: FundamentalsVisu
     case 'margins-roi-duel':
       return <MarginsVsRoiLab config={config} />;
     default:
-      return null;
+      return <p className="lk-info-card">The interactive visual for this lesson is unavailable. The written steps and example are still available below the objective.</p>;
   }
 }

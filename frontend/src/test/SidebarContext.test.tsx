@@ -22,9 +22,9 @@ describe('Contextual Business Sectors Sidebar', () => {
       ),
     ).toBeInTheDocument();
 
-    // Old overlapping nav groups are gone
+    // Keep the global course link without the old overlapping visual navigation.
     expect(screen.queryByRole('link', { name: /^Visual Learning$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /^Learn$/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Learn$/i })).toHaveAttribute('href', '/learn');
 
     // Contextual topic navigation appears directly under Energy & Power
     expect(

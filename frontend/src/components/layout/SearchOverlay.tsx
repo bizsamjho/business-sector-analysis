@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Building2, Factory, GitBranch, Search, X } from '
 import { searchTaxonomy } from '../../data/industryTaxonomy';
 import { fetchCompanies } from '../../services/companiesApi';
 import { fetchGlossary } from '../../services/glossaryApi';
+import { fetchLearningTrack, learningLessonPath, searchLearningTopics, type LearningModuleDto } from '../../services/learningApi';
 import { fetchSectors } from '../../services/sectorsApi';
 import type { GlossaryTerm, SectorSummary } from '../../types/api';
 import type { CompanySummary } from '../../types/company';
@@ -18,6 +19,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const [sectors, setSectors] = useState<SectorSummary[]>([]);
   const [companies, setCompanies] = useState<CompanySummary[]>([]);
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
+  const [learning, setLearning] = useState<{ modules: LearningModuleDto[]; status: 'loading' | 'ready' | 'error' }>({
+    modules: [],
+    status: 'loading',
+  });
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -35,6 +40,20 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
       document.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    setLearning({ modules: [], status: 'loading' });
+    fetchLearningTrack(undefined, controller.signal)
+      .then(({ modules }) => {
+        if (!controller.signal.aborted) setLearning({ modules, status: 'ready' });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLearning({ modules: [], status: 'error' });
+      });
+    return () => controller.abort();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,8 +106,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   };
 
   const taxonomyHits = query.trim() ? searchTaxonomy(query).slice(0, 6) : [];
+  const lessonHits = searchLearningTopics(learning.modules, query);
+  const searching = loading || (Boolean(query.trim()) && learning.status === 'loading');
   const hasResults =
-    sectors.length > 0 || taxonomyHits.length > 0 || companies.length > 0 || terms.length > 0;
+    sectors.length > 0 || taxonomyHits.length > 0 || companies.length > 0 || terms.length > 0 || lessonHits.length > 0;
 
   return (
     <div
@@ -105,10 +126,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search sectors, industries, sub-industries, companies, or terms…"
+            placeholder="Search sectors, companies, glossary terms, or lessons…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search sectors, industries, companies, and business terms"
+            aria-label="Search sectors, industries, companies, business terms, and learning lessons"
           />
           <button
             type="button"
@@ -121,15 +142,42 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
         </div>
 
         <div className="search-results">
-          {loading && (
-            <div className="search-empty">Searching industries, taxonomy, companies, and glossary…</div>
+          {searching && (
+            <div className="search-empty">Searching industries, companies, glossary, and lessons…</div>
           )}
 
-          {!loading && !hasResults && (
+          {!searching && !hasResults && (
             <div className="search-empty">
               No matching results found for &ldquo;{query}&rdquo;. Try searching for
               &ldquo;transformer&rdquo;, &ldquo;Solar&rdquo;, &ldquo;Techno Electric&rdquo;, or
               &ldquo;EBITDA&rdquo;.
+            </div>
+          )}
+
+          {query.trim() && learning.status === 'error' && (
+            <div className="search-empty" role="status">Learning lessons are temporarily unavailable.</div>
+          )}
+
+          {lessonHits.length > 0 && (
+            <div>
+              <div className="search-group-title">Learning Lessons</div>
+              {lessonHits.map(({ mod, topic }) => (
+                <button
+                  key={topic.slug}
+                  type="button"
+                  className="search-result-item"
+                  onClick={() => go(learningLessonPath(topic.slug))}
+                >
+                  <span className="search-result-title">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <BookOpen size={14} color="var(--brand-primary)" aria-hidden="true" />
+                      {topic.title}
+                    </span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                  <span className="search-result-desc">{mod.title} · Lesson {topic.lesson_number} · {topic.reading_minutes} min</span>
+                </button>
+              ))}
             </div>
           )}
 

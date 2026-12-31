@@ -932,6 +932,22 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
   max-width: 560px;
 }
 
+.mh-start-copy .btn {
+  align-self: flex-start;
+  margin-top: 0.55rem;
+}
+
+.learning-course-art {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+}
+
+.mh-start-card .learning-course-art {
+  flex: 0 1 42%;
+  min-width: 0;
+}
+
 .mh-start-icon {
   width: 42px;
   height: 42px;
@@ -1401,6 +1417,10 @@ html[data-theme='dark'] .cutaway-svg-wrap svg rect:first-child {
     grid-template-columns: 1fr;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .mh-start-card .learning-course-art {
+    flex: none;
   }
 
   .learn-track-tabs {

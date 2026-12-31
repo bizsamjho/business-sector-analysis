@@ -78,6 +78,7 @@ const mockGlossary = {
 describe('BizSamjho app navigation and home experience', () => {
   beforeEach(() => {
     clearApiCache();
+    window.localStorage.removeItem('bizsamjho_learning_progress_v1');
     vi.stubGlobal(
       'fetch',
       vi.fn((input: RequestInfo | URL) => {
@@ -119,6 +120,8 @@ describe('BizSamjho app navigation and home experience', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/New to Business\? Start Here\./i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Start Learning/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Start Learning/i })).toHaveAttribute('href', '/learn');
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
     expect(screen.getAllByText('Energy & Power').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Flagship guide/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Business Sectors/i })).toBeInTheDocument();
@@ -159,6 +162,26 @@ describe('BizSamjho app navigation and home experience', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Indian Transformer Sector').length).toBeGreaterThanOrEqual(1);
     });
+    const search = screen.getByRole('searchbox', { name: /learning lessons/i });
+    await user.type(search, 'grocery');
+    expect(await screen.findByText('Learning lessons are temporarily unavailable.')).toBeInTheDocument();
+    expect(screen.getAllByText('Indian Transformer Sector').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('links the Home CTA to the last visited lesson when progress is saved', async () => {
+    window.localStorage.setItem('bizsamjho_learning_progress_v1', JSON.stringify({
+      completedSlugs: [],
+      lastVisitedSlug: 'suppliers-and-customers',
+    }));
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('link', { name: 'Resume Learning' })).toHaveAttribute(
+      'href',
+      '/learn/business-fundamentals/suppliers-and-customers',
+    );
   });
 
   it('renders 404 page for unknown routes', async () => {

@@ -1,10 +1,108 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { afterEach, vi } from 'vitest';
+import { FundamentalsVisualRouter } from '../components/learn/FundamentalsVisualRouter';
 import { FollowTheMoney } from '../components/visuals/FollowTheMoney';
 import { FollowTheProduct } from '../components/visuals/FollowTheProduct';
 import { LearningCheckpoints } from '../components/visuals/LearningCheckpoints';
 import { SegmentComparisonTable } from '../components/visuals/SegmentComparisonTable';
+
+vi.mock('recharts', async (importOriginal) => {
+  const charts = await importOriginal<typeof import('recharts')>();
+  return {
+    ...charts,
+    ResponsiveContainer: (props: React.ComponentProps<typeof charts.ResponsiveContainer>) => (
+      <charts.ResponsiveContainer {...props} width={640} />
+    ),
+  };
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Business Fundamentals interactive visuals', () => {
+  it('renders the EBITDA and net loss bars below the zero line', () => {
+    const { container } = render(<FundamentalsVisualRouter visualKey="revenue-waterfall" config={{}} />);
+    expect(screen.getByRole('slider', { name: /Selling Price/ })).toHaveValue('250');
+    expect(screen.getByRole('slider', { name: /Direct COGS/ })).toHaveValue('60');
+    expect(screen.getByText('Net: ₹1.09L (7.2%)')).toBeVisible();
+    fireEvent.change(screen.getByRole('slider', { name: /Monthly Fixed OpEx/ }), { target: { value: '550000' } });
+    fireEvent.change(screen.getByRole('slider', { name: /Selling Price/ }), { target: { value: '180' } });
+    const zero = Number(container.querySelector('.recharts-reference-line-line')?.getAttribute('y1'));
+    expect(zero).toBeGreaterThan(0);
+    for (const className of ['.lv-pnl-ebitda', '.lv-pnl-net-profit']) {
+      const bar = container.querySelector(`path${className}`);
+      expect(bar).not.toBeNull();
+      const start = bar?.getAttribute('d')?.match(/^M [^,]+,(-?[\d.]+)/);
+      const height = bar?.getAttribute('d')?.match(/ v (-?[\d.]+)/);
+      expect(Number(start?.[1])).toBeCloseTo(zero);
+      expect(Number(height?.[1])).toBeGreaterThan(0);
+    }
+    const amount = screen.getByText('Net: ₹-1.73L (-16.0%)');
+    fireEvent.change(screen.getByRole('slider', { name: /Share of Sales Collected/ }), { target: { value: '50' } });
+    expect(amount).toBeVisible();
+    expect(screen.getAllByText('₹5,40,000')).toHaveLength(2);
+  });
+
+  it('posts multiple transactions and preserves the balance equation', async () => {
+    const user = userEvent.setup();
+    render(<FundamentalsVisualRouter visualKey="balance-builder" config={{ presets: {
+      shop: {
+        label: 'Shop', summary: 'Illustrative shop.',
+        assets: [{ label: 'Inventory', val: 100, color: 'var(--chart-1)' }],
+        funding: [{ label: 'Equity', val: 100, color: 'var(--chart-2)' }],
+      },
+    } }} />);
+    const totals = screen.getByRole('status');
+    expect(totals).toHaveTextContent('Assets ₹100 = Liabilities + Equity ₹100');
+    await user.click(screen.getByRole('button', { name: 'Post a Transaction' }));
+    expect(totals).toHaveTextContent('Assets ₹110 = Liabilities + Equity ₹110');
+    expect(totals).toHaveTextContent('Inventory and supplier payables both rise.');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transaction' }), 'profit');
+    await user.click(screen.getByRole('button', { name: 'Post a Transaction' }));
+    expect(totals).toHaveTextContent('Assets ₹120 = Liabilities + Equity ₹120');
+    expect(totals).toHaveTextContent('Cash and equity both rise.');
+    await user.click(screen.getByRole('button', { name: 'Reset Transactions' }));
+    expect(totals).toHaveTextContent('Assets ₹100 = Liabilities + Equity ₹100');
+  });
+
+  it('shows corridor-specific FX and tariff outcomes on the map', async () => {
+    const user = userEvent.setup();
+    render(<FundamentalsVisualRouter visualKey="global-world-map" config={{ corridors: [
+      { id: 'china', label: 'China', type: 'import', goods: 'Electronics', x: 510, y: 135 },
+      { id: 'gulf', label: 'Middle East', type: 'import', goods: 'Crude oil', x: 365, y: 175 },
+      { id: 'eu', label: 'Europe', type: 'export', goods: 'Medicine', x: 325, y: 95 },
+    ] }} />);
+    const map = within(screen.getByRole('group', { name: /Interactive world trade map/i }));
+    await user.click(screen.getByRole('button', { name: '₹ Weakens' }));
+    await user.click(map.getByRole('button', { name: 'Middle East: Higher rupee cost' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Fuel buyers pay more rupees');
+    await user.click(map.getByRole('button', { name: 'Europe: Higher rupee receipts' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Dollar receipts from Europe convert to more rupees');
+    await user.click(screen.getByRole('button', { name: 'Tariff Shock' }));
+    expect(screen.getByRole('status')).toHaveTextContent('No direct duty change');
+    await user.click(map.getByRole('button', { name: 'China: Higher landed cost' }));
+    expect(screen.getByRole('status')).toHaveTextContent('duty on selected Chinese components');
+  });
+
+  it('keeps visual controls usable without SVG animation when reduced motion is requested', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const { container } = render(<FundamentalsVisualRouter visualKey="supply-ecosystem" config={{ nodes: [
+      { id: 'supplier', title: 'Producer', sub: 'Flour', share: '₹24', role: 'Ships flour.' },
+      { id: 'retail', title: 'Retailer', sub: 'Store', share: '₹32', role: 'Stocks groceries.' },
+    ] }} />);
+    expect(container.querySelector('animateMotion')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Supplier Delay' }));
+    expect(screen.getByRole('status')).toHaveTextContent('can leave the store short of stock');
+    expect(screen.getByText('Stock runs low')).toBeVisible();
+  });
+
+  it('shows a readable fallback for an unknown visual key', () => {
+    render(<FundamentalsVisualRouter visualKey="missing" config={{}} />);
+    expect(screen.getByText(/interactive visual for this lesson is unavailable/i)).toBeVisible();
+  });
+});
 
 describe('Reusable Learning & Industry Intelligence Components', () => {
   it('navigates Follow the Product stages with tabs and Prev/Next buttons', async () => {

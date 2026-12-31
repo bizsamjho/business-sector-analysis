@@ -1,7 +1,10 @@
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Compass, Search } from 'lucide-react';
+import { LearningCourseArtwork } from '../components/learn/LearningCourseArtwork';
 import { SectorVisualCardsGrid } from '../components/visualStudio/SectorVisualCardsGrid';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { readLearningProgress } from '../hooks/useLearningProgress';
+import { learningLessonPath } from '../services/learningApi';
 
 interface LayoutContext {
   openSearch: () => void;
@@ -10,6 +13,7 @@ interface LayoutContext {
 export function HomePage() {
   useDocumentTitle('Understand How Businesses Really Work');
   const { openSearch } = useOutletContext<LayoutContext>();
+  const { lastVisitedSlug } = readLearningProgress();
 
   return (
     <div className="mh-page explorer-fade-in">
@@ -48,13 +52,14 @@ export function HomePage() {
             </span>
             <h2 id="start-learning-heading">New to Business? Start Here.</h2>
             <p>
-              Learn the fundamentals of how businesses operate before exploring individual
-              industries.
+              Follow a neighborhood grocery from its first order to its bottom line, then
+              see how the same business fundamentals apply across industries.
             </p>
+            <Link to={lastVisitedSlug ? learningLessonPath(lastVisitedSlug) : '/learn'} className="btn btn-primary">
+              {lastVisitedSlug ? 'Resume Learning' : 'Start Learning'} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <Link to="/learn/business-fundamentals" className="btn btn-primary">
-            Start Learning <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          <LearningCourseArtwork />
         </div>
       </section>
 

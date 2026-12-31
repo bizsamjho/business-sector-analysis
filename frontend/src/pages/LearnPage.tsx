@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -19,19 +20,23 @@ import {
   X,
 } from 'lucide-react';
 import { FundamentalsVisualRouter } from '../components/learn/FundamentalsVisualRouter';
+import { LearningCourseArtwork } from '../components/learn/LearningCourseArtwork';
+import { getLessonCheck } from '../components/learn/lessonChecks';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
+import { LearningCheckpoints } from '../components/visuals/LearningCheckpoints';
 import { useAsyncData } from '../hooks/useAsyncData';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useLearningProgress, type LearningProgress } from '../hooks/useLearningProgress';
 import {
   fetchLearningTrack,
+  flattenLearningTopics,
+  FUNDAMENTALS_TRACK,
+  learningLessonPath,
+  searchLearningTopics,
   type LearningModuleDto,
   type LearningTopicDto,
 } from '../services/learningApi';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import '../styles/learn.css';
-
-function flattenTopics(modules: LearningModuleDto[]): Array<{ mod: LearningModuleDto; topic: LearningTopicDto }> {
-  return modules.flatMap((mod) => mod.topics.map((topic) => ({ mod, topic })));
-}
 
 function LessonHeader({ mod, topic }: { mod: LearningModuleDto; topic: LearningTopicDto }) {
   return (
@@ -61,13 +66,13 @@ function LessonExample({ topic }: { topic: LearningTopicDto }) {
         : 'Illustrative';
 
   return (
-    <section className="lk-example-card" aria-label="Real-world example">
+    <section className="lk-example-card" aria-label="Worked example">
       <div className="lk-example-head" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span className="lk-example-icon" aria-hidden="true">
             <Lightbulb size={16} />
           </span>
-          <span className="eyebrow">Real-World Context · {ex.sector_tag ?? 'Business Example'}</span>
+          <span className="eyebrow">Worked Example · {ex.sector_tag ?? 'Business Example'}</span>
         </span>
         <span className={`lv-badge-pill ${ex.classification === 'actual' ? 'is-actual' : ''}`}>
           {clsLabel}
@@ -126,121 +131,81 @@ function KeyTermsStrip({ topic }: { topic: LearningTopicDto }) {
   );
 }
 
-/** Varied editorial rhythm driven by backend layout_variant so lessons never feel identical. */
-function VariedLessonBody({ mod, topic }: { mod: LearningModuleDto; topic: LearningTopicDto }) {
-  const visual = <FundamentalsVisualRouter visualKey={topic.visual_key} config={topic.visual_config} />;
+function LessonBody({ mod, topic }: { mod: LearningModuleDto; topic: LearningTopicDto }) {
+  const guide = getLessonCheck(topic.slug);
 
-  if (topic.layout_variant === 'stage') {
-    return (
-      <>
-        <LessonHeader mod={mod} topic={topic} />
-        <section aria-label="Interactive visual scene" className="lk-lesson-visual">{visual}</section>
-        <div className="lk-duo-grid">
-          <div className="lk-info-card is-highlight">
-            <span className="lk-card-eyebrow"><Sparkles size={13} aria-hidden="true" /> Core Idea</span>
-            <p>{topic.what_is_it}</p>
-            <p className="lv-sub-note" style={{ marginTop: 6 }}>{topic.why_it_matters}</p>
-          </div>
-          <LessonExample topic={topic} />
-        </div>
-        <KeyTermsStrip topic={topic} />
-      </>
-    );
-  }
-
-  if (topic.layout_variant === 'lab') {
-    return (
-      <>
-        <LessonHeader mod={mod} topic={topic} />
-        <section aria-label="Interactive financial simulation" className="lk-lesson-visual">{visual}</section>
-        <div className="lk-duo-grid">
-          <div className="lk-info-card">
-            <span className="lk-card-eyebrow"><TrendingUp size={13} aria-hidden="true" /> What To Watch</span>
-            <ul className="lk-clean-bullets">
-              {topic.business_impact.map((pt) => <li key={pt}>{pt}</li>)}
-            </ul>
-          </div>
-          <div className="lk-info-card">
-            <span className="lk-card-eyebrow">How It Moves Step-by-Step</span>
-            <ul className="lk-step-bullets">
-              {topic.how_it_works.map((st, i) => (
-                <li key={st}><span className="lk-step-dot">{i + 1}</span><span>{st}</span></li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <LessonExample topic={topic} />
-        <KeyTermsStrip topic={topic} />
-      </>
-    );
-  }
-
-  if (topic.layout_variant === 'market') {
-    return (
-      <>
-        <LessonHeader mod={mod} topic={topic} />
-        <section aria-label="Interactive market curve" className="lk-lesson-visual">{visual}</section>
-        <LessonExample topic={topic} />
-        <div className="lk-duo-grid">
-          <div className="lk-info-card is-highlight">
-            <span className="lk-card-eyebrow">Why Prices Move</span>
-            <p>{topic.why_it_matters}</p>
-          </div>
-          <div className="lk-info-card">
-            <span className="lk-card-eyebrow">Business Impact</span>
-            <ul className="lk-clean-bullets">
-              {topic.business_impact.map((pt) => <li key={pt}>{pt}</li>)}
-            </ul>
-          </div>
-        </div>
-        <KeyTermsStrip topic={topic} />
-      </>
-    );
-  }
-
-  // 'compare' variant
   return (
     <>
-      <div className="lv-compare-top">
-        <LessonHeader mod={mod} topic={topic} />
-        <div className="lk-info-card is-highlight">
-          <span className="lk-card-eyebrow"><Sparkles size={13} aria-hidden="true" /> Quick Takeaway</span>
-          <p>{topic.what_is_it}</p>
-        </div>
-      </div>
-      <section aria-label="Interactive visual comparison" className="lk-lesson-visual">{visual}</section>
+      <LessonHeader mod={mod} topic={topic} />
+      <section className="lk-info-card is-highlight" aria-label="Learning objective">
+        <h2 className="lk-card-eyebrow"><Sparkles size={13} aria-hidden="true" /> Learning Objective</h2>
+        <p>{guide?.objective ?? topic.summary}</p>
+      </section>
       <div className="lk-duo-grid">
-        <LessonExample topic={topic} />
-        <div className="lk-info-card">
-          <span className="lk-card-eyebrow"><TrendingUp size={13} aria-hidden="true" /> Why It Matters</span>
+        <section className="lk-info-card" aria-label="Concept definition">
+          <h2 className="lk-card-eyebrow">What It Is</h2>
+          <p>{topic.what_is_it}</p>
+        </section>
+        <section className="lk-info-card" aria-label="Why it matters">
+          <h2 className="lk-card-eyebrow">Why It Matters</h2>
           <p>{topic.why_it_matters}</p>
-          <ul className="lk-clean-bullets" style={{ marginTop: 6 }}>
-            {topic.business_impact.map((pt) => <li key={pt}>{pt}</li>)}
-          </ul>
-        </div>
+        </section>
       </div>
+      <section className="lk-info-card" aria-label="How it works">
+        <h2 className="lk-card-eyebrow">How It Works · Step by Step</h2>
+        <ol className="lk-step-bullets">
+          {topic.how_it_works.map((step, index) => (
+            <li key={step}><span className="lk-step-dot" aria-hidden="true">{index + 1}</span><span>{step}</span></li>
+          ))}
+        </ol>
+      </section>
+      <section aria-label="Guided interactive visual" className="lk-lesson-visual">
+        <FundamentalsVisualRouter visualKey={topic.visual_key} config={topic.visual_config} />
+      </section>
+      <LessonExample topic={topic} />
+      {!!topic.business_impact.length && (
+        <section className="lk-info-card" aria-label="Business impact">
+          <h2 className="lk-card-eyebrow"><TrendingUp size={13} aria-hidden="true" /> Business Impact</h2>
+          <ul className="lk-clean-bullets">
+            {topic.business_impact.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+        </section>
+      )}
       <KeyTermsStrip topic={topic} />
+      {guide && (
+        <section className="lk-info-card" aria-label="Knowledge check">
+          <h2 className="lk-card-eyebrow">Knowledge Check</h2>
+          <LearningCheckpoints items={[guide.checkpoint]} />
+        </section>
+      )}
     </>
   );
 }
 
-function LearnStateView({ state, message, onRetry }: { state: 'loading' | 'error' | 'empty'; message?: string; onRetry?: () => void }) {
+function LearnStateView({ state, message, onRetry }: { state: 'loading' | 'error' | 'empty' | 'not-found'; message?: string; onRetry?: () => void }) {
   return (
     <div className="lk-hub-wrap">
       <div className={`lv-state-box ${state === 'error' ? 'is-error' : ''}`} role={state === 'error' ? 'alert' : 'status'}>
         {state === 'error' ? <AlertTriangle size={22} aria-hidden="true" /> : state === 'empty' ? <Database size={22} aria-hidden="true" /> : <Compass size={22} aria-hidden="true" />}
         <strong>
           {state === 'loading'
-            ? 'Loading Business Fundamentals from database…'
+            ? 'Loading Business Fundamentals…'
             : state === 'error'
               ? 'Could not load Business Fundamentals curriculum'
-              : 'No learning topics found yet'}
+              : state === 'not-found'
+                ? 'Learning page not found'
+                : 'No learning topics found yet'}
         </strong>
         <p>{message ?? 'Fetching interactive lessons, diagrams, and examples.'}</p>
         {onRetry && (
           <button type="button" className="btn btn-primary" onClick={onRetry}>
             <RefreshCw size={14} aria-hidden="true" /> Retry
           </button>
+        )}
+        {(state === 'not-found' || state === 'empty') && (
+          <Link to="/learn" className="btn btn-secondary">
+            <ArrowLeft size={14} aria-hidden="true" /> Back to Learning
+          </Link>
         )}
       </div>
     </div>
@@ -250,18 +215,24 @@ function LearnStateView({ state, message, onRetry }: { state: 'loading' | 'error
 function FundamentalsWorkspace({
   modules,
   sourceMode,
-  topicSlug,
+  flat,
+  idx,
+  progress,
+  complete,
 }: {
   modules: LearningModuleDto[];
   sourceMode: string;
-  topicSlug?: string;
+  flat: ReturnType<typeof flattenLearningTopics>;
+  idx: number;
+  progress: LearningProgress;
+  complete: (slug: string) => void;
 }) {
-  const flat = flattenTopics(modules);
-  const foundIdx = topicSlug ? flat.findIndex((x) => x.topic.slug === topicSlug) : 0;
-  const idx = foundIdx >= 0 ? foundIdx : 0;
   const current = flat[idx];
   const prev = idx > 0 ? flat[idx - 1].topic : undefined;
   const next = idx < flat.length - 1 ? flat[idx + 1].topic : undefined;
+  const completed = new Set(progress.completedSlugs);
+  const isComplete = completed.has(current.topic.slug);
+  const remaining = flat.filter(({ topic }) => !completed.has(topic.slug));
 
   const [openModules, setOpenModules] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(modules.map((m) => [m.slug, true])),
@@ -315,13 +286,14 @@ function FundamentalsWorkspace({
                       return (
                         <Link
                           key={item.slug}
-                          to={`/learn/business-fundamentals/${item.slug}`}
+                          to={learningLessonPath(item.slug)}
                           className={`lk-studio-topic-link ${isCurrent ? 'is-active' : ''}`}
                           aria-current={isCurrent ? 'page' : undefined}
                           onClick={() => setMobileNavOpen(false)}
                         >
                           <span className="lk-topic-num">{item.lesson_number}</span>
                           <span className="lk-topic-label">{item.short_title}</span>
+                          {completed.has(item.slug) && <CompletionBadge compact />}
                         </Link>
                       );
                     })}
@@ -342,13 +314,13 @@ function FundamentalsWorkspace({
         </div>
       </aside>
 
-      <main className="lk-studio-main">
+      <div className="lk-studio-main">
         <div className="lk-studio-inner">
           <div className="lk-studio-topbar">
             <Breadcrumbs
               items={[
                 { label: 'Home', to: '/' },
-                { label: 'Business Fundamentals', to: '/learn/business-fundamentals' },
+                { label: 'Business Fundamentals', to: '/learn' },
                 { label: current.topic.short_title },
               ]}
             />
@@ -367,18 +339,43 @@ function FundamentalsWorkspace({
             </div>
           </div>
 
-          <motion.article
+          <article
             key={current.topic.slug}
-            initial={{ opacity: 0.45, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22 }}
-            className={`lk-lesson is-${current.topic.layout_variant}`}
+            className="lk-lesson"
           >
-            <VariedLessonBody mod={current.mod} topic={current.topic} />
+            <LessonBody mod={current.mod} topic={current.topic} />
+
+            <div className="lk-completion-controls">
+              <span role="status">{isComplete && <CompletionBadge />}</span>
+              {!isComplete && (
+                <button type="button" className="btn btn-primary" onClick={() => complete(current.topic.slug)}>
+                  <Check size={16} aria-hidden="true" /> Mark Lesson Complete
+                </button>
+              )}
+            </div>
+
+            {!next && (
+              <section className="lk-course-recap" aria-labelledby="course-recap-heading">
+                <span className="eyebrow">Course Review</span>
+                <h2 id="course-recap-heading">End-of-Course Recap</h2>
+                <p>{remaining.length ? `${flat.length - remaining.length} of ${flat.length} lessons completed. Revisit anything you want to practice.` : 'You completed the course. Here’s what you’ve learned.'}</p>
+                <ul>
+                  {modules.map((mod) => (
+                    <li key={mod.slug}><strong>{mod.title}</strong> — {mod.description}</li>
+                  ))}
+                </ul>
+                <div className="lk-course-actions">
+                  {remaining.length > 0 && remaining[0].topic.slug !== current.topic.slug && (
+                    <Link to={learningLessonPath(remaining[0].topic.slug)} className="btn btn-primary">Review Unfinished Lessons</Link>
+                  )}
+                  <Link to="/learn" className="btn btn-secondary">Back to Course Overview</Link>
+                </div>
+              </section>
+            )}
 
             <nav className="lk-prev-next" aria-label="Previous and next topics">
               {prev ? (
-                <Link to={`/learn/business-fundamentals/${prev.slug}`} className="lk-pn-link">
+                <Link to={learningLessonPath(prev.slug)} className="lk-pn-link">
                   <ArrowLeft size={15} aria-hidden="true" />
                   <span>
                     <small>Previous topic</small>
@@ -390,7 +387,7 @@ function FundamentalsWorkspace({
               )}
 
               {next && (
-                <Link to={`/learn/business-fundamentals/${next.slug}`} className="lk-pn-link is-next">
+                <Link to={learningLessonPath(next.slug)} className="lk-pn-link is-next">
                   <span>
                     <small>Next topic</small>
                     <strong>{next.lesson_number}. {next.short_title}</strong>
@@ -399,51 +396,85 @@ function FundamentalsWorkspace({
                 </Link>
               )}
             </nav>
-          </motion.article>
+          </article>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
 
-function LearnHubView({ modules }: { modules: LearningModuleDto[] }) {
-  useDocumentTitle('Business Fundamentals · Start Learning · BizSamjho');
+function CompletionBadge({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="lk-completion-badge">
+      <Check size={14} aria-hidden="true" />
+      <span className={compact ? 'sr-only' : undefined}>Completed</span>
+    </span>
+  );
+}
+
+function LearnHubView({ modules, flat, progress }: {
+  modules: LearningModuleDto[];
+  flat: ReturnType<typeof flattenLearningTopics>;
+  progress: LearningProgress;
+}) {
   const [query, setQuery] = useState('');
-  const allTopics = flattenTopics(modules).map((x) => x.topic);
+  const completed = new Set(progress.completedSlugs);
+  const count = flat.filter(({ topic }) => completed.has(topic.slug)).length;
+  const minutes = flat.reduce((sum, { topic }) => sum + topic.reading_minutes, 0);
+  const resume = flat.find(({ topic }) => topic.slug === progress.lastVisitedSlug)?.topic;
   const needle = query.trim().toLowerCase();
-  const hits = needle
-    ? allTopics.filter((t) => `${t.title} ${t.summary} ${t.what_is_it}`.toLowerCase().includes(needle))
-    : [];
+  const hits = searchLearningTopics(modules, query);
 
   return (
     <div className="lk-hub-wrap explorer-fade-in">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Business Fundamentals' }]} />
 
-      <header className="lk-hub-head">
-        <span className="eyebrow">Start Learning · Visual Documentary</span>
-        <h1 className="lk-hub-title">Business Fundamentals</h1>
-        <p className="lk-hub-desc">
-          Explore all {allTopics.length} visual lessons shared across every industry — powered by
-          animated stories, interactive simulations, and real-world examples.
-        </p>
-
-        <div className="lk-search-box" role="search" aria-label="Search learning topics">
-          <Search size={17} color="var(--text-muted)" aria-hidden="true" />
-          <label htmlFor="learn-topic-search" className="sr-only">Search topics and concepts</label>
-          <input
-            id="learn-topic-search"
-            type="search"
-            placeholder="Search concepts (e.g. CAPEX, grocery, balance sheet, ROI)…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button type="button" className="lk-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
-              <X size={15} aria-hidden="true" />
-            </button>
-          )}
+      <header className="lk-course-hero">
+        <div className="lk-course-intro">
+          <span className="eyebrow">Start Learning · Visual Course</span>
+          <h1 className="lk-hub-title">Business Fundamentals</h1>
+          <p className="lk-hub-desc">
+            Follow a neighborhood grocery to see how a business makes money. Then test the ideas
+            for yourself with animated stories, interactive charts, and scenarios from other industries.
+          </p>
+          <div className="lk-course-meta">
+            <span><BookOpen size={15} aria-hidden="true" /> {modules.length} modules · {flat.length} lessons</span>
+            <span><Clock size={15} aria-hidden="true" /> About {minutes} min</span>
+          </div>
+          <div className="lk-course-actions">
+            <Link to={learningLessonPath((resume ?? flat[0].topic).slug)} className="btn btn-primary">
+              {resume ? 'Resume' : 'Begin Lesson 1'} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            {resume && <span className="lk-course-resume">Lesson {resume.lesson_number} · {resume.short_title}</span>}
+          </div>
         </div>
+        <LearningCourseArtwork />
       </header>
+
+      <section className="lk-course-progress" aria-label="Course progress">
+        <div>
+          <label htmlFor="course-progress">Your Progress</label>
+          <span>{count} of {flat.length} lessons complete</span>
+        </div>
+        <progress id="course-progress" value={count} max={flat.length} />
+      </section>
+
+      <div className="lk-search-box" role="search" aria-label="Search learning topics">
+        <Search size={17} color="var(--text-muted)" aria-hidden="true" />
+        <label htmlFor="learn-topic-search" className="sr-only">Search topics and concepts</label>
+        <input
+          id="learn-topic-search"
+          type="search"
+          placeholder="Search concepts (e.g. CAPEX, grocery, balance sheet, ROI)…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button type="button" className="lk-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+            <X size={15} aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       {needle ? (
         <section className="lk-search-results" aria-label="Matching topics">
@@ -451,10 +482,11 @@ function LearnHubView({ modules }: { modules: LearningModuleDto[] }) {
             {hits.length} matching {hits.length === 1 ? 'topic' : 'topics'}
           </div>
           <div className="lk-hit-list">
-            {hits.map((t) => (
-              <Link key={t.slug} to={`/learn/business-fundamentals/${t.slug}`} className="lk-hit-card">
+            {hits.map(({ topic: t }) => (
+              <Link key={t.slug} to={learningLessonPath(t.slug)} className="lk-hit-card">
                 <div>
                   <span className="lk-hit-cat">Lesson {t.lesson_number}</span>
+                  {completed.has(t.slug) && <CompletionBadge />}
                   <h3>{t.title}</h3>
                   <p>{t.summary}</p>
                 </div>
@@ -465,18 +497,24 @@ function LearnHubView({ modules }: { modules: LearningModuleDto[] }) {
         </section>
       ) : (
         <section className="lk-modules-overview" aria-label="Business Fundamentals modules">
-          {modules.map((mod) => (
+          {modules.map((mod, index) => (
             <div key={mod.slug} className="lk-mod-section">
+              <div className="lk-module-meta">
+                <span className="eyebrow">Module {String(index + 1).padStart(2, '0')}</span>
+                {mod.topics.every((topic) => completed.has(topic.slug)) && <CompletionBadge />}
+              </div>
               <h2 className="lk-mod-section-title">{mod.title}</h2>
+              <p className="lk-module-description">{mod.description}</p>
               <div className="lk-topic-cards-grid">
                 {mod.topics.map((t) => (
-                  <Link key={t.slug} to={`/learn/business-fundamentals/${t.slug}`} className="lk-topic-card">
+                  <Link key={t.slug} to={learningLessonPath(t.slug)} className="lk-topic-card">
                     <div className="lk-cat-top">
                       <span className="lk-topic-badge mono-figure">Lesson {t.lesson_number}</span>
                       <span className="lk-read-time mono-figure">{t.reading_minutes} min</span>
                     </div>
                     <h3>{t.short_title}</h3>
                     <p>{t.summary}</p>
+                    {completed.has(t.slug) && <CompletionBadge />}
                     <span className="lk-cat-cta">
                       Explore Visually <ArrowRight size={14} aria-hidden="true" />
                     </span>
@@ -491,25 +529,47 @@ function LearnHubView({ modules }: { modules: LearningModuleDto[] }) {
   );
 }
 
-export function LearnPage() {
-  const { trackId, topicId } = useParams();
+function LearningTrackPage({ trackId, topicId }: { trackId?: string; topicId?: string }) {
   const { data, loading, error, reload } = useAsyncData(
-    (signal) => fetchLearningTrack('business-fundamentals', signal),
+    (signal) => fetchLearningTrack(FUNDAMENTALS_TRACK, signal),
     [],
   );
+  const { progress, visit, complete } = useLearningProgress();
+  const modules = data?.modules.filter((mod) => mod.topics.length > 0) ?? [];
+  const flat = flattenLearningTopics(modules);
+  const idx = topicId ? flat.findIndex(({ topic }) => topic.slug === topicId) : 0;
+  const visitSlug = trackId && idx >= 0 ? flat[idx]?.topic.slug : undefined;
+
+  useEffect(() => {
+    if (visitSlug) visit(visitSlug);
+  }, [visit, visitSlug]);
 
   if (loading) return <LearnStateView state="loading" />;
   if (error) return <LearnStateView state="error" message={error.message} onRetry={reload} />;
-  if (!data || !data.modules.length) {
-    return <LearnStateView state="empty" message="Start the backend server to load Business Fundamentals lessons." />;
+  if (!data || !flat.length) {
+    return <LearnStateView state="empty" message="There are no lessons available for this course right now." onRetry={reload} />;
   }
-
-  if (!trackId) return <LearnHubView modules={data.modules} />;
+  if (idx < 0) {
+    return <LearnStateView state="not-found" message="That lesson isn’t part of Business Fundamentals." />;
+  }
+  if (!trackId) return <LearnHubView modules={modules} flat={flat} progress={progress} />;
   return (
     <FundamentalsWorkspace
-      modules={data.modules}
+      modules={modules}
       sourceMode={data.source_mode}
-      topicSlug={topicId}
+      flat={flat}
+      idx={idx}
+      progress={progress}
+      complete={complete}
     />
   );
+}
+
+export function LearnPage() {
+  const { trackId, topicId } = useParams();
+  useDocumentTitle('Business Fundamentals · Start Learning · BizSamjho');
+  if (trackId && trackId !== FUNDAMENTALS_TRACK) {
+    return <LearnStateView state="not-found" message="That learning track isn’t available." />;
+  }
+  return <LearningTrackPage trackId={trackId} topicId={topicId} />;
 }

@@ -150,7 +150,19 @@ export function Sidebar({
             {!collapsed && <span className="sb-label">Home</span>}
           </Link>
 
-          {/* 2. Unified Business Sectors (replaces overlapping Visual Learning & Learn groups) */}
+          <Link
+            to="/learn"
+            className={`sb-item ${isActive('/learn') ? 'is-active' : ''}`}
+            aria-current={isActive('/learn') ? 'page' : undefined}
+            onClick={handleNavClick}
+            aria-label="Learn"
+            title={collapsed ? 'Learn' : undefined}
+          >
+            <BookOpen size={18} className="sb-icon" aria-hidden="true" />
+            {!collapsed && <span className="sb-label">Learn</span>}
+          </Link>
+
+          {/* Business Sectors */}
           <div className="sb-group">
             <div className="sb-group-head">
               <Link

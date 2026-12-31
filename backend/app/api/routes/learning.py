@@ -10,7 +10,12 @@ from sqlalchemy.orm import Session
 
 from app.db.models import LearningModuleRecord
 from app.db.session import get_db_session
-from app.learning.seed import TRACK_SLUG, build_learning_snapshot, seed_learning_if_empty
+from app.learning.seed import (
+    TRACK_SLUG,
+    build_learning_snapshot,
+    public_visual_config,
+    sync_learning_seed,
+)
 
 router = APIRouter(prefix="/api/learning", tags=["Learning"])
 
@@ -94,7 +99,7 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
     mod_rows: list[LearningModuleRecord] = []
     try:
         if track_slug == TRACK_SLUG:
-            seed_learning_if_empty(db)
+            sync_learning_seed(db)
         mod_rows = list(
             db.scalars(
                 select(LearningModuleRecord)
@@ -130,7 +135,7 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
                         business_impact=list(t.business_impact or []),
                         example_payload=dict(t.example_payload or {}),
                         key_terms=[KeyTermOut(**kt) for kt in (t.key_terms or [])],
-                        visual_config=dict(t.visual_config or {}),
+                        visual_config=public_visual_config(t.visual_config),
                         sources=[SourceRefOut(**sr) for sr in (t.sources or [])],
                         sort_order=t.sort_order,
                     )
@@ -219,11 +224,7 @@ def read_learning_topic(
     db: Session = Depends(get_db_session),
 ) -> LearningTopicDetailResponse:
     track = _load_track(track_slug, db)
-    flat = [
-        (mod, topic)
-        for mod in track.modules
-        for topic in mod.topics
-    ]
+    flat = [(mod, topic) for mod in track.modules for topic in mod.topics]
     for idx, (mod, topic) in enumerate(flat):
         if topic.slug == topic_slug:
             return LearningTopicDetailResponse(

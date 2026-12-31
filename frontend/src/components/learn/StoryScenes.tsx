@@ -1,16 +1,80 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Play, Pause, ArrowRight, ArrowLeft } from 'lucide-react';
 import { FlowArrowDefs, useFlowMarkerIds } from '../visualizations/DirectionalFlow';
+import { LearningCourseArtwork } from './LearningCourseArtwork';
 
 type StageRow = { id: string; label: string; amount: string; note: string };
 type NodeRow = { id: string; title: string; sub: string; share: string; role: string };
 type CorridorRow = { id: string; label: string; type: 'import' | 'export'; goods: string; x: number; y: number };
+type TradeScenario = 'normal' | 'fx' | 'tariff';
 
-/* ── 01. Online Grocery Journey (6 Simple Visual Stages · ₹30L/mo) ──────── */
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+const reducedMotionPreference = () => globalThis.matchMedia?.(reducedMotionQuery);
+
+function subscribeToMotionPreference(callback: () => void) {
+  const preference = reducedMotionPreference();
+  preference?.addEventListener('change', callback);
+  return () => preference?.removeEventListener('change', callback);
+}
+
+function useReducedMotion() {
+  return useSyncExternalStore(subscribeToMotionPreference, () => reducedMotionPreference()?.matches ?? false, () => true);
+}
+
+function corridorImpact(corridor: CorridorRow, scenario: TradeScenario) {
+  if (scenario === 'fx') {
+    const example = corridor.id === 'gulf' ? 'Fuel buyers pay more rupees for the same dollar-priced shipment.'
+      : corridor.id === 'china' ? 'Pharma and electronics importers pay more rupees for the same dollar-priced inputs.'
+        : corridor.type === 'import' ? 'Buyers pay more rupees for the same dollar-priced shipment.'
+          : `Dollar receipts from ${corridor.label} convert to more rupees; imported input costs can offset that gain.`;
+    return { label: corridor.type === 'import' ? 'Higher rupee cost' : 'Higher rupee receipts', detail: example, affected: true };
+  }
+  if (scenario === 'tariff') {
+    return corridor.id === 'china' && corridor.type === 'import'
+      ? { label: 'Higher landed cost', detail: 'In this scenario, India raises a duty on selected Chinese components. Affected buyers pay more at the border or look for substitutes.', affected: true }
+      : { label: 'No direct duty change', detail: `This illustrative duty targets selected Chinese components, not ${corridor.label}. Downstream costs could still change.`, affected: false };
+  }
+  return { label: corridor.type === 'import' ? 'Import to India' : 'Export from India', detail: `${corridor.label} trades with India in ${corridor.goods.toLowerCase()}.`, affected: false };
+}
+
 function formatInr(n: number): string {
   const abs = Math.abs(Math.round(n));
   return `${n < 0 ? '−' : ''}₹${abs.toLocaleString('en-IN')}`;
+}
+
+function GroceryFrameArt({ stage }: { stage: string }) {
+  return (
+    <svg className="lv-story-illustration" viewBox="0 0 96 58" aria-hidden="true" focusable="false">
+      <rect width="96" height="58" rx="7" fill="var(--bg-amber-soft)" />
+      <circle cx="70" cy="19" r="11" fill="var(--brand-gold)" opacity=".3" />
+      <path d="M10 48h76" stroke="var(--brand-gold)" opacity=".55" />
+      <g stroke="var(--text-primary)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {stage === 'order' && <>
+          <rect x="31" y="8" width="32" height="42" rx="6" fill="var(--bg-surface)" />
+          <path d="M33 40V14q0-4 4-4h19l-17 30Z" fill="var(--bg-tinted)" stroke="none" />
+          <path d="M38 23h18l-3 8H41l-3-8Zm4 0 2-5m8 5-2-5m-7 20h9" fill="var(--brand-gold)" />
+        </>}
+        {stage === 'sell' && <>
+          <path d="M32 20h32l4 29H27z" fill="var(--brand-gold)" />
+          <path d="M58 21h6l4 28H54z" fill="var(--brand-accent)" stroke="none" />
+          <path d="M40 22v-5a8 8 0 0 1 16 0v5m-14 14 4 4 9-10" fill="none" />
+        </>}
+        {stage === 'pay' && <>
+          <rect x="22" y="16" width="51" height="30" rx="5" fill="var(--brand-primary)" />
+          <path d="M23 23h49v6H23z" fill="var(--bg-tinted)" />
+          <path d="M30 37h13" fill="none" />
+          <circle cx="64" cy="41" r="11" fill="var(--brand-gold)" />
+          <path d="m60 41 3 3 5-6" fill="none" />
+        </>}
+        {stage === 'profit' && <>
+          <path d="M27 13h35v37l-5-3-6 3-6-3-6 3-6-3-6 3z" fill="var(--bg-surface)" />
+          <path d="M34 25h17m-17 6h17m-17 6h10" fill="none" />
+          <circle cx="64" cy="38" r="13" fill="var(--brand-gold)" />
+          <path d="m59 38 4 4 7-8" fill="none" />
+        </>}
+      </g>
+    </svg>
+  );
 }
 
 export function OnlineGroceryJourney({ config }: { config: Record<string, unknown> }) {
@@ -20,12 +84,13 @@ export function OnlineGroceryJourney({ config }: { config: Record<string, unknow
   const [opexLakh, setOpexLakh] = useState(Number(config.defaultOpexLakh ?? 4));
   const [playing, setPlaying] = useState(false);
   const [focusStep, setFocusStep] = useState(0);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!playing) return undefined;
-    const timer = window.setInterval(() => setFocusStep((s) => (s + 1) % 6), 2200);
+    if (!playing || reducedMotion) return undefined;
+    const timer = window.setInterval(() => setFocusStep((s) => (s + 1) % 4), 2200);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, reducedMotion]);
 
   const grossLakh = Number((salesLakh - goodsLakh).toFixed(2));
   const profitLakh = Number((grossLakh - opexLakh).toFixed(2));
@@ -33,102 +98,40 @@ export function OnlineGroceryJourney({ config }: { config: Record<string, unknow
 
   const stages: StageRow[] = [
     {
-      id: 'buy',
-      label: 'Buy Products',
-      amount: 'Stock In',
-      note: defaultSteps[0]?.note ?? 'The business buys groceries from suppliers. Unsold stock stays available for future orders.',
-    },
-    {
-      id: 'store',
-      label: 'Store & Prepare',
-      amount: 'Warehouse',
-      note: defaultSteps[1]?.note ?? 'Products are stored and packed quickly when customers place orders.',
+      id: 'order',
+      label: 'Order',
+      amount: 'Customer requests goods',
+      note: 'A customer requests groceries. An order is not yet a recognized sale.',
     },
     {
       id: 'sell',
-      label: 'Sell Products',
+      label: 'Sale',
       amount: `₹${salesLakh}L`,
-      note: `Customers select groceries on the app and place ₹${salesLakh} lakh worth of orders this month.`,
+      note: `The store recognizes ₹${salesLakh} lakh in monthly sales when it delivers groceries to customers.`,
     },
     {
       id: 'pay',
-      label: 'Receive Payment',
+      label: 'Payment',
       amount: 'UPI / Card',
-      note: defaultSteps[3]?.note ?? 'Customers pay for their orders — online settlements can arrive a day or two later.',
-    },
-    {
-      id: 'costs',
-      label: 'Pay Costs',
-      amount: `−₹${(goodsLakh + opexLakh).toFixed(1).replace(/\.0$/, '')}L`,
-      note: `₹${goodsLakh} lakh pays for the groceries sold, plus ₹${opexLakh} lakh pays staff, warehouse rent, and deliveries.`,
+      note: defaultSteps.find(({ id }) => id === 'pay')?.note ?? 'Customers pay for their orders — online settlements can arrive a day or two later.',
     },
     {
       id: 'profit',
-      label: 'Keep the Profit',
+      label: 'Profit · Keep the Profit',
       amount: `₹${profitLakh}L`,
-      note: `₹${profitLakh} lakh stays as operating profit — a ${marginPct}% margin (₹${marginPct} kept per ₹100 sold).`,
+      note: profitLakh >= 0
+        ? `₹${profitLakh} lakh stays as operating profit after grocery costs and operating expenses — a ${marginPct}% margin.`
+        : `Grocery costs and operating expenses exceed sales by ₹${Math.abs(profitLakh)} lakh, an operating loss.`,
     },
   ];
 
   const active = stages[focusStep] ?? stages[0];
-  const { markerId, markerUrl } = useFlowMarkerIds();
-  const xs = [68, 178, 288, 398, 508, 618];
-
-  const renderGlyph = (i: number) => {
-    switch (i) {
-      case 0: // Grocery crate from supplier
-        return (
-          <g>
-            <rect x={-16} y={-8} width={32} height={22} rx={4} fill="var(--bg-surface)" stroke="var(--chart-3)" strokeWidth={1.8} />
-            <circle cx={-6} cy={0} r={4} fill="var(--chart-1)" fillOpacity={0.65} />
-            <circle cx={5} cy={1} r={4} fill="var(--chart-3)" fillOpacity={0.8} />
-          </g>
-        );
-      case 1: // Warehouse box being packed
-        return (
-          <g>
-            <path d="M-16 0 L0 -12 L16 0 L16 14 L-16 14 Z" fill="var(--bg-surface)" stroke="var(--chart-2)" strokeWidth={1.7} />
-            <rect x={-6} y={4} width={12} height={10} fill="var(--chart-2)" fillOpacity={0.3} />
-          </g>
-        );
-      case 2: // Shopping phone app
-        return (
-          <g>
-            <rect x={-10} y={-15} width={20} height={30} rx={4} fill="var(--bg-surface)" stroke="var(--chart-1)" strokeWidth={1.8} />
-            <rect x={-6} y={-9} width={12} height={14} rx={2} fill="var(--chart-1)" fillOpacity={0.28} />
-            <circle cx={0} cy={10} r={1.8} fill="var(--chart-1)" />
-          </g>
-        );
-      case 3: // Payment rupee coin
-        return (
-          <g>
-            <circle cx={0} cy={0} r={14} fill="var(--bg-tinted)" stroke="var(--chart-1)" strokeWidth={1.9} />
-            <text y={5} textAnchor="middle" fill="var(--brand-primary)" fontSize="14" fontWeight="700">₹</text>
-          </g>
-        );
-      case 4: // Bills / Costs
-        return (
-          <g>
-            <rect x={-14} y={-12} width={28} height={24} rx={4} fill="var(--bg-surface)" stroke="var(--chart-4)" strokeWidth={1.8} />
-            <line x1={-8} y1={-3} x2={8} y2={-3} stroke="var(--chart-4)" strokeWidth={1.7} />
-            <line x1={-8} y1={4} x2={4} y2={4} stroke="var(--chart-4)" strokeWidth={1.7} />
-          </g>
-        );
-      default: // Profit kept
-        return (
-          <g>
-            <rect x={-14} y={-11} width={28} height={24} rx={7} fill="var(--bg-tinted)" stroke="var(--chart-1)" strokeWidth={2} />
-            <path d="M-7 1 L-2 6 L8 -5" fill="none" stroke="var(--chart-1)" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        );
-    }
-  };
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
         <span className="eyebrow">Online Grocery Journey · Illustrative Monthly Numbers (₹ Lakh)</span>
-        <button
+        {!reducedMotion && <button
           type="button"
           className="lv-play-btn"
           onClick={() => setPlaying((p) => !p)}
@@ -136,36 +139,25 @@ export function OnlineGroceryJourney({ config }: { config: Record<string, unknow
         >
           {playing ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
           {playing ? 'Pause' : 'Play Journey'}
-        </button>
+        </button>}
       </div>
 
-      <svg viewBox="0 0 686 154" className="lv-svg" role="img" aria-label="Online grocery journey from buying stock to keeping profit">
-        <FlowArrowDefs markerId={markerId} />
-        <path d={`M ${xs[0]} 64 L ${xs[xs.length - 1]} 64`} fill="none" stroke="var(--border-strong)" strokeWidth={2.2} strokeDasharray="6 4" markerEnd={markerUrl('money')} />
-        <circle r="4" fill="var(--chart-1)" className="df-pulse-dot">
-          <animateMotion dur="5.2s" repeatCount="indefinite" path={`M ${xs[0]} 64 L ${xs[xs.length - 1]} 64`} />
-        </circle>
-        {stages.map((st, i) => {
-          const isAct = i === focusStep;
-          return (
-            <g
-              key={st.id}
-              transform={`translate(${xs[i]}, 64)`}
-              onClick={() => { setPlaying(false); setFocusStep(i); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(false); setFocusStep(i); } }}
-              role="button"
-              tabIndex={0}
-              aria-pressed={isAct}
-              className="lv-click-node"
-            >
-              <circle r={isAct ? 35 : 29} className={`lv-stage-halo ${isAct ? 'is-active' : ''}`} />
-              {renderGlyph(i)}
-              <text y={52} textAnchor="middle" className={`lv-node-title ${isAct ? 'is-active' : ''}`}>{st.label}</text>
-              <text y={68} textAnchor="middle" className="lv-node-amt">{st.amount}</text>
-            </g>
-          );
-        })}
-      </svg>
+      <div className="lv-storyboard">
+        <LearningCourseArtwork />
+        <ol className="lv-story-rail" aria-label="Grocery storyboard flowchart">
+          {stages.map((stage, index) => (
+            <li key={stage.id}>
+              <button type="button" className="lv-story-frame" aria-pressed={index === focusStep}
+                onClick={() => { setPlaying(false); setFocusStep(index); }}>
+                <GroceryFrameArt stage={stage.id} />
+                <span className="lv-story-number">Frame {String(index + 1).padStart(2, '0')}</span>
+                <strong>{stage.label}</strong>
+                <span>{stage.amount}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <div className="lv-three-sliders">
         <label className="lk-slider-row">
@@ -188,12 +180,12 @@ export function OnlineGroceryJourney({ config }: { config: Record<string, unknow
         <div><span>Operating Margin</span><strong className="mono-figure">{marginPct}%</strong></div>
       </div>
 
-      <motion.div key={active.id} initial={{ opacity: 0.45, y: 4 }} animate={{ opacity: 1, y: 0 }} className="lv-spotlight">
+      <div className="lv-spotlight" role="status">
         <div className="lv-spotlight-meta">
           <span className="lv-badge-pill">Step 0{focusStep + 1} · {active.label}</span>
         </div>
         <p>{active.note}</p>
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -204,17 +196,29 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
   const [selectedId, setSelectedId] = useState(nodes[1]?.id ?? nodes[0]?.id ?? '');
   const [showGoods, setShowGoods] = useState(true);
   const [showMoney, setShowMoney] = useState(true);
+  const [delayed, setDelayed] = useState(false);
+  const reducedMotion = useReducedMotion();
   const { markerId, markerUrl } = useFlowMarkerIds();
   if (!nodes.length) return null;
 
   const active = nodes.find((n) => n.id === selectedId) ?? nodes[0];
-  const xs = [72, 206, 340, 474, 608];
+  const delayStages: Record<string, string> = {
+    supplier: 'Flour shipment late',
+    factory: 'Production slows',
+    warehouse: 'Dispatch delayed',
+    retail: 'Stock runs low',
+    customer: 'Orders may wait',
+  };
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
         <span className="eyebrow">Two Opposite Flows · Click any participant</span>
         <div className="lv-toggle-row">
+          <button type="button" className={`lv-chip ${delayed ? 'is-active' : ''}`}
+            aria-pressed={delayed} onClick={() => setDelayed((value) => !value)}>
+            Supplier Delay
+          </button>
           <button
             type="button"
             className={`lv-chip ${showGoods ? 'is-goods' : ''}`}
@@ -237,7 +241,7 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
       <svg
         viewBox="0 0 680 198"
         className="lv-svg"
-        role="img"
+        role="group"
         aria-label="Supply chain showing physical goods moving right and payments moving left"
       >
         <FlowArrowDefs markerId={markerId} />
@@ -245,11 +249,11 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
         {/* Upper stream: Physical Goods → */}
         {showGoods && (
           <g>
-            <path d="M 72 52 L 608 52" fill="none" stroke="var(--chart-1)" strokeWidth={2.4} markerEnd={markerUrl('money')} />
+            <path d="M 72 52 L 608 52" fill="none" stroke={delayed ? 'var(--chart-4)' : 'var(--chart-1)'} strokeDasharray={delayed ? '5 4' : undefined} strokeWidth={2.4} markerEnd={markerUrl(delayed ? 'risk' : 'money')} />
             <text x="340" y="38" textAnchor="middle" className="lv-stream-lbl is-goods">PHYSICAL PRODUCTS &amp; MATERIALS →</text>
-            <circle r="4" fill="var(--chart-1)">
+            {!reducedMotion && !delayed && <circle r="4" fill="var(--chart-1)">
               <animateMotion dur="4.2s" repeatCount="indefinite" path="M 72 52 L 608 52" />
-            </circle>
+            </circle>}
           </g>
         )}
 
@@ -257,10 +261,10 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
         {showMoney && (
           <g>
             <path d="M 608 162 L 72 162" fill="none" stroke="var(--chart-2)" strokeWidth={2.4} strokeDasharray="6 4" markerEnd={markerUrl('credit')} />
-            <text x="340" y="182" textAnchor="middle" className="lv-stream-lbl is-money">← PAYMENTS FLOWING BACK (₹100 SPLIT)</text>
-            <circle r="4" fill="var(--chart-2)">
+            <text x="340" y="182" textAnchor="middle" className="lv-stream-lbl is-money">← PAYMENTS (ILLUSTRATIVE ₹100 SPLIT)</text>
+            {!reducedMotion && !delayed && <circle r="4" fill="var(--chart-2)">
               <animateMotion dur="4.2s" repeatCount="indefinite" path="M 608 162 L 72 162" />
-            </circle>
+            </circle>}
           </g>
         )}
 
@@ -269,7 +273,7 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
           return (
             <g
               key={node.id}
-              transform={`translate(${xs[i]}, 107)`}
+              transform={`translate(${72 + i * 536 / Math.max(1, nodes.length - 1)}, 107)`}
               onClick={() => setSelectedId(node.id)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -279,6 +283,7 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
               }}
               role="button"
               tabIndex={0}
+              aria-label={`${node.title}: ${node.share}`}
               aria-pressed={isAct}
               className="lv-click-node"
             >
@@ -291,26 +296,22 @@ export function SupplyChainEcosystemScene({ config }: { config: Record<string, u
                 className={`lv-eco-rect ${isAct ? 'is-active' : ''}`}
               />
               <text y={-10} textAnchor="middle" className="lv-eco-title">{node.title}</text>
-              <text y={6} textAnchor="middle" className="lv-eco-sub">{node.sub}</text>
+              <text y={6} textAnchor="middle" className="lv-eco-sub">{delayed ? delayStages[node.id] ?? node.sub : node.sub}</text>
               <text y={22} textAnchor="middle" className="lv-node-amt">{node.share}</text>
             </g>
           );
         })}
       </svg>
 
-      <motion.div
-        key={active.id}
-        initial={{ opacity: 0.4, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
-        className="lv-spotlight"
-      >
+      <div className="lv-spotlight" role="status">
         <div className="lv-spotlight-meta">
-          <span className="lv-badge-pill">{active.share} slice</span>
+          <span className="lv-badge-pill">{active.share}</span>
           <h3>{active.title}</h3>
         </div>
         <p>{active.role}</p>
-      </motion.div>
+        <p>Allocations cover costs and any profit; they are not separate profit margins.</p>
+        {delayed && <p><strong>Supplier delay:</strong> Late flour slows production, delays dispatch, and can leave the store short of stock. A buffer or backup supplier can limit lost sales.</p>}
+      </div>
     </div>
   );
 }
@@ -320,17 +321,12 @@ export function CashConversionCycleScene({ config }: { config: Record<string, un
   const [invDays, setInvDays] = useState(Number(config.defaultInvDays ?? 40));
   const [recDays, setRecDays] = useState(Number(config.defaultRecDays ?? 55));
   const [payDays, setPayDays] = useState(Number(config.defaultPayDays ?? 30));
+  const reducedMotion = useReducedMotion();
 
   const monthlySales = Number(config.monthlySales ?? 2000000);
   const dailySales = monthlySales / 30;
   const ccc = invDays + recDays - payDays;
-  const cashTrapped = Math.round(dailySales * ccc);
-  const riskTone =
-    ccc <= 15
-      ? 'Excellent — cash returns fast (or ahead of supplier bills!)'
-      : ccc <= 60
-        ? 'Manageable working capital requirement'
-        : `Cash Squeeze! ~${formatInr(cashTrapped)} permanently locked inside operations`;
+  const salesEstimate = Math.round(dailySales * ccc);
 
   return (
     <div className="lv-scene-card">
@@ -342,15 +338,15 @@ export function CashConversionCycleScene({ config }: { config: Record<string, un
       <div className="lv-cycle-layout">
         <svg viewBox="0 0 280 240" className="lv-cycle-svg" role="img" aria-label="Circular cash conversion cycle diagram">
           <circle cx="140" cy="120" r="82" fill="none" stroke="var(--border-strong)" strokeWidth="2.5" strokeDasharray="6 5" />
-          <circle r="6" fill={ccc > 65 ? 'var(--chart-4)' : 'var(--chart-1)'}>
-            <animateMotion
+          <circle cx={reducedMotion ? 140 : 0} cy={reducedMotion ? 38 : 0} r="6" fill={ccc > 65 ? 'var(--chart-4)' : 'var(--chart-1)'}>
+            {!reducedMotion && <animateMotion
               dur={ccc <= 15 ? '3s' : ccc <= 65 ? '5s' : '8s'}
               repeatCount="indefinite"
               path="M 140 38 A 82 82 0 1 1 139.9 38"
-            />
+            />}
           </circle>
           <text x="140" y="114" textAnchor="middle" className="lv-cycle-big">{ccc}</text>
-          <text x="140" y="132" textAnchor="middle" className="lv-eco-sub">days trapped</text>
+          <text x="140" y="132" textAnchor="middle" className="lv-eco-sub">net cash days</text>
 
           {[
             { x: 140, y: 26, label: 'Cash Out' },
@@ -380,8 +376,11 @@ export function CashConversionCycleScene({ config }: { config: Record<string, un
           </label>
 
           <div className={`lv-status-box ${ccc > 60 ? 'is-warn' : ''}`}>
-            <strong>Formula:</strong> ({invDays} + {recDays} − {payDays}) × {formatInr(dailySales)}/day = <strong>{formatInr(cashTrapped)} locked</strong>
-            <span>{riskTone}</span>
+            <strong>Net operating working capital = inventory + receivables − payables.</strong>
+            <span>{ccc < 0
+              ? `Timing advantage: collect cash about ${Math.abs(ccc)} days before paying suppliers in this example.`
+              : `Sales-based estimate: ${ccc} days × ${formatInr(dailySales)}/day ≈ ${formatInr(salesEstimate)} in net operating working capital.`}</span>
+            <span>For a more accurate estimate, use daily sales for receivables, daily cost of goods sold for inventory, and daily credit purchases (or COGS as a proxy) for payables.</span>
           </div>
         </div>
       </div>
@@ -394,16 +393,12 @@ export function GlobalTradeWorldMap({ config }: { config: Record<string, unknown
   const corridors = Array.isArray(config.corridors) ? (config.corridors as CorridorRow[]) : [];
   const hub = (config.hub as { label: string; x: number; y: number } | undefined) ?? { label: 'India Hub', x: 452, y: 182 };
   const [selectedId, setSelectedId] = useState(corridors[0]?.id ?? 'china');
-  const [scenario, setScenario] = useState<'normal' | 'fx' | 'tariff'>('normal');
+  const [scenario, setScenario] = useState<TradeScenario>('normal');
   const { markerId, markerUrl } = useFlowMarkerIds();
   if (!corridors.length) return null;
 
   const active = corridors.find((c) => c.id === selectedId) ?? corridors[0];
-  const scenarioMsg = {
-    normal: 'Raw inputs flow into domestic factories; finished goods export to earn foreign currency.',
-    fx: 'Weaker ₹ helps exporters earn more rupees per dollar, while imported oil/APIs cost more.',
-    tariff: 'Higher tariffs or port disruptions hit import-heavy industries first and spur local alternatives.',
-  }[scenario];
+  const impact = corridorImpact(active, scenario);
 
   return (
     <div className="lv-scene-card">
@@ -424,11 +419,11 @@ export function GlobalTradeWorldMap({ config }: { config: Record<string, unknown
         </div>
       </div>
 
-      <svg viewBox="0 0 660 296" className="lv-svg lv-world-svg" role="img" aria-label="Interactive world trade map linking India to global suppliers and export markets">
+      <svg viewBox="0 0 660 296" className="lv-svg lv-world-svg" role="group" aria-label="Interactive world trade map linking India to global suppliers and export markets">
         <FlowArrowDefs markerId={markerId} />
 
         {/* Stylized subtle continents silhouette */}
-        <g fill="var(--bg-subtle)" stroke="var(--border-subtle)" strokeWidth={1}>
+        <g fill="var(--bg-tinted)" stroke="var(--border-subtle)" strokeWidth={1}>
           <path d="M58 68 Q120 48 188 76 Q210 112 182 146 Q128 164 82 128 Z" />
           <path d="M168 178 Q210 176 226 218 Q208 268 178 262 Q156 224 168 178 Z" />
           <path d="M276 64 Q366 48 410 86 Q396 122 332 128 Q284 114 276 64 Z" />
@@ -441,27 +436,29 @@ export function GlobalTradeWorldMap({ config }: { config: Record<string, unknown
         {corridors.map((c) => {
           const isImp = c.type === 'import';
           const isSel = c.id === active.id;
+          const routeImpact = corridorImpact(c, scenario);
           const sx = isImp ? c.x : hub.x;
           const sy = isImp ? c.y : hub.y;
           const ex = isImp ? hub.x : c.x;
           const ey = isImp ? hub.y : c.y;
           const cx = (sx + ex) / 2;
           const cy = Math.min(sy, ey) - 34;
-          const strokeColor =
-            isImp
-              ? scenario === 'tariff' ? 'var(--chart-4)' : 'var(--chart-3)'
-              : scenario === 'fx' ? 'var(--chart-1)' : 'var(--chart-2)';
+          const marker = routeImpact.affected ? (isImp ? 'risk' : 'money') : (isImp ? 'policy' : 'credit');
+          const strokeColor = routeImpact.affected ? (isImp ? 'var(--chart-4)' : 'var(--chart-1)')
+            : isImp ? 'var(--chart-3)' : 'var(--chart-2)';
           return (
             <path
               key={c.id}
               d={`M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`}
               fill="none"
               stroke={strokeColor}
-              strokeWidth={isSel ? 3 : 1.9}
+              strokeWidth={routeImpact.affected ? (isSel ? 4.5 : 3.2) : (isSel ? 3 : 1.9)}
               strokeDasharray={isImp ? '5 4' : undefined}
-              markerEnd={markerUrl(isImp ? (scenario === 'tariff' ? 'risk' : 'policy') : scenario === 'fx' ? 'money' : 'credit')}
-              opacity={isSel ? 1 : 0.65}
-            />
+              markerEnd={markerUrl(marker)}
+              opacity={isSel || routeImpact.affected ? 1 : 0.45}
+            >
+              <title>{c.label}: {routeImpact.label}</title>
+            </path>
           );
         })}
 
@@ -487,6 +484,7 @@ export function GlobalTradeWorldMap({ config }: { config: Record<string, unknown
               }}
               role="button"
               tabIndex={0}
+              aria-label={`${c.label}: ${corridorImpact(c, scenario).label}`}
               aria-pressed={isAct}
               className="lv-click-node"
             >
@@ -499,12 +497,13 @@ export function GlobalTradeWorldMap({ config }: { config: Record<string, unknown
         })}
       </svg>
 
-      <div className="lv-spotlight">
+      <div className="lv-spotlight" role="status">
         <div className="lv-spotlight-meta">
           <span className="lv-badge-pill">{active.type === 'import' ? 'Import Source → India' : 'India → Export Market'}</span>
           <h3>{active.label}: {active.goods}</h3>
         </div>
-        <p>{scenarioMsg}</p>
+        <p><strong>{impact.label}:</strong> {impact.detail}</p>
+        {scenario === 'fx' && <p>Assumes fixed dollar prices before hedging or repricing.</p>}
       </div>
     </div>
   );

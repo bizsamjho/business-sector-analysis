@@ -74,7 +74,7 @@ export function LearningCheckpoints({ items }: LearningCheckpointsProps) {
             </div>
 
             {hasAnswered && (
-              <div className={`checkpoint-feedback ${isCorrect ? 'is-correct' : 'is-review'}`}>
+              <div className={`checkpoint-feedback ${isCorrect ? 'is-correct' : 'is-review'}`} role="status">
                 <strong>{isCorrect ? 'Correct!' : 'Good try — here is the key takeaway:'}</strong>{' '}
                 {item.explanation}{' '}
                 {item.related_term_slug && (

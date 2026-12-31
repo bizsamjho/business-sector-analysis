@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SearchOverlay } from '../components/layout/SearchOverlay';
 import { LearnPage } from '../pages/LearnPage';
 import { clearApiCache } from '../services/apiClient';
 
@@ -127,9 +128,23 @@ const MOCK_TRACK = {
   ],
 };
 
+function renderLearning(path: string, withSearch = false) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        {withSearch && <Route path="/" element={<SearchOverlay open onClose={() => {}} />} />}
+        <Route path="/learn" element={<LearnPage />} />
+        <Route path="/learn/:trackId" element={<LearnPage />} />
+        <Route path="/learn/:trackId/:topicId" element={<LearnPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
 describe('LearnPage (API-driven visual documentary)', () => {
   afterEach(() => {
     clearApiCache();
+    window.localStorage.removeItem('bizsamjho_learning_progress_v1');
     vi.unstubAllGlobals();
   });
 
@@ -167,6 +182,142 @@ describe('LearnPage (API-driven visual documentary)', () => {
     expect(await screen.findByRole('heading', { name: 'Balance Sheet' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Commercial Bank' }));
     expect(screen.getByText('Loans dominate assets.')).toBeInTheDocument();
+  });
+
+  it('shows course details, persists progress, and recaps the final lesson', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK }));
+
+    const course = renderLearning('/learn');
+    const begin = await screen.findByRole('link', { name: 'Begin Lesson 1' });
+    expect(screen.getByText('2 modules · 3 lessons')).toBeInTheDocument();
+    expect(screen.getByText('About 12 min')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Your Progress' })).toHaveAttribute('value', '0');
+
+    await user.click(begin);
+    await user.click(await screen.findByRole('button', { name: 'Mark Lesson Complete' }));
+    const sidebar = screen.getByRole('navigation', { name: 'Fundamentals topics' });
+    expect(within(sidebar).getByRole('link', { name: '01 Creating Value Completed' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Next topic/i }));
+    await user.click(await screen.findByRole('button', { name: 'Mark Lesson Complete' }));
+    await user.click(screen.getByRole('link', { name: /Next topic/i }));
+    expect(await screen.findByRole('heading', { name: 'End-of-Course Recap' })).toBeInTheDocument();
+    expect(screen.getByText(/2 of 3 lessons completed/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mark Lesson Complete' }));
+    expect(screen.getByText(/You completed the course/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Back to Course Overview' }));
+    expect(await screen.findByRole('link', { name: 'Resume' })).toHaveAttribute(
+      'href',
+      '/learn/business-fundamentals/assets-liabilities-equity',
+    );
+    expect(screen.getByRole('progressbar', { name: 'Your Progress' })).toHaveAttribute('value', '3');
+    expect(screen.getByRole('link', { name: /Creating Value.*Completed/ })).toBeInTheDocument();
+    const hubSearch = screen.getByRole('searchbox', { name: 'Search topics and concepts' });
+    await user.type(hubSearch, 'Operating Margin');
+    expect(screen.getByText('1 matching topic')).toBeInTheDocument();
+    await user.clear(hubSearch);
+    await user.type(hubSearch, 'nomatchinglesson');
+    expect(screen.getByText('0 matching topics')).toBeInTheDocument();
+
+    course.unmount();
+    renderLearning('/learn');
+    expect(await screen.findByRole('link', { name: 'Resume' })).toHaveAttribute(
+      'href',
+      '/learn/business-fundamentals/assets-liabilities-equity',
+    );
+    expect(screen.getByRole('progressbar', { name: 'Your Progress' })).toHaveAttribute('value', '3');
+  });
+
+  it('finds lessons in global search by title, module, or key term and opens a direct lesson', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      const payload = url.includes('/api/learning') ? MOCK_TRACK : url.includes('/api/glossary') ? { items: [] } : [];
+      return Promise.resolve({ ok: true, json: async () => payload });
+    }));
+    renderLearning('/', true);
+
+    const search = screen.getByRole('searchbox');
+    await user.type(search, 'Supply Chain Roles');
+    expect(await screen.findByRole('button', { name: /Supply Chain Roles/ })).toBeInTheDocument();
+    await user.clear(search);
+    await user.type(search, 'How Businesses Work');
+    const byModule = await screen.findAllByRole('button', { name: /How Businesses Work/ });
+    expect(byModule).toHaveLength(2);
+    await user.clear(search);
+    await user.type(search, 'Operating Margin');
+    await user.click(await screen.findByRole('button', { name: /Creating Value/ }));
+    expect(await screen.findByRole('heading', { name: 'Creating Value' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/learn/unknown-track', 'That learning track isn’t available.'],
+    ['/learn/business-fundamentals/unknown-lesson', 'That lesson isn’t part of Business Fundamentals.'],
+  ])('shows a not-found state for %s instead of the first lesson', async (path, message) => {
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK });
+    vi.stubGlobal('fetch', fetch);
+    renderLearning(path);
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Learning' })).toHaveAttribute('href', '/learn');
+    expect(screen.queryByRole('heading', { name: 'Creating Value' })).not.toBeInTheDocument();
+    if (path === '/learn/unknown-track') expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('handles a known track with only empty modules', async () => {
+    const track = { ...MOCK_TRACK, total_topics: 0, modules: MOCK_TRACK.modules.map((mod) => ({ ...mod, topics: [] })) };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => track }));
+    renderLearning('/learn/business-fundamentals');
+    expect(await screen.findByText('No learning topics found yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Learning' })).toHaveAttribute('href', '/learn');
+  });
+
+  it('opens Lesson 1 at the course’s existing direct URL', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK }));
+    renderLearning('/learn/business-fundamentals');
+    expect(await screen.findByRole('heading', { name: 'Creating Value' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['stage', 'how-a-business-makes-money', 'grocery-journey'],
+    ['lab', 'revenue-expenses-profit', 'revenue-waterfall'],
+    ['compare', 'assets-liabilities-equity', 'balance-builder'],
+    ['market', 'demand-supply-pricing', 'demand-supply-lab'],
+  ])('renders all standardized sections for the %s lesson', async (layout_variant, slug, visual_key) => {
+    const mod = MOCK_TRACK.modules[0];
+    const topic = {
+      ...mod.topics[0], layout_variant, slug, visual_key,
+      sources: [{ label: 'Illustrative methodology', url: '/methodology' }],
+    };
+    const track = { ...MOCK_TRACK, total_topics: 1, modules: [{ ...mod, topics: [topic] }] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => track }));
+    renderLearning(`/learn/business-fundamentals/${slug}`);
+    expect(await screen.findByRole('heading', { name: 'Learning Objective' })).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'Concept definition' })).getByText(topic.what_is_it)).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'Why it matters' })).getByText(topic.why_it_matters)).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'How it works' })).getByText(topic.how_it_works[0])).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Guided interactive visual' })).toBeVisible();
+    const example = screen.getByRole('region', { name: 'Worked example' });
+    expect(within(example).getByText(/Illustrative · Monthly/)).toBeVisible();
+    expect(within(example).getByRole('link', { name: 'Illustrative methodology' })).toHaveAttribute('href', '/methodology');
+    expect(within(screen.getByRole('region', { name: 'Knowledge check' })).getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('explains wrong and correct answers immediately and resets the checkpoint on navigation', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK }));
+    renderLearning('/learn/business-fundamentals/how-a-business-makes-money');
+    const check = within(await screen.findByRole('region', { name: 'Knowledge check' }));
+    expect(check.queryByRole('status')).not.toBeInTheDocument();
+    await user.click(check.getByRole('button', { name: 'When the customer orders' }));
+    expect(check.getByRole('status')).toHaveTextContent('Delivery fulfills the order in this example.');
+    expect(check.getByRole('status')).toHaveTextContent('Good try');
+    await user.click(check.getByRole('button', { name: 'When the groceries are delivered' }));
+    expect(check.getByRole('status')).toHaveTextContent('Correct!');
+    await user.click(screen.getByRole('link', { name: /Next topic/i }));
+    const nextCheck = within(await screen.findByRole('region', { name: 'Knowledge check' }));
+    expect(nextCheck.getByText(/if the raw supplier is late/i)).toBeVisible();
+    expect(nextCheck.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('renders error and retry state when backend learning API fails', async () => {
