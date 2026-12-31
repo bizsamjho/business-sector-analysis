@@ -7,63 +7,127 @@ type StageRow = { id: string; label: string; amount: string; note: string };
 type NodeRow = { id: string; title: string; sub: string; share: string; role: string };
 type CorridorRow = { id: string; label: string; type: 'import' | 'export'; goods: string; x: number; y: number };
 
-/* ── 01. Realistic Interactive Bakery P&L + CAPEX Separator ─────────────── */
+/* ── 01. Online Grocery Journey (6 Simple Visual Stages · ₹30L/mo) ──────── */
 function formatInr(n: number): string {
   const abs = Math.abs(Math.round(n));
   return `${n < 0 ? '−' : ''}₹${abs.toLocaleString('en-IN')}`;
 }
 
-export function BakeryValueJourney({ config }: { config: Record<string, unknown> }) {
-  const daysPerMonth = Number(config.daysPerMonth ?? 26);
-  const wastePct = Number(config.wastePct ?? 3);
-  const salaries = Number(config.salaries ?? 165000);
-  const rent = Number(config.rent ?? 85000);
-  const utilitiesDelivery = Number(config.utilitiesDelivery ?? 95000);
-  const miscUpkeep = Number(config.miscUpkeep ?? 25000);
-  const capexTotal = Number(config.capexTotal ?? 2400000);
-  const usefulMonths = Number(config.usefulMonths ?? 60);
-  const workingCapitalNeed = Number(config.workingCapitalNeed ?? 350000);
-
-  const [ordersPerDay, setOrdersPerDay] = useState(Number(config.defaultOrdersPerDay ?? 180));
-  const [avgBill, setAvgBill] = useState(Number(config.defaultAvgBill ?? 220));
-  const [ingredientPct, setIngredientPct] = useState(Number(config.defaultIngredientPct ?? 42));
+export function OnlineGroceryJourney({ config }: { config: Record<string, unknown> }) {
+  const defaultSteps = Array.isArray(config.steps) ? (config.steps as StageRow[]) : [];
+  const [salesLakh, setSalesLakh] = useState(Number(config.defaultSalesLakh ?? 30));
+  const [goodsLakh, setGoodsLakh] = useState(Number(config.defaultGoodsCostLakh ?? 24));
+  const [opexLakh, setOpexLakh] = useState(Number(config.defaultOpexLakh ?? 4));
   const [playing, setPlaying] = useState(false);
   const [focusStep, setFocusStep] = useState(0);
 
   useEffect(() => {
     if (!playing) return undefined;
-    const timer = window.setInterval(() => setFocusStep((s) => (s + 1) % 6), 2100);
+    const timer = window.setInterval(() => setFocusStep((s) => (s + 1) % 6), 2200);
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  const monthlyRev = ordersPerDay * avgBill * daysPerMonth;
-  const ingredientsCost = Math.round((monthlyRev * ingredientPct) / 100);
-  const wasteCost = Math.round((monthlyRev * wastePct) / 100);
-  const grossProfit = monthlyRev - ingredientsCost - wasteCost;
-  const fixedOpex = salaries + rent + utilitiesDelivery + miscUpkeep;
-  const ebitda = grossProfit - fixedOpex;
-  const monthlyDep = Math.round(capexTotal / Math.max(1, usefulMonths));
-  const ebit = ebitda - monthlyDep;
-  const ebitMarginPct = monthlyRev > 0 ? ((ebit / monthlyRev) * 100).toFixed(1) : '0.0';
-  const annualEbit = ebit * 12;
+  const grossLakh = Number((salesLakh - goodsLakh).toFixed(2));
+  const profitLakh = Number((grossLakh - opexLakh).toFixed(2));
+  const marginPct = salesLakh > 0 ? ((profitLakh / salesLakh) * 100).toFixed(2) : '0.00';
 
   const stages: StageRow[] = [
-    { id: 'orders', label: 'Daily Sales', amount: `${ordersPerDay}/day`, note: `${ordersPerDay} orders × ₹${avgBill} avg bill × ${daysPerMonth} days = ${formatInr(monthlyRev)}/month.` },
-    { id: 'cogs', label: 'Ingredients', amount: `−${ingredientPct + wastePct}%`, note: `Flour/butter/packaging ${formatInr(ingredientsCost)} + ${wastePct}% wastage ${formatInr(wasteCost)}.` },
-    { id: 'gross', label: 'Gross Profit', amount: formatInr(grossProfit), note: `Left after direct food costs — funds staff, rent, power, and profits.` },
-    { id: 'opex', label: 'Monthly OPEX', amount: `−${formatInr(fixedOpex)}`, note: `Staff ${formatInr(salaries)} + Rent ${formatInr(rent)} + Power/Apps ${formatInr(utilitiesDelivery)} + Misc ${formatInr(miscUpkeep)}.` },
-    { id: 'dep', label: 'Equip. Wear', amount: `−${formatInr(monthlyDep)}`, note: `₹${(capexTotal / 100000).toFixed(0)}L ovens/interiors CAPEX spread over ${usefulMonths} months (NOT expensed day 1!).` },
-    { id: 'ebit', label: 'EBIT Profit', amount: formatInr(ebit), note: `₹${ebitMarginPct} earned per ₹100 sold (${formatInr(annualEbit)} annualized before interest/tax).` },
+    {
+      id: 'buy',
+      label: 'Buy Products',
+      amount: 'Stock In',
+      note: defaultSteps[0]?.note ?? 'The business buys groceries from suppliers. Unsold stock stays available for future orders.',
+    },
+    {
+      id: 'store',
+      label: 'Store & Prepare',
+      amount: 'Warehouse',
+      note: defaultSteps[1]?.note ?? 'Products are stored and packed quickly when customers place orders.',
+    },
+    {
+      id: 'sell',
+      label: 'Sell Products',
+      amount: `₹${salesLakh}L`,
+      note: `Customers select groceries on the app and place ₹${salesLakh} lakh worth of orders this month.`,
+    },
+    {
+      id: 'pay',
+      label: 'Receive Payment',
+      amount: 'UPI / Card',
+      note: defaultSteps[3]?.note ?? 'Customers pay for their orders — online settlements can arrive a day or two later.',
+    },
+    {
+      id: 'costs',
+      label: 'Pay Costs',
+      amount: `−₹${(goodsLakh + opexLakh).toFixed(1).replace(/\.0$/, '')}L`,
+      note: `₹${goodsLakh} lakh pays for the groceries sold, plus ₹${opexLakh} lakh pays staff, warehouse rent, and deliveries.`,
+    },
+    {
+      id: 'profit',
+      label: 'Keep the Profit',
+      amount: `₹${profitLakh}L`,
+      note: `₹${profitLakh} lakh stays as operating profit — a ${marginPct}% margin (₹${marginPct} kept per ₹100 sold).`,
+    },
   ];
 
   const active = stages[focusStep] ?? stages[0];
   const { markerId, markerUrl } = useFlowMarkerIds();
   const xs = [68, 178, 288, 398, 508, 618];
 
+  const renderGlyph = (i: number) => {
+    switch (i) {
+      case 0: // Grocery crate from supplier
+        return (
+          <g>
+            <rect x={-16} y={-8} width={32} height={22} rx={4} fill="var(--bg-surface)" stroke="var(--chart-3)" strokeWidth={1.8} />
+            <circle cx={-6} cy={0} r={4} fill="var(--chart-1)" fillOpacity={0.65} />
+            <circle cx={5} cy={1} r={4} fill="var(--chart-3)" fillOpacity={0.8} />
+          </g>
+        );
+      case 1: // Warehouse box being packed
+        return (
+          <g>
+            <path d="M-16 0 L0 -12 L16 0 L16 14 L-16 14 Z" fill="var(--bg-surface)" stroke="var(--chart-2)" strokeWidth={1.7} />
+            <rect x={-6} y={4} width={12} height={10} fill="var(--chart-2)" fillOpacity={0.3} />
+          </g>
+        );
+      case 2: // Shopping phone app
+        return (
+          <g>
+            <rect x={-10} y={-15} width={20} height={30} rx={4} fill="var(--bg-surface)" stroke="var(--chart-1)" strokeWidth={1.8} />
+            <rect x={-6} y={-9} width={12} height={14} rx={2} fill="var(--chart-1)" fillOpacity={0.28} />
+            <circle cx={0} cy={10} r={1.8} fill="var(--chart-1)" />
+          </g>
+        );
+      case 3: // Payment rupee coin
+        return (
+          <g>
+            <circle cx={0} cy={0} r={14} fill="var(--bg-tinted)" stroke="var(--chart-1)" strokeWidth={1.9} />
+            <text y={5} textAnchor="middle" fill="var(--brand-primary)" fontSize="14" fontWeight="700">₹</text>
+          </g>
+        );
+      case 4: // Bills / Costs
+        return (
+          <g>
+            <rect x={-14} y={-12} width={28} height={24} rx={4} fill="var(--bg-surface)" stroke="var(--chart-4)" strokeWidth={1.8} />
+            <line x1={-8} y1={-3} x2={8} y2={-3} stroke="var(--chart-4)" strokeWidth={1.7} />
+            <line x1={-8} y1={4} x2={4} y2={4} stroke="var(--chart-4)" strokeWidth={1.7} />
+          </g>
+        );
+      default: // Profit kept
+        return (
+          <g>
+            <rect x={-14} y={-11} width={28} height={24} rx={7} fill="var(--bg-tinted)" stroke="var(--chart-1)" strokeWidth={2} />
+            <path d="M-7 1 L-2 6 L8 -5" fill="none" stroke="var(--chart-1)" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+    }
+  };
+
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
-        <span className="eyebrow">Realistic Neighbourhood Bakery · Monthly P&amp;L (Illustrative)</span>
+        <span className="eyebrow">Online Grocery Journey · Illustrative Monthly Numbers (₹ Lakh)</span>
         <button
           type="button"
           className="lv-play-btn"
@@ -75,33 +139,18 @@ export function BakeryValueJourney({ config }: { config: Record<string, unknown>
         </button>
       </div>
 
-      <div className="lv-three-sliders">
-        <label className="lk-slider-row">
-          <span>Orders / Day: <strong className="mono-figure">{ordersPerDay}</strong></span>
-          <input type="range" min={100} max={280} step={10} value={ordersPerDay} onChange={(e) => setOrdersPerDay(Number(e.target.value))} />
-        </label>
-        <label className="lk-slider-row">
-          <span>Avg Bill: <strong className="mono-figure">₹{avgBill}</strong></span>
-          <input type="range" min={150} max={320} step={10} value={avgBill} onChange={(e) => setAvgBill(Number(e.target.value))} />
-        </label>
-        <label className="lk-slider-row">
-          <span>Ingredients %: <strong className="mono-figure">{ingredientPct}%</strong></span>
-          <input type="range" min={34} max={54} step={1} value={ingredientPct} onChange={(e) => setIngredientPct(Number(e.target.value))} />
-        </label>
-      </div>
-
-      <svg viewBox="0 0 686 132" className="lv-svg" role="img" aria-label="Monthly bakery economics flow from daily orders to operating profit">
+      <svg viewBox="0 0 686 154" className="lv-svg" role="img" aria-label="Online grocery journey from buying stock to keeping profit">
         <FlowArrowDefs markerId={markerId} />
-        <path d={`M ${xs[0]} 52 L ${xs[xs.length - 1]} 52`} fill="none" stroke="var(--border-strong)" strokeWidth={2.2} strokeDasharray="6 4" markerEnd={markerUrl('money')} />
+        <path d={`M ${xs[0]} 64 L ${xs[xs.length - 1]} 64`} fill="none" stroke="var(--border-strong)" strokeWidth={2.2} strokeDasharray="6 4" markerEnd={markerUrl('money')} />
         <circle r="4" fill="var(--chart-1)" className="df-pulse-dot">
-          <animateMotion dur="5s" repeatCount="indefinite" path={`M ${xs[0]} 52 L ${xs[xs.length - 1]} 52`} />
+          <animateMotion dur="5.2s" repeatCount="indefinite" path={`M ${xs[0]} 64 L ${xs[xs.length - 1]} 64`} />
         </circle>
         {stages.map((st, i) => {
           const isAct = i === focusStep;
           return (
             <g
               key={st.id}
-              transform={`translate(${xs[i]}, 52)`}
+              transform={`translate(${xs[i]}, 64)`}
               onClick={() => { setPlaying(false); setFocusStep(i); }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(false); setFocusStep(i); } }}
               role="button"
@@ -109,24 +158,39 @@ export function BakeryValueJourney({ config }: { config: Record<string, unknown>
               aria-pressed={isAct}
               className="lv-click-node"
             >
-              <circle r={isAct ? 32 : 27} className={`lv-stage-halo ${isAct ? 'is-active' : ''}`} />
-              <text y={4} textAnchor="middle" className="lv-node-amt">{i + 1 < 10 ? `0${i + 1}` : i + 1}</text>
-              <text y={49} textAnchor="middle" className={`lv-node-title ${isAct ? 'is-active' : ''}`}>{st.label}</text>
-              <text y={65} textAnchor="middle" className="lv-node-amt">{st.amount}</text>
+              <circle r={isAct ? 35 : 29} className={`lv-stage-halo ${isAct ? 'is-active' : ''}`} />
+              {renderGlyph(i)}
+              <text y={52} textAnchor="middle" className={`lv-node-title ${isAct ? 'is-active' : ''}`}>{st.label}</text>
+              <text y={68} textAnchor="middle" className="lv-node-amt">{st.amount}</text>
             </g>
           );
         })}
       </svg>
 
+      <div className="lv-three-sliders">
+        <label className="lk-slider-row">
+          <span>Monthly Sales: <strong className="mono-figure">₹{salesLakh}L</strong></span>
+          <input type="range" min={15} max={60} step={1} value={salesLakh} onChange={(e) => setSalesLakh(Number(e.target.value))} />
+        </label>
+        <label className="lk-slider-row">
+          <span>Cost of Groceries Sold: <strong className="mono-figure">₹{goodsLakh}L</strong></span>
+          <input type="range" min={10} max={50} step={0.5} value={goodsLakh} onChange={(e) => setGoodsLakh(Number(e.target.value))} />
+        </label>
+        <label className="lk-slider-row">
+          <span>Staff, Hub &amp; Delivery: <strong className="mono-figure">₹{opexLakh}L</strong></span>
+          <input type="range" min={2} max={12} step={0.5} value={opexLakh} onChange={(e) => setOpexLakh(Number(e.target.value))} />
+        </label>
+      </div>
+
       <div className="lv-trio-strip">
-        <div><span>Monthly Revenue</span><strong className="mono-figure">{formatInr(monthlyRev)}</strong></div>
-        <div><span>Operating Profit (EBIT)</span><strong className="mono-figure">{formatInr(ebit)} ({ebitMarginPct}%)</strong></div>
-        <div><span>Separate CAPEX &amp; WC</span><strong className="mono-figure">{formatInr(capexTotal)} / {formatInr(workingCapitalNeed)}</strong></div>
+        <div><span>Gross Profit (Before Bills)</span><strong className="mono-figure">₹{grossLakh} lakh</strong></div>
+        <div><span>Operating Profit</span><strong className="mono-figure" style={{ color: profitLakh >= 0 ? 'var(--brand-secondary)' : 'var(--status-danger-text)' }}>₹{profitLakh} lakh</strong></div>
+        <div><span>Operating Margin</span><strong className="mono-figure">{marginPct}%</strong></div>
       </div>
 
       <motion.div key={active.id} initial={{ opacity: 0.45, y: 4 }} animate={{ opacity: 1, y: 0 }} className="lv-spotlight">
         <div className="lv-spotlight-meta">
-          <span className="lv-badge-pill">{active.label} · {active.amount}</span>
+          <span className="lv-badge-pill">Step 0{focusStep + 1} · {active.label}</span>
         </div>
         <p>{active.note}</p>
       </motion.div>

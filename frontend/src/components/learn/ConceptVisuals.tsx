@@ -1,5 +1,4 @@
 import type { ConceptVisualKey } from '../../data/learningCurriculum';
-import type { FundamentalVisualKey } from '../../data/businessFundamentalsData';
 import {
   INDUSTRY_CLASSIFICATION_TREE,
   MANUFACTURING_STAGES,
@@ -27,7 +26,7 @@ import { InteractiveIndustryTreeMini } from './InteractiveIndustryTreeMini';
 import { ProcessFlowDiagram } from './ProcessFlowDiagram';
 
 interface ConceptVisualProps {
-  visualKey: ConceptVisualKey | FundamentalVisualKey;
+  visualKey: ConceptVisualKey | string;
 }
 
 function ValueVsSupplyComparison() {

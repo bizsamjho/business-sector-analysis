@@ -1,18 +1,18 @@
 import {
   BalanceSheetBuilder,
-  BakeryVolumeLab,
   BusinessModelsShowcase,
   CapexVsOpexLab,
   DemandSupplyLab,
   MarginsVsRoiLab,
+  OrderVolumeLab,
   ProfitLayersWaterfall,
   RevenueWaterfallLab,
   SmallVsLargeScaleLab,
 } from './FinancialLabs';
 import {
-  BakeryValueJourney,
   CashConversionCycleScene,
   GlobalTradeWorldMap,
+  OnlineGroceryJourney,
   SupplyChainEcosystemScene,
 } from './StoryScenes';
 
@@ -24,16 +24,16 @@ interface FundamentalsVisualRouterProps {
 /** Single data-driven visual registry mapping backend visual_key → interactive component. */
 export function FundamentalsVisualRouter({ visualKey, config }: FundamentalsVisualRouterProps) {
   switch (visualKey) {
-    case 'bakery-journey':
-      return <BakeryValueJourney config={config} />;
+    case 'grocery-journey':
+      return <OnlineGroceryJourney config={config} />;
     case 'supply-ecosystem':
       return <SupplyChainEcosystemScene config={config} />;
     case 'business-models':
       return <BusinessModelsShowcase config={config} />;
     case 'revenue-waterfall':
       return <RevenueWaterfallLab config={config} />;
-    case 'bakery-volume':
-      return <BakeryVolumeLab config={config} />;
+    case 'order-volume':
+      return <OrderVolumeLab config={config} />;
     case 'profit-waterfall':
       return <ProfitLayersWaterfall config={config} />;
     case 'balance-builder':

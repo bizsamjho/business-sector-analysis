@@ -145,12 +145,12 @@ export function RevenueWaterfallLab({ config }: { config: Record<string, unknown
   );
 }
 
-/* ── 05. Exact Bakery Volume & Break-Even Simulator ─────────────────────── */
-export function BakeryVolumeLab({ config }: { config: Record<string, unknown> }) {
-  const fixedMonthly = Number(config.fixedMonthly ?? 310000);
-  const variablePerUnit = Number(config.variablePerUnit ?? 99);
-  const pricePerUnit = Number(config.pricePerUnit ?? 220);
-  const [units, setUnits] = useState(Number(config.defaultUnits ?? 4680));
+/* ── 05. Grocery Dark-Store Order Volume & Break-Even Simulator ─────────── */
+export function OrderVolumeLab({ config }: { config: Record<string, unknown> }) {
+  const fixedMonthly = Number(config.fixedMonthly ?? 400000);
+  const variablePerUnit = Number(config.variablePerUnit ?? 400);
+  const pricePerUnit = Number(config.pricePerUnit ?? 500);
+  const [units, setUnits] = useState(Number(config.defaultUnits ?? 6000));
 
   const totalCost = fixedMonthly + units * variablePerUnit;
   const totalRev = units * pricePerUnit;
@@ -159,34 +159,34 @@ export function BakeryVolumeLab({ config }: { config: Record<string, unknown> })
   const fixedPerUnit = Math.round(fixedMonthly / Math.max(1, units));
   const breakEvenUnits = Math.ceil(fixedMonthly / Math.max(1, pricePerUnit - variablePerUnit));
 
-  const curve = [1200, 2000, 2562, 3400, 4200, 4680, 5600, 6500].map((u) => ({
+  const curve = [2000, 3000, breakEvenUnits, 5000, 6000, 7500, 9000].map((u) => ({
     units: u,
-    revenue: Math.round((u * pricePerUnit) / 1000),
-    cost: Math.round((fixedMonthly + u * variablePerUnit) / 1000),
+    revenue: Math.round((u * pricePerUnit) / 100000),
+    cost: Math.round((fixedMonthly + u * variablePerUnit) / 100000),
   }));
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
-        <span className="eyebrow">Break-Even: {breakEvenUnits.toLocaleString('en-IN')} orders/mo (~{Math.ceil(breakEvenUnits / 26)}/day)</span>
-        <span className="lv-badge-pill">{profit >= 0 ? `EBIT ₹${Math.round(profit).toLocaleString('en-IN')}` : `Loss −₹${Math.abs(Math.round(profit)).toLocaleString('en-IN')}`}</span>
+        <span className="eyebrow">Break-Even: {breakEvenUnits.toLocaleString('en-IN')} orders/mo (~{Math.ceil(breakEvenUnits / 30)}/day)</span>
+        <span className="lv-badge-pill">{profit >= 0 ? `Profit ₹${Math.round(profit).toLocaleString('en-IN')}` : `Loss −₹${Math.abs(Math.round(profit)).toLocaleString('en-IN')}`}</span>
       </div>
 
       <label className="lk-slider-row" style={{ marginBottom: 10 }}>
-        <span>Orders / Month: <strong className="mono-figure">{units.toLocaleString('en-IN')}</strong> (Fixed/order: ₹{fixedPerUnit} + Var: ₹{variablePerUnit} = Unit Cost: ₹{unitCost})</span>
-        <input type="range" min={1200} max={6500} step={100} value={units} onChange={(e) => setUnits(Number(e.target.value))} />
+        <span>Orders / Month: <strong className="mono-figure">{units.toLocaleString('en-IN')}</strong> (Fixed/order: ₹{fixedPerUnit} + Stock &amp; Delivery: ₹{variablePerUnit} = Total/order: ₹{unitCost})</span>
+        <input type="range" min={2000} max={9000} step={250} value={units} onChange={(e) => setUnits(Number(e.target.value))} />
       </label>
 
       <ResponsiveContainer width="100%" height={235}>
         <LineChart data={curve} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
           <XAxis dataKey="units" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
-          <YAxis unit="k" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
+          <YAxis unit="L" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
           <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
           <Legend wrapperStyle={{ fontSize: '0.78rem' }} />
           <ReferenceLine x={breakEvenUnits} stroke="var(--chart-3)" strokeDasharray="4 4" label={{ value: 'Break-Even', fill: 'var(--text-muted)', fontSize: 10 }} />
-          <Line type="monotone" dataKey="revenue" name="Monthly Revenue (₹k)" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
-          <Line type="monotone" dataKey="cost" name="Total Cost (₹k)" stroke="var(--chart-4)" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="revenue" name="Monthly Sales (₹L)" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="cost" name="Total Costs (₹L)" stroke="var(--chart-4)" strokeWidth={2.5} dot={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

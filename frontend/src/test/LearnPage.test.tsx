@@ -22,35 +22,34 @@ const MOCK_TRACK = {
           lesson_number: '01',
           title: 'Creating Value',
           short_title: 'Creating Value',
-          summary: 'Bakery journey from flour to profit.',
+          summary: 'Online grocery journey from supplier to profit.',
           reading_minutes: 4,
           layout_variant: 'stage',
-          visual_key: 'bakery-journey',
+          visual_key: 'grocery-journey',
           what_is_it: 'A business adds value above cost.',
           why_it_matters: 'Sales without margin fail.',
-          how_it_works: ['Gather inputs', 'Bake', 'Sell', 'Keep profit'],
+          how_it_works: ['Buy products', 'Store & prepare', 'Sell', 'Keep profit'],
           business_impact: ['Strong value protects price.'],
           example_payload: {
-            sector_tag: 'Neighbourhood Bakery',
+            sector_tag: 'Online Grocery',
             classification: 'illustrative',
             reporting_period: 'Monthly',
-            title: 'Realistic Monthly P&L',
-            body: '180 orders/day × ₹220 × 26 days = ₹10,29,600.',
+            title: 'Monthly Online Grocery View',
+            body: '₹30 lakh sales − ₹24 lakh groceries − ₹4 lakh operating costs = ₹2 lakh profit (6.67%).',
           },
-          key_terms: [{ term: 'EBIT', definition: 'Operating profit after depreciation.' }],
+          key_terms: [{ term: 'Operating Margin', definition: 'Profit divided by sales.' }],
           visual_config: {
-            daysPerMonth: 26,
-            defaultOrdersPerDay: 180,
-            defaultAvgBill: 220,
-            defaultIngredientPct: 42,
-            wastePct: 3,
-            salaries: 165000,
-            rent: 85000,
-            utilitiesDelivery: 95000,
-            miscUpkeep: 25000,
-            capexTotal: 2400000,
-            usefulMonths: 60,
-            workingCapitalNeed: 350000,
+            defaultSalesLakh: 30,
+            defaultGoodsCostLakh: 24,
+            defaultOpexLakh: 4,
+            steps: [
+              { id: 'buy', label: 'Buy Products', amount: 'Stock In', note: 'Buys groceries from suppliers.' },
+              { id: 'store', label: 'Store & Prepare', amount: 'Warehouse', note: 'Stores and packs orders.' },
+              { id: 'sell', label: 'Sell Products', amount: '₹30L', note: 'Orders placed online.' },
+              { id: 'pay', label: 'Receive Payment', amount: 'UPI / Card', note: 'Customer pays.' },
+              { id: 'costs', label: 'Pay Costs', amount: '−₹28L', note: 'Stock and running bills.' },
+              { id: 'profit', label: 'Keep the Profit', amount: '₹2L', note: '₹2 lakh profit left.' },
+            ],
           },
           sources: [],
           sort_order: 1,
@@ -134,7 +133,7 @@ describe('LearnPage (API-driven visual documentary)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders hub, search, interactive bakery journey, navigation, and balance sheet switcher from API', async () => {
+  it('renders hub, search, interactive grocery journey, navigation, and balance sheet switcher from API', async () => {
     const user = userEvent.setup();
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK }));
 
@@ -152,10 +151,11 @@ describe('LearnPage (API-driven visual documentary)', () => {
     expect(screen.getByText('Topic 01 of 3')).toBeInTheDocument();
     expect(screen.getByText('Database')).toBeInTheDocument();
 
-    // Interactive realistic bakery monthly P&L calculation (180 × 220 × 26 = ₹10,29,600)
-    expect(screen.getByText('₹10,29,600')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /EBIT Profit/i }));
-    expect(screen.getByText(/annualized before interest\/tax/i)).toBeInTheDocument();
+    // Interactive online grocery monthly calculation (₹30L − ₹24L − ₹4L = ₹2L, 6.67%)
+    expect(screen.getByText('₹2 lakh')).toBeInTheDocument();
+    expect(screen.getByText('6.67%')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Keep the Profit/i }));
+    expect(screen.getByText(/₹2 lakh stays as operating profit/i)).toBeInTheDocument();
 
     // Next topic navigation -> Supply Chain Roles
     await user.click(screen.getByRole('link', { name: /Next topic/i }));

@@ -20,7 +20,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'A business gathers the building blocks it needs: physical raw materials, skilled employees, machinery, software, energy, and money to fund operations.',
     whyImportant:
       'Input quality and price directly shape final product reliability and profit potential before a single unit is sold.',
-    everydayExample: 'Bakery: buys flour, butter, yeast, oven electricity, and hires a baker.',
+    everydayExample: 'Online grocery: buys vegetables, milk, and packaged food from suppliers.',
     industryExample:
       'Transformer OEM: buys CRGO electrical steel, copper wire, insulation paper, mineral oil, and bushings.',
     financialRole: 'Creates upfront cash outflow and inventory on the balance sheet.',
@@ -34,7 +34,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'Teams, machines, and processes convert raw inputs into something more useful than the individual ingredients sitting on a shelf.',
     whyImportant:
       'Efficient operations reduce waste, protect quality, and determine how quickly orders turn into deliverable goods.',
-    everydayExample: 'Bakery: mixes dough, proofs, and bakes fresh loaves every morning.',
+    everydayExample: 'Online grocery: stores items in a warehouse and packs orders as they arrive.',
     industryExample:
       'Transformer OEM: cuts CRGO laminations, winds copper coils, dries insulation in vacuum autoclaves, and runs HV tests.',
     financialRole: 'Incurs labour, power, maintenance, and factory overhead expenses.',
@@ -48,7 +48,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'The finished product (tangible good) or service (work, expertise, or access) is now ready to deliver value to buyers.',
     whyImportant:
       'Customers do not pay for effort — they pay for reliable solutions that save time, lower risk, or solve an important problem.',
-    everydayExample: 'Bakery: fresh bread, cakes, and sandwiches displayed on the counter.',
+    everydayExample: 'Online grocery: packed bags of daily essentials ready for fast delivery.',
     industryExample:
       'Transformer OEM: certified power, distribution, or instrument transformers ready for substation installation.',
     financialRole: 'Held as finished goods inventory until sold and dispatched.',
@@ -62,7 +62,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'Individuals, businesses, or government utilities decide to buy because the value they receive exceeds the price they pay.',
     whyImportant:
       'Without repeat demand and satisfied customers, even the best factory or product cannot survive.',
-    everydayExample: 'Bakery: local families buying morning bread and cafés ordering loaves.',
+    everydayExample: 'Online grocery: families ordering weekly essentials from the app.',
     industryExample:
       'Transformer OEM: power utilities, solar developers, industrial plants, railways, and data centres.',
     financialRole: 'Drives order books, sales volume, and future cash inflows.',
@@ -76,7 +76,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'Once products or services are delivered under agreed terms, the company records sales revenue (Price × Units Sold).',
     whyImportant:
       'Revenue shows the scale of customer demand, though high revenue alone does not guarantee profitability.',
-    everydayExample: 'Bakery: sells 200 loaves at ₹50 each = ₹10,000 daily revenue.',
+    everydayExample: 'Online grocery: 6,000 orders at ₹500 avg bill = ₹30 lakh monthly sales.',
     industryExample:
       'Transformer OEM: bills utilities after factory acceptance tests and dispatch.',
     financialRole: 'Top line of the Income Statement.',
@@ -90,7 +90,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'Every cost required to build, sell, and support the business is deducted: raw materials, wages, rent, transport, interest, and taxes.',
     whyImportant:
       'Small cost leaks or sudden raw-material price spikes can erase profit even when sales are growing.',
-    everydayExample: 'Bakery: ingredients, staff wages, shop rent, packaging, and utility bills.',
+    everydayExample: 'Online grocery: ₹24 lakh for groceries sold + ₹4 lakh for staff, warehouse, and delivery.',
     industryExample:
       'Transformer OEM: CRGO steel, copper, testing fees, freight, engineer salaries, and financing costs.',
     financialRole: 'Reduces revenue down toward operating profit and net profit.',
@@ -104,7 +104,7 @@ export const MONEY_FLOW_STAGES: ProcessStageConfig[] = [
       'Profit is the surplus left after subtracting all expenses from revenue. It can be reinvested into growth, used to repay debt, or shared with owners.',
     whyImportant:
       'Consistent profit lets a business survive downturns, upgrade technology, hire talent, and compound value over time.',
-    everydayExample: 'Bakery: ₹10,000 revenue − ₹7,500 expenses = ₹2,500 profit (illustrative).',
+    everydayExample: 'Online grocery: ₹30 lakh sales − ₹28 lakh costs = ₹2 lakh operating profit (6.67%).',
     industryExample:
       'Transformer OEM: healthy profits fund new testing labs, automation, and capacity expansion.',
     financialRole: 'Bottom line — feeds retained earnings and equity on the Balance Sheet.',

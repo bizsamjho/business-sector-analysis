@@ -433,7 +433,7 @@ function LearnHubView({ modules }: { modules: LearningModuleDto[] }) {
           <input
             id="learn-topic-search"
             type="search"
-            placeholder="Search concepts (e.g. CAPEX, bakery, balance sheet, ROI)…"
+            placeholder="Search concepts (e.g. CAPEX, grocery, balance sheet, ROI)…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

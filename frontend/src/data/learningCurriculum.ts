@@ -91,8 +91,8 @@ export const LEARN_CATEGORIES: LearnCategory[] = [
           },
         ],
         example: {
-          title: 'Simple everyday example: A neighbourhood bakery',
-          body: 'A bakery purchases flour, sugar, and electricity (inputs), bakes loaves of bread (operations), sells them to local families (customers), collects daily cash (revenue), pays rent and wages (expenses), and keeps what is left (profit).',
+          title: 'Everyday example: An online grocery business',
+          body: 'An online grocery business buys vegetables and packaged food from suppliers, stores them in a warehouse, packs orders when customers buy through the app, pays staff and delivery costs, and keeps the money left over as profit.',
         },
         industryExample: {
           title: 'In the Transformer Industry',
