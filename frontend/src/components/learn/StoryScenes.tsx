@@ -7,84 +7,63 @@ type StageRow = { id: string; label: string; amount: string; note: string };
 type NodeRow = { id: string; title: string; sub: string; share: string; role: string };
 type CorridorRow = { id: string; label: string; type: 'import' | 'export'; goods: string; x: number; y: number };
 
-/* ── 01. Animated Bakery Creating-Value Journey ─────────────────────────── */
+/* ── 01. Realistic Interactive Bakery P&L + CAPEX Separator ─────────────── */
+function formatInr(n: number): string {
+  const abs = Math.abs(Math.round(n));
+  return `${n < 0 ? '−' : ''}₹${abs.toLocaleString('en-IN')}`;
+}
+
 export function BakeryValueJourney({ config }: { config: Record<string, unknown> }) {
-  const stages = Array.isArray(config.stages) ? (config.stages as StageRow[]) : [];
-  const [idx, setIdx] = useState(0);
+  const daysPerMonth = Number(config.daysPerMonth ?? 26);
+  const wastePct = Number(config.wastePct ?? 3);
+  const salaries = Number(config.salaries ?? 165000);
+  const rent = Number(config.rent ?? 85000);
+  const utilitiesDelivery = Number(config.utilitiesDelivery ?? 95000);
+  const miscUpkeep = Number(config.miscUpkeep ?? 25000);
+  const capexTotal = Number(config.capexTotal ?? 2400000);
+  const usefulMonths = Number(config.usefulMonths ?? 60);
+  const workingCapitalNeed = Number(config.workingCapitalNeed ?? 350000);
+
+  const [ordersPerDay, setOrdersPerDay] = useState(Number(config.defaultOrdersPerDay ?? 180));
+  const [avgBill, setAvgBill] = useState(Number(config.defaultAvgBill ?? 220));
+  const [ingredientPct, setIngredientPct] = useState(Number(config.defaultIngredientPct ?? 42));
   const [playing, setPlaying] = useState(false);
+  const [focusStep, setFocusStep] = useState(0);
 
   useEffect(() => {
-    if (!playing || stages.length === 0) return undefined;
-    const timer = window.setInterval(() => {
-      setIdx((i) => (i + 1) % stages.length);
-    }, 2200);
+    if (!playing) return undefined;
+    const timer = window.setInterval(() => setFocusStep((s) => (s + 1) % 6), 2100);
     return () => window.clearInterval(timer);
-  }, [playing, stages.length]);
+  }, [playing]);
 
-  if (!stages.length) return null;
-  const active = stages[idx] ?? stages[0];
+  const monthlyRev = ordersPerDay * avgBill * daysPerMonth;
+  const ingredientsCost = Math.round((monthlyRev * ingredientPct) / 100);
+  const wasteCost = Math.round((monthlyRev * wastePct) / 100);
+  const grossProfit = monthlyRev - ingredientsCost - wasteCost;
+  const fixedOpex = salaries + rent + utilitiesDelivery + miscUpkeep;
+  const ebitda = grossProfit - fixedOpex;
+  const monthlyDep = Math.round(capexTotal / Math.max(1, usefulMonths));
+  const ebit = ebitda - monthlyDep;
+  const ebitMarginPct = monthlyRev > 0 ? ((ebit / monthlyRev) * 100).toFixed(1) : '0.0';
+  const annualEbit = ebit * 12;
+
+  const stages: StageRow[] = [
+    { id: 'orders', label: 'Daily Sales', amount: `${ordersPerDay}/day`, note: `${ordersPerDay} orders × ₹${avgBill} avg bill × ${daysPerMonth} days = ${formatInr(monthlyRev)}/month.` },
+    { id: 'cogs', label: 'Ingredients', amount: `−${ingredientPct + wastePct}%`, note: `Flour/butter/packaging ${formatInr(ingredientsCost)} + ${wastePct}% wastage ${formatInr(wasteCost)}.` },
+    { id: 'gross', label: 'Gross Profit', amount: formatInr(grossProfit), note: `Left after direct food costs — funds staff, rent, power, and profits.` },
+    { id: 'opex', label: 'Monthly OPEX', amount: `−${formatInr(fixedOpex)}`, note: `Staff ${formatInr(salaries)} + Rent ${formatInr(rent)} + Power/Apps ${formatInr(utilitiesDelivery)} + Misc ${formatInr(miscUpkeep)}.` },
+    { id: 'dep', label: 'Equip. Wear', amount: `−${formatInr(monthlyDep)}`, note: `₹${(capexTotal / 100000).toFixed(0)}L ovens/interiors CAPEX spread over ${usefulMonths} months (NOT expensed day 1!).` },
+    { id: 'ebit', label: 'EBIT Profit', amount: formatInr(ebit), note: `₹${ebitMarginPct} earned per ₹100 sold (${formatInr(annualEbit)} annualized before interest/tax).` },
+  ];
+
+  const active = stages[focusStep] ?? stages[0];
   const { markerId, markerUrl } = useFlowMarkerIds();
   const xs = [68, 178, 288, 398, 508, 618];
-
-  const renderGlyph = (i: number) => {
-    switch (i) {
-      case 0: // Flour sack
-        return (
-          <g>
-            <rect x={-14} y={-10} width={28} height={26} rx={7} fill="var(--bg-surface)" stroke="var(--chart-3)" strokeWidth={1.8} />
-            <path d="M-8 -10 Q0 -18 8 -10" fill="none" stroke="var(--chart-3)" strokeWidth={1.8} />
-            <circle cx={-5} cy={2} r={2} fill="var(--chart-3)" />
-            <circle cx={5} cy={6} r={2} fill="var(--chart-3)" />
-          </g>
-        );
-      case 1: // Bakery oven with steam
-        return (
-          <g>
-            <rect x={-18} y={-8} width={36} height={24} rx={5} fill="var(--bg-surface)" stroke="var(--chart-4)" strokeWidth={1.8} />
-            <path d="M-9 16 V4 A9 9 0 0 1 9 4 V16" fill="var(--chart-4)" fillOpacity={0.28} stroke="var(--chart-4)" strokeWidth={1.4} />
-            <path d="M-6 -14 Q-4 -20 -6 -24" fill="none" stroke="var(--chart-3)" strokeWidth={1.5} className="lv-steam" />
-            <path d="M4 -14 Q6 -20 4 -24" fill="none" stroke="var(--chart-3)" strokeWidth={1.5} className="lv-steam is-delay" />
-          </g>
-        );
-      case 2: // Golden bread loaf
-        return (
-          <g>
-            <path d="M-18 10 C-18 -10 18 -10 18 10 Z" fill="var(--chart-3)" fillOpacity={0.3} stroke="var(--chart-3)" strokeWidth={1.8} />
-            <path d="M-8 -1 L-4 5 M0 -2 L4 5 M8 -1 L11 4" stroke="var(--chart-3)" strokeWidth={1.5} strokeLinecap="round" />
-          </g>
-        );
-      case 3: // Customer paying
-        return (
-          <g>
-            <circle cx={0} cy={-8} r={8} fill="var(--bg-surface)" stroke="var(--chart-1)" strokeWidth={1.8} />
-            <path d="M-14 14 C-14 2 14 2 14 14" fill="none" stroke="var(--chart-1)" strokeWidth={1.8} />
-            <circle cx={15} cy={-4} r={6} fill="var(--chart-1)" />
-            <text x={15} y={-1} textAnchor="middle" fill="var(--text-on-brand)" fontSize="8" fontWeight="700">₹</text>
-          </g>
-        );
-      case 4: // Expense bills
-        return (
-          <g>
-            <rect x={-16} y={-11} width={32} height={24} rx={4} fill="var(--bg-surface)" stroke="var(--chart-4)" strokeWidth={1.8} />
-            <line x1={-9} y1={-3} x2={9} y2={-3} stroke="var(--chart-4)" strokeWidth={1.6} />
-            <line x1={-9} y1={3} x2={5} y2={3} stroke="var(--chart-4)" strokeWidth={1.6} />
-          </g>
-        );
-      default: // Profit coin jar
-        return (
-          <g>
-            <rect x={-14} y={-10} width={28} height={26} rx={8} fill="var(--bg-tinted)" stroke="var(--chart-1)" strokeWidth={2} />
-            <rect x={-9} y={-15} width={18} height={5} rx={2} fill="var(--chart-1)" />
-            <text x={0} y={7} textAnchor="middle" fill="var(--brand-primary)" fontSize="13" fontWeight="800">₹</text>
-          </g>
-        );
-    }
-  };
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
-        <span className="eyebrow">Illustrated Journey · Bakery Example (₹100 Morning Bake)</span>
+        <span className="eyebrow">Realistic Neighbourhood Bakery · Monthly P&amp;L (Illustrative)</span>
         <button
           type="button"
           className="lv-play-btn"
@@ -96,73 +75,58 @@ export function BakeryValueJourney({ config }: { config: Record<string, unknown>
         </button>
       </div>
 
-      <svg
-        viewBox="0 0 686 156"
-        className="lv-svg"
-        role="img"
-        aria-label="Animated bakery journey from raw ingredients to profit"
-      >
-        <FlowArrowDefs markerId={markerId} />
-        <path
-          d={`M ${xs[0]} 66 L ${xs[xs.length - 1]} 66`}
-          fill="none"
-          stroke="var(--border-strong)"
-          strokeWidth={2.2}
-          strokeDasharray="6 4"
-          markerEnd={markerUrl('money')}
-        />
-        <circle r="4.5" fill="var(--chart-1)" className="df-pulse-dot">
-          <animateMotion dur="5.5s" repeatCount="indefinite" path={`M ${xs[0]} 66 L ${xs[xs.length - 1]} 66`} />
-        </circle>
+      <div className="lv-three-sliders">
+        <label className="lk-slider-row">
+          <span>Orders / Day: <strong className="mono-figure">{ordersPerDay}</strong></span>
+          <input type="range" min={100} max={280} step={10} value={ordersPerDay} onChange={(e) => setOrdersPerDay(Number(e.target.value))} />
+        </label>
+        <label className="lk-slider-row">
+          <span>Avg Bill: <strong className="mono-figure">₹{avgBill}</strong></span>
+          <input type="range" min={150} max={320} step={10} value={avgBill} onChange={(e) => setAvgBill(Number(e.target.value))} />
+        </label>
+        <label className="lk-slider-row">
+          <span>Ingredients %: <strong className="mono-figure">{ingredientPct}%</strong></span>
+          <input type="range" min={34} max={54} step={1} value={ingredientPct} onChange={(e) => setIngredientPct(Number(e.target.value))} />
+        </label>
+      </div>
 
+      <svg viewBox="0 0 686 132" className="lv-svg" role="img" aria-label="Monthly bakery economics flow from daily orders to operating profit">
+        <FlowArrowDefs markerId={markerId} />
+        <path d={`M ${xs[0]} 52 L ${xs[xs.length - 1]} 52`} fill="none" stroke="var(--border-strong)" strokeWidth={2.2} strokeDasharray="6 4" markerEnd={markerUrl('money')} />
+        <circle r="4" fill="var(--chart-1)" className="df-pulse-dot">
+          <animateMotion dur="5s" repeatCount="indefinite" path={`M ${xs[0]} 52 L ${xs[xs.length - 1]} 52`} />
+        </circle>
         {stages.map((st, i) => {
-          const isAct = i === idx;
+          const isAct = i === focusStep;
           return (
             <g
               key={st.id}
-              transform={`translate(${xs[i]}, 66)`}
-              onClick={() => {
-                setPlaying(false);
-                setIdx(i);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setPlaying(false);
-                  setIdx(i);
-                }
-              }}
+              transform={`translate(${xs[i]}, 52)`}
+              onClick={() => { setPlaying(false); setFocusStep(i); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPlaying(false); setFocusStep(i); } }}
               role="button"
               tabIndex={0}
               aria-pressed={isAct}
               className="lv-click-node"
             >
-              <circle
-                r={isAct ? 36 : 30}
-                className={`lv-stage-halo ${isAct ? 'is-active' : ''}`}
-              />
-              {renderGlyph(i)}
-              <text y={54} textAnchor="middle" className={`lv-node-title ${isAct ? 'is-active' : ''}`}>
-                {st.label}
-              </text>
-              <text y={70} textAnchor="middle" className="lv-node-amt">
-                {st.amount}
-              </text>
+              <circle r={isAct ? 32 : 27} className={`lv-stage-halo ${isAct ? 'is-active' : ''}`} />
+              <text y={4} textAnchor="middle" className="lv-node-amt">{i + 1 < 10 ? `0${i + 1}` : i + 1}</text>
+              <text y={49} textAnchor="middle" className={`lv-node-title ${isAct ? 'is-active' : ''}`}>{st.label}</text>
+              <text y={65} textAnchor="middle" className="lv-node-amt">{st.amount}</text>
             </g>
           );
         })}
       </svg>
 
-      <motion.div
-        key={active.id}
-        initial={{ opacity: 0.4, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
-        className="lv-spotlight"
-      >
+      <div className="lv-trio-strip">
+        <div><span>Monthly Revenue</span><strong className="mono-figure">{formatInr(monthlyRev)}</strong></div>
+        <div><span>Operating Profit (EBIT)</span><strong className="mono-figure">{formatInr(ebit)} ({ebitMarginPct}%)</strong></div>
+        <div><span>Separate CAPEX &amp; WC</span><strong className="mono-figure">{formatInr(capexTotal)} / {formatInr(workingCapitalNeed)}</strong></div>
+      </div>
+
+      <motion.div key={active.id} initial={{ opacity: 0.45, y: 4 }} animate={{ opacity: 1, y: 0 }} className="lv-spotlight">
         <div className="lv-spotlight-meta">
-          <span className="lv-badge-pill">Step 0{idx + 1} · {active.amount}</span>
-          <h3>{active.label}</h3>
+          <span className="lv-badge-pill">{active.label} · {active.amount}</span>
         </div>
         <p>{active.note}</p>
       </motion.div>
@@ -293,8 +257,16 @@ export function CashConversionCycleScene({ config }: { config: Record<string, un
   const [recDays, setRecDays] = useState(Number(config.defaultRecDays ?? 55));
   const [payDays, setPayDays] = useState(Number(config.defaultPayDays ?? 30));
 
+  const monthlySales = Number(config.monthlySales ?? 2000000);
+  const dailySales = monthlySales / 30;
   const ccc = invDays + recDays - payDays;
-  const riskTone = ccc <= 15 ? 'Excellent — cash comes fast' : ccc <= 65 ? 'Moderate — manageable working capital' : 'Cash Squeeze! Profit trapped in waits';
+  const cashTrapped = Math.round(dailySales * ccc);
+  const riskTone =
+    ccc <= 15
+      ? 'Excellent — cash returns fast (or ahead of supplier bills!)'
+      : ccc <= 60
+        ? 'Manageable working capital requirement'
+        : `Cash Squeeze! ~${formatInr(cashTrapped)} permanently locked inside operations`;
 
   return (
     <div className="lv-scene-card">
@@ -343,8 +315,8 @@ export function CashConversionCycleScene({ config }: { config: Record<string, un
             <input type="range" min={0} max={90} value={payDays} onChange={(e) => setPayDays(Number(e.target.value))} />
           </label>
 
-          <div className={`lv-status-box ${ccc > 65 ? 'is-warn' : ''}`}>
-            <strong>Formula:</strong> {invDays} + {recDays} − {payDays} = <strong>{ccc} days</strong>
+          <div className={`lv-status-box ${ccc > 60 ? 'is-warn' : ''}`}>
+            <strong>Formula:</strong> ({invDays} + {recDays} − {payDays}) × {formatInr(dailySales)}/day = <strong>{formatInr(cashTrapped)} locked</strong>
             <span>{riskTone}</span>
           </div>
         </div>

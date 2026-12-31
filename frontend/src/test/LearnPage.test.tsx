@@ -30,13 +30,27 @@ const MOCK_TRACK = {
           why_it_matters: 'Sales without margin fail.',
           how_it_works: ['Gather inputs', 'Bake', 'Sell', 'Keep profit'],
           business_impact: ['Strong value protects price.'],
-          example_payload: { sector_tag: 'Bakery', title: 'Morning Bake', body: '₹100 sales − ₹75 costs = ₹25 profit.' },
-          key_terms: [{ term: 'Profit', definition: 'What stays after costs.' }],
+          example_payload: {
+            sector_tag: 'Neighbourhood Bakery',
+            classification: 'illustrative',
+            reporting_period: 'Monthly',
+            title: 'Realistic Monthly P&L',
+            body: '180 orders/day × ₹220 × 26 days = ₹10,29,600.',
+          },
+          key_terms: [{ term: 'EBIT', definition: 'Operating profit after depreciation.' }],
           visual_config: {
-            stages: [
-              { id: 'inputs', label: 'Raw Ingredients', amount: '₹30', note: 'Flour and butter arrive.' },
-              { id: 'profit', label: 'Profit Kept', amount: '₹25', note: 'Surplus kept by owner.' },
-            ],
+            daysPerMonth: 26,
+            defaultOrdersPerDay: 180,
+            defaultAvgBill: 220,
+            defaultIngredientPct: 42,
+            wastePct: 3,
+            salaries: 165000,
+            rent: 85000,
+            utilitiesDelivery: 95000,
+            miscUpkeep: 25000,
+            capexTotal: 2400000,
+            usefulMonths: 60,
+            workingCapitalNeed: 350000,
           },
           sources: [],
           sort_order: 1,
@@ -138,9 +152,10 @@ describe('LearnPage (API-driven visual documentary)', () => {
     expect(screen.getByText('Topic 01 of 3')).toBeInTheDocument();
     expect(screen.getByText('Database')).toBeInTheDocument();
 
-    // Interactive Bakery Journey node click
-    await user.click(screen.getByRole('button', { name: /Profit Kept/i }));
-    expect(screen.getByText('Surplus kept by owner.')).toBeInTheDocument();
+    // Interactive realistic bakery monthly P&L calculation (180 × 220 × 26 = ₹10,29,600)
+    expect(screen.getByText('₹10,29,600')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /EBIT Profit/i }));
+    expect(screen.getByText(/annualized before interest\/tax/i)).toBeInTheDocument();
 
     // Next topic navigation -> Supply Chain Roles
     await user.click(screen.getByRole('link', { name: /Next topic/i }));

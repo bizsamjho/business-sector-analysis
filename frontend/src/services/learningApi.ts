@@ -12,6 +12,11 @@ export interface SourceRefDto {
 
 export interface ExamplePayloadDto {
   sector_tag?: string;
+  classification?: 'actual' | 'estimated' | 'illustrative' | string;
+  reporting_period?: string;
+  currency?: string;
+  verified_date?: string;
+  assumptions?: string;
   title?: string;
   body?: string;
   link?: { label: string; to: string };

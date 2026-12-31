@@ -2194,3 +2194,45 @@
     text-align: center;
   }
 }
+
+/* Realistic Multi-Slider Grid & Provenance Badges */
+.lv-three-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.lv-badge-pill.is-actual {
+  background: var(--claim-fact-bg);
+  color: var(--claim-fact-text);
+  border-color: var(--claim-fact-border);
+}
+
+.lv-assump-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.lv-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.lv-source-link {
+  color: var(--brand-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .lv-three-sliders {
+    grid-template-columns: 1fr;
+  }
+}

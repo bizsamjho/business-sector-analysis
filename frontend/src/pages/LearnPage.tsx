@@ -53,16 +53,51 @@ function LessonHeader({ mod, topic }: { mod: LearningModuleDto; topic: LearningT
 function LessonExample({ topic }: { topic: LearningTopicDto }) {
   const ex = topic.example_payload;
   if (!ex?.body) return null;
+  const clsLabel =
+    ex.classification === 'actual'
+      ? 'Actual Reported'
+      : ex.classification === 'estimated'
+        ? 'Estimated'
+        : 'Illustrative';
+
   return (
     <section className="lk-example-card" aria-label="Real-world example">
-      <div className="lk-example-head">
-        <span className="lk-example-icon" aria-hidden="true">
-          <Lightbulb size={16} />
+      <div className="lk-example-head" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="lk-example-icon" aria-hidden="true">
+            <Lightbulb size={16} />
+          </span>
+          <span className="eyebrow">Real-World Context · {ex.sector_tag ?? 'Business Example'}</span>
         </span>
-        <span className="eyebrow">Real-World Story · {ex.sector_tag ?? 'Business Example'}</span>
+        <span className={`lv-badge-pill ${ex.classification === 'actual' ? 'is-actual' : ''}`}>
+          {clsLabel}
+          {ex.reporting_period ? ` · ${ex.reporting_period}` : ''}
+        </span>
       </div>
       <h3>{ex.title}</h3>
       <p>{ex.body}</p>
+      {ex.assumptions && (
+        <p className="lv-assump-note">
+          <strong>Assumptions &amp; Methodology:</strong> {ex.assumptions}
+          {ex.currency ? ` (${ex.currency})` : ''}
+        </p>
+      )}
+      {topic.sources.length > 0 && (
+        <div className="lv-source-row">
+          <span>Sources:</span>
+          {topic.sources.map((sr) => (
+            <a
+              key={sr.label}
+              href={sr.url}
+              target={sr.url.startsWith('http') ? '_blank' : undefined}
+              rel={sr.url.startsWith('http') ? 'noreferrer' : undefined}
+              className="lv-source-link"
+            >
+              {sr.label}
+            </a>
+          ))}
+        </div>
+      )}
       {ex.link && (
         <Link to={ex.link.to} className="lk-inline-link">
           {ex.link.label} <ArrowRight size={14} aria-hidden="true" />

@@ -72,60 +72,71 @@ export function BusinessModelsShowcase({ config }: { config: Record<string, unkn
   );
 }
 
-/* ── 04. Animated ₹100 Revenue-to-Profit Waterfall ───────────────────────── */
+/* ── 04. Exact Reconciled Monthly P&L Waterfall (Price × Units → PAT) ───── */
 export function RevenueWaterfallLab({ config }: { config: Record<string, unknown> }) {
-  const [revenue, setRevenue] = useState(Number(config.defaultRevenue ?? 100));
-  const [cogsPct, setCogsPct] = useState(Number(config.defaultCogs ?? 55));
-  const [opexPct, setOpexPct] = useState(Number(config.defaultOpex ?? 25));
-  const intTaxPct = Number(config.defaultInterestTax ?? 8);
+  const [price, setPrice] = useState(Number(config.defaultPrice ?? 250));
+  const [units, setUnits] = useState(Number(config.defaultUnits ?? 4000));
+  const [cogsPct, setCogsPct] = useState(Number(config.defaultCogsPct ?? 45));
+  const [fixedOpex, setFixedOpex] = useState(Number(config.defaultFixedOpex ?? 300000));
+  const monthlyDep = Number(config.monthlyDep ?? 40000);
+  const monthlyInterest = Number(config.monthlyInterest ?? 15000);
+  const taxRatePct = Number(config.taxRatePct ?? 25);
 
+  const revenue = price * units;
   const cogs = Math.round((revenue * cogsPct) / 100);
   const gross = revenue - cogs;
-  const opex = Math.round((revenue * opexPct) / 100);
-  const operating = gross - opex;
-  const intTax = Math.round((revenue * intTaxPct) / 100);
-  const net = operating - intTax;
+  const ebitda = gross - fixedOpex;
+  const ebit = ebitda - monthlyDep;
+  const pbt = ebit - monthlyInterest;
+  const tax = pbt > 0 ? Math.round((pbt * taxRatePct) / 100) : 0;
+  const net = pbt - tax;
+  const netMarginPct = revenue > 0 ? ((net / revenue) * 100).toFixed(1) : '0.0';
 
+  const toLakhs = (v: number) => Number((v / 100000).toFixed(2));
   const data = [
-    { name: 'Revenue', base: 0, val: revenue, fill: 'var(--chart-2)' },
-    { name: '− Direct Costs', base: Math.max(0, gross), val: cogs, fill: 'var(--chart-4)' },
-    { name: 'Gross Profit', base: 0, val: Math.max(0, gross), fill: 'var(--chart-3)' },
-    { name: '− OpEx', base: Math.max(0, operating), val: opex, fill: 'var(--chart-4)' },
-    { name: 'Operating', base: 0, val: Math.max(0, operating), fill: 'var(--chart-5)' },
-    { name: '− Int/Tax', base: Math.max(0, net), val: intTax, fill: 'var(--chart-4)' },
-    { name: 'Net Profit', base: 0, val: Math.max(0, net), fill: net >= 0 ? 'var(--chart-1)' : 'var(--chart-4)' },
+    { name: 'Revenue', base: 0, val: toLakhs(revenue), fill: 'var(--chart-2)' },
+    { name: '− COGS', base: toLakhs(Math.max(0, gross)), val: toLakhs(cogs), fill: 'var(--chart-4)' },
+    { name: 'Gross', base: 0, val: toLakhs(Math.max(0, gross)), fill: 'var(--chart-3)' },
+    { name: '− OpEx', base: toLakhs(Math.max(0, ebitda)), val: toLakhs(fixedOpex), fill: 'var(--chart-4)' },
+    { name: 'EBITDA', base: 0, val: toLakhs(Math.max(0, ebitda)), fill: 'var(--chart-5)' },
+    { name: '− Dep/Int/Tax', base: toLakhs(Math.max(0, net)), val: toLakhs(monthlyDep + monthlyInterest + tax), fill: 'var(--chart-4)' },
+    { name: 'Net Profit', base: 0, val: toLakhs(Math.max(0, net)), fill: net >= 0 ? 'var(--chart-1)' : 'var(--chart-4)' },
   ];
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
-        <span className="eyebrow">Animated Waterfall · Drag costs to watch profit respond</span>
-        <span className="lv-badge-pill">Net: ₹{net}</span>
+        <span className="eyebrow">Exact Monthly P&amp;L (₹ Lakhs) · Price × Units → Tax ({taxRatePct}%) → Net</span>
+        <span className="lv-badge-pill">Net: ₹{(net / 100000).toFixed(2)}L ({netMarginPct}%)</span>
       </div>
 
-      <div className="lk-two-sliders">
+      <div className="lv-three-sliders">
         <label className="lk-slider-row">
-          <span>Sales Revenue: <strong className="mono-figure">₹{revenue}</strong></span>
-          <input type="range" min={50} max={200} step={5} value={revenue} onChange={(e) => setRevenue(Number(e.target.value))} />
+          <span>Selling Price: <strong className="mono-figure">₹{price}</strong></span>
+          <input type="range" min={180} max={320} step={5} value={price} onChange={(e) => setPrice(Number(e.target.value))} />
         </label>
         <label className="lk-slider-row">
-          <span>Direct Material Cost: <strong className="mono-figure">{cogsPct}%</strong></span>
-          <input type="range" min={20} max={80} value={cogsPct} onChange={(e) => setCogsPct(Number(e.target.value))} />
+          <span>Monthly Units: <strong className="mono-figure">{units.toLocaleString('en-IN')}</strong></span>
+          <input type="range" min={2500} max={7000} step={250} value={units} onChange={(e) => setUnits(Number(e.target.value))} />
+        </label>
+        <label className="lk-slider-row">
+          <span>Direct COGS %: <strong className="mono-figure">{cogsPct}%</strong></span>
+          <input type="range" min={30} max={65} step={1} value={cogsPct} onChange={(e) => setCogsPct(Number(e.target.value))} />
         </label>
       </div>
-      <label className="lk-slider-row" style={{ marginBottom: 12 }}>
-        <span>Running Expenses (Staff/Rent/Ads): <strong className="mono-figure">{opexPct}%</strong></span>
-        <input type="range" min={5} max={45} value={opexPct} onChange={(e) => setOpexPct(Number(e.target.value))} />
+      <label className="lk-slider-row" style={{ marginBottom: 10 }}>
+        <span>Monthly Fixed OpEx (Staff/Rent/Mktg): <strong className="mono-figure">₹{(fixedOpex / 100000).toFixed(2)}L</strong></span>
+        <input type="range" min={200000} max={550000} step={25000} value={fixedOpex} onChange={(e) => setFixedOpex(Number(e.target.value))} />
       </label>
 
       <ResponsiveContainer width="100%" height={240}>
         <BarChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
           <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
-          <YAxis unit="₹" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
+          <YAxis unit="L" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
           <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
           <Bar dataKey="base" stackId="wf" fill="transparent" isAnimationActive={false} />
-          <Bar dataKey="val" stackId="wf" name="Amount (₹)" radius={[5, 5, 0, 0]}>
+          <Bar dataKey="val" stackId="wf" name="₹ Lakhs" radius={[5, 5, 0, 0]}>
             {data.map((d) => <Cell key={d.name} fill={d.fill} />)}
           </Bar>
         </BarChart>
@@ -134,49 +145,48 @@ export function RevenueWaterfallLab({ config }: { config: Record<string, unknown
   );
 }
 
-/* ── 05. Bakery Volume & Break-Even Simulator ───────────────────────────── */
+/* ── 05. Exact Bakery Volume & Break-Even Simulator ─────────────────────── */
 export function BakeryVolumeLab({ config }: { config: Record<string, unknown> }) {
-  const fixedMonthly = Number(config.fixedMonthly ?? 12000);
-  const variablePerUnit = Number(config.variablePerUnit ?? 25);
-  const pricePerUnit = Number(config.pricePerUnit ?? 65);
-  const [units, setUnits] = useState(Number(config.defaultUnits ?? 400));
+  const fixedMonthly = Number(config.fixedMonthly ?? 310000);
+  const variablePerUnit = Number(config.variablePerUnit ?? 99);
+  const pricePerUnit = Number(config.pricePerUnit ?? 220);
+  const [units, setUnits] = useState(Number(config.defaultUnits ?? 4680));
 
   const totalCost = fixedMonthly + units * variablePerUnit;
   const totalRev = units * pricePerUnit;
   const profit = totalRev - totalCost;
   const unitCost = Math.round(totalCost / Math.max(1, units));
-  const breakEvenUnits = Math.ceil(fixedMonthly / (pricePerUnit - variablePerUnit));
+  const fixedPerUnit = Math.round(fixedMonthly / Math.max(1, units));
+  const breakEvenUnits = Math.ceil(fixedMonthly / Math.max(1, pricePerUnit - variablePerUnit));
 
-  const curve = [100, 200, 300, 400, 500, 600, 700, 800].map((u) => ({
+  const curve = [1200, 2000, 2562, 3400, 4200, 4680, 5600, 6500].map((u) => ({
     units: u,
-    revenue: u * pricePerUnit,
-    cost: fixedMonthly + u * variablePerUnit,
-    costPerUnit: Math.round((fixedMonthly + u * variablePerUnit) / u),
+    revenue: Math.round((u * pricePerUnit) / 1000),
+    cost: Math.round((fixedMonthly + u * variablePerUnit) / 1000),
   }));
 
   return (
     <div className="lv-scene-card">
       <div className="lv-scene-head">
-        <span className="eyebrow">Bakery Volume Simulator · Break-even at {breakEvenUnits} loaves</span>
-        <span className="lv-badge-pill">{profit >= 0 ? `Profit ₹${profit}` : `Loss −₹${Math.abs(profit)}`}</span>
+        <span className="eyebrow">Break-Even: {breakEvenUnits.toLocaleString('en-IN')} orders/mo (~{Math.ceil(breakEvenUnits / 26)}/day)</span>
+        <span className="lv-badge-pill">{profit >= 0 ? `EBIT ₹${Math.round(profit).toLocaleString('en-IN')}` : `Loss −₹${Math.abs(Math.round(profit)).toLocaleString('en-IN')}`}</span>
       </div>
 
-      <label className="lk-slider-row" style={{ marginBottom: 12 }}>
-        <span>Loaves Baked This Month: <strong className="mono-figure">{units} loaves</strong> (Unit cost: ₹{unitCost} vs Price: ₹{pricePerUnit})</span>
-        <input type="range" min={100} max={800} step={25} value={units} onChange={(e) => setUnits(Number(e.target.value))} />
+      <label className="lk-slider-row" style={{ marginBottom: 10 }}>
+        <span>Orders / Month: <strong className="mono-figure">{units.toLocaleString('en-IN')}</strong> (Fixed/order: ₹{fixedPerUnit} + Var: ₹{variablePerUnit} = Unit Cost: ₹{unitCost})</span>
+        <input type="range" min={1200} max={6500} step={100} value={units} onChange={(e) => setUnits(Number(e.target.value))} />
       </label>
 
       <ResponsiveContainer width="100%" height={235}>
         <LineChart data={curve} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
-          <XAxis dataKey="units" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
-          <YAxis unit="₹" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
+          <XAxis dataKey="units" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
+          <YAxis unit="k" tick={{ fill: 'var(--text-muted)', fontSize: 10.5 }} />
           <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
           <Legend wrapperStyle={{ fontSize: '0.78rem' }} />
           <ReferenceLine x={breakEvenUnits} stroke="var(--chart-3)" strokeDasharray="4 4" label={{ value: 'Break-Even', fill: 'var(--text-muted)', fontSize: 10 }} />
-          <Line type="monotone" dataKey="revenue" name="Total Sales" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
-          <Line type="monotone" dataKey="cost" name="Total Cost" stroke="var(--chart-4)" strokeWidth={2.5} dot={false} />
-          <ReferenceDot x={units} y={totalRev} r={5} fill="var(--chart-1)" />
+          <Line type="monotone" dataKey="revenue" name="Monthly Revenue (₹k)" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="cost" name="Total Cost (₹k)" stroke="var(--chart-4)" strokeWidth={2.5} dot={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -510,11 +520,17 @@ export function MarginsVsRoiLab({ config }: { config: Record<string, unknown> })
           <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
           <YAxis unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} />
           <Tooltip contentStyle={{ background: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', borderRadius: 10 }} />
-          <Bar dataKey="roi" name="Estimated ROI %" radius={[6, 6, 0, 0]}>
+          <Bar dataKey="roi" name="Estimated ROCE %" radius={[6, 6, 0, 0]}>
             {chartData.map((d) => <Cell key={d.name} fill={d.fill} />)}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+
+      {typeof config.bankNote === 'string' && (
+        <p className="lv-sub-note" style={{ marginTop: 4 }}>
+          <strong>Important note for lenders:</strong> {config.bankNote}
+        </p>
+      )}
     </div>
   );
 }
