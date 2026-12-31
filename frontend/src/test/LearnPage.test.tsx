@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SearchOverlay } from '../components/layout/SearchOverlay';
+import { ConceptFlowDiagram } from '../components/learn/ConceptFlowDiagram';
+import { getLessonGuide } from '../components/learn/lessonGuides';
 import { LearnPage } from '../pages/LearnPage';
 import { clearApiCache } from '../services/apiClient';
 
@@ -167,7 +169,7 @@ describe('LearnPage (API-driven visual documentary)', () => {
     expect(screen.getByText('Database')).toBeInTheDocument();
 
     // Interactive online grocery monthly calculation (₹30L − ₹24L − ₹4L = ₹2L, 6.67%)
-    expect(screen.getByText('₹2 lakh')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Guided interactive visual' })).getByText('₹2 lakh')).toBeInTheDocument();
     expect(screen.getByText('6.67%')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Keep the Profit/i }));
     expect(screen.getByText(/₹2 lakh stays as operating profit/i)).toBeInTheDocument();
@@ -283,7 +285,8 @@ describe('LearnPage (API-driven visual documentary)', () => {
     ['lab', 'revenue-expenses-profit', 'revenue-waterfall'],
     ['compare', 'assets-liabilities-equity', 'balance-builder'],
     ['market', 'demand-supply-pricing', 'demand-supply-lab'],
-  ])('renders all standardized sections for the %s lesson', async (layout_variant, slug, visual_key) => {
+  ])('shows the interactive visual immediately after the title and takeaway in the %s lesson', async (layout_variant, slug, visual_key) => {
+    const user = userEvent.setup();
     const mod = MOCK_TRACK.modules[0];
     const topic = {
       ...mod.topics[0], layout_variant, slug, visual_key,
@@ -292,15 +295,76 @@ describe('LearnPage (API-driven visual documentary)', () => {
     const track = { ...MOCK_TRACK, total_topics: 1, modules: [{ ...mod, topics: [topic] }] };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => track }));
     renderLearning(`/learn/business-fundamentals/${slug}`);
-    expect(await screen.findByRole('heading', { name: 'Learning Objective' })).toBeVisible();
-    expect(within(screen.getByRole('region', { name: 'Concept definition' })).getByText(topic.what_is_it)).toBeVisible();
-    expect(within(screen.getByRole('region', { name: 'Why it matters' })).getByText(topic.why_it_matters)).toBeVisible();
-    expect(within(screen.getByRole('region', { name: 'How it works' })).getByText(topic.how_it_works[0])).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Guided interactive visual' })).toBeVisible();
+    const heading = await screen.findByRole('heading', { name: topic.title, level: 1 });
+    const header = heading.closest('header');
+    expect(header).toHaveTextContent(getLessonGuide(slug)!.takeaway);
+    expect(header).not.toHaveTextContent(topic.summary);
+    const lab = screen.getByRole('region', { name: 'Guided interactive visual' });
+    expect(header?.nextElementSibling).toBe(lab);
+    expect(lab.nextElementSibling).toContainElement(screen.getByRole('img', { name: 'Concept flow diagram' }));
+    expect(screen.getByRole('region', { name: 'Concept definition' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Why it matters' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'How it works' })).toBeVisible();
     const example = screen.getByRole('region', { name: 'Worked example' });
     expect(within(example).getByText(/Illustrative · Monthly/)).toBeVisible();
+    expect(within(example).getByText(topic.example_payload.body)).not.toBeVisible();
+    expect(within(example).getByText('Illustrative methodology')).not.toBeVisible();
+    await user.click(within(example).getByText('Show full example & source'));
+    expect(within(example).getByText(topic.example_payload.body)).toBeVisible();
     expect(within(example).getByRole('link', { name: 'Illustrative methodology' })).toHaveAttribute('href', '/methodology');
+    expect(screen.getByText(topic.what_is_it)).not.toBeVisible();
+    await user.click(screen.getByText('Read full notes'));
+    expect(screen.getByText(topic.what_is_it)).toBeVisible();
+    expect(screen.getByText(topic.why_it_matters)).toBeVisible();
+    expect(screen.getByText(topic.how_it_works[0])).toBeVisible();
     expect(within(screen.getByRole('region', { name: 'Knowledge check' })).getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('shows only the selected step note and starts the next lesson at its first step', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => MOCK_TRACK }));
+    renderLearning('/learn/business-fundamentals/how-a-business-makes-money');
+    const flow = within(await screen.findByRole('region', { name: 'How it works' }));
+    expect(flow.getByRole('button', { name: 'Buy stock' })).toHaveAttribute('aria-pressed', 'true');
+    expect(flow.getByRole('status')).toHaveTextContent('Unsold groceries stay in inventory.');
+    expect(flow.queryByText('Record revenue when the groceries arrive.')).not.toBeInTheDocument();
+    await user.click(flow.getByRole('button', { name: 'Deliver' }));
+    expect(flow.getByRole('button', { name: 'Deliver' })).toHaveAttribute('aria-pressed', 'true');
+    expect(flow.getByRole('status')).toHaveTextContent('Record revenue when the groceries arrive.');
+    expect(flow.queryByText('Unsold groceries stay in inventory.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Next topic/i }));
+    const nextFlow = within(await screen.findByRole('region', { name: 'How it works' }));
+    expect(nextFlow.getByRole('button', { name: 'Ship goods' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps reading usable when a lesson has no visual guide, written steps, or worked example', async () => {
+    const mod = MOCK_TRACK.modules[0];
+    const topic = { ...mod.topics[0], slug: 'new-lesson', visual_key: 'unavailable', example_payload: {}, how_it_works: [] };
+    const track = { ...MOCK_TRACK, total_topics: 1, modules: [{ ...mod, topics: [topic] }] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => track }));
+    renderLearning('/learn/business-fundamentals/new-lesson');
+    expect(await screen.findByText(/interactive visual for this lesson is unavailable/i)).toBeVisible();
+    expect(screen.queryByRole('img', { name: 'Concept flow diagram' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'How it works' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Worked example' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    'how-a-business-makes-money', 'suppliers-and-customers', 'business-models-revenue',
+    'revenue-expenses-profit', 'fixed-vs-variable-costs', 'gross-margin-ebitda',
+    'assets-liabilities-equity', 'working-capital', 'demand-supply-pricing',
+    'demand-supply-barriers', 'imports-exports-supply-chains', 'capex-vs-opex',
+    'margins-profitability-roi',
+  ])('renders a described, directional concept diagram for %s', (slug) => {
+    const guide = getLessonGuide(slug);
+    expect(guide).toBeDefined();
+    render(<ConceptFlowDiagram diagram={guide!.diagram} />);
+    const diagram = screen.getByRole('img', { name: 'Concept flow diagram' });
+    expect(diagram).toHaveAccessibleDescription(guide!.diagram.description);
+    for (const layout of ['.is-wide', '.is-compact']) {
+      expect(diagram.querySelectorAll(`${layout} rect`)).toHaveLength(guide!.diagram.nodes.length);
+      expect(diagram.querySelectorAll(`${layout} line[marker-end]`).length).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('explains wrong and correct answers immediately and resets the checkpoint on navigation', async () => {

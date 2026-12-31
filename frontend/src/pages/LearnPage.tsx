@@ -16,12 +16,13 @@ import {
   RefreshCw,
   Search,
   Sparkles,
-  TrendingUp,
   X,
 } from 'lucide-react';
+import { ConceptFlowDiagram } from '../components/learn/ConceptFlowDiagram';
 import { FundamentalsVisualRouter } from '../components/learn/FundamentalsVisualRouter';
 import { LearningCourseArtwork } from '../components/learn/LearningCourseArtwork';
 import { getLessonCheck } from '../components/learn/lessonChecks';
+import { getLessonGuide, type LessonGuide } from '../components/learn/lessonGuides';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { LearningCheckpoints } from '../components/visuals/LearningCheckpoints';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -38,7 +39,7 @@ import {
 } from '../services/learningApi';
 import '../styles/learn.css';
 
-function LessonHeader({ mod, topic }: { mod: LearningModuleDto; topic: LearningTopicDto }) {
+function LessonHeader({ mod, topic, takeaway }: { mod: LearningModuleDto; topic: LearningTopicDto; takeaway: string }) {
   return (
     <header className="lk-lesson-head">
       <div className="lk-lesson-meta">
@@ -50,12 +51,12 @@ function LessonHeader({ mod, topic }: { mod: LearningModuleDto; topic: LearningT
         </span>
       </div>
       <h1 className="lk-lesson-title">{topic.title}</h1>
-      <p className="lk-lesson-summary">{topic.summary}</p>
+      <p className="lk-lesson-summary">{takeaway}</p>
     </header>
   );
 }
 
-function LessonExample({ topic }: { topic: LearningTopicDto }) {
+function LessonExample({ topic, stats }: { topic: LearningTopicDto; stats?: LessonGuide['stats'] }) {
   const ex = topic.example_payload;
   if (!ex?.body) return null;
   const clsLabel =
@@ -67,8 +68,8 @@ function LessonExample({ topic }: { topic: LearningTopicDto }) {
 
   return (
     <section className="lk-example-card" aria-label="Worked example">
-      <div className="lk-example-head" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <div className="lk-example-head">
+        <span className="lk-example-label">
           <span className="lk-example-icon" aria-hidden="true">
             <Lightbulb size={16} />
           </span>
@@ -79,35 +80,44 @@ function LessonExample({ topic }: { topic: LearningTopicDto }) {
           {ex.reporting_period ? ` · ${ex.reporting_period}` : ''}
         </span>
       </div>
-      <h3>{ex.title}</h3>
-      <p>{ex.body}</p>
-      {ex.assumptions && (
-        <p className="lv-assump-note">
-          <strong>Assumptions &amp; Methodology:</strong> {ex.assumptions}
-          {ex.currency ? ` (${ex.currency})` : ''}
-        </p>
-      )}
-      {topic.sources.length > 0 && (
-        <div className="lv-source-row">
-          <span>Sources:</span>
-          {topic.sources.map((sr) => (
-            <a
-              key={sr.label}
-              href={sr.url}
-              target={sr.url.startsWith('http') ? '_blank' : undefined}
-              rel={sr.url.startsWith('http') ? 'noreferrer' : undefined}
-              className="lv-source-link"
-            >
-              {sr.label}
-            </a>
+      {stats && (
+        <dl className="lk-example-stats">
+          {stats.map(([value, label]) => (
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
+        </dl>
+      )}
+      <details className="lk-reading-details">
+        <summary>Show full example &amp; source</summary>
+        <div className="lk-detail-content">
+          <h3>{ex.title}</h3>
+          <p>{ex.body}</p>
+          {ex.assumptions && (
+            <p className="lv-assump-note">
+              <strong>Assumptions &amp; Methodology:</strong> {ex.assumptions}
+              {ex.currency ? ` (${ex.currency})` : ''}
+            </p>
+          )}
+          {topic.sources.length > 0 && (
+            <div className="lv-source-row">
+              <span>Sources:</span>
+              {topic.sources.map(({ label, url }) => {
+                const external = /^https?:\/\//i.test(url);
+                if (!external && !/^\/(?![/\\])/.test(url)) return null;
+                return (
+                  <a key={label} href={url} target={external ? '_blank' : undefined}
+                    rel={external ? 'noreferrer' : undefined} className="lv-source-link">{label}</a>
+                );
+              })}
+            </div>
+          )}
+          {ex.link && /^\/(?![/\\])/.test(ex.link.to) && (
+            <Link to={ex.link.to} className="lk-inline-link">
+              {ex.link.label} <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          )}
         </div>
-      )}
-      {ex.link && (
-        <Link to={ex.link.to} className="lk-inline-link">
-          {ex.link.label} <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      )}
+      </details>
     </section>
   );
 }
@@ -131,51 +141,76 @@ function KeyTermsStrip({ topic }: { topic: LearningTopicDto }) {
   );
 }
 
+function LessonStepFlow({ steps }: { steps: LessonGuide['steps'] }) {
+  const [active, setActive] = useState(0);
+  if (!steps.length) return null;
+
+  return (
+    <section className="lk-info-card" aria-label="How it works">
+      <h2 className="lk-card-eyebrow">How It Works</h2>
+      <ol className="lk-step-flow">
+        {steps.map(([label], index) => (
+          <li key={index}>
+            <button type="button" aria-pressed={active === index} onClick={() => setActive(index)}>
+              <span className="lk-step-dot" aria-hidden="true">{index + 1}</span>
+              {label}
+            </button>
+            {index < steps.length - 1 && <ArrowRight className="lk-step-arrow" size={14} aria-hidden="true" />}
+          </li>
+        ))}
+      </ol>
+      <p className="lk-active-step" role="status">{steps[active][1]}</p>
+    </section>
+  );
+}
+
 function LessonBody({ mod, topic }: { mod: LearningModuleDto; topic: LearningTopicDto }) {
-  const guide = getLessonCheck(topic.slug);
+  const guide = getLessonGuide(topic.slug);
+  const check = getLessonCheck(topic.slug);
 
   return (
     <>
-      <LessonHeader mod={mod} topic={topic} />
-      <section className="lk-info-card is-highlight" aria-label="Learning objective">
-        <h2 className="lk-card-eyebrow"><Sparkles size={13} aria-hidden="true" /> Learning Objective</h2>
-        <p>{guide?.objective ?? topic.summary}</p>
-      </section>
-      <div className="lk-duo-grid">
-        <section className="lk-info-card" aria-label="Concept definition">
-          <h2 className="lk-card-eyebrow">What It Is</h2>
-          <p>{topic.what_is_it}</p>
-        </section>
-        <section className="lk-info-card" aria-label="Why it matters">
-          <h2 className="lk-card-eyebrow">Why It Matters</h2>
-          <p>{topic.why_it_matters}</p>
-        </section>
-      </div>
-      <section className="lk-info-card" aria-label="How it works">
-        <h2 className="lk-card-eyebrow">How It Works · Step by Step</h2>
-        <ol className="lk-step-bullets">
-          {topic.how_it_works.map((step, index) => (
-            <li key={step}><span className="lk-step-dot" aria-hidden="true">{index + 1}</span><span>{step}</span></li>
-          ))}
-        </ol>
-      </section>
+      <LessonHeader mod={mod} topic={topic} takeaway={guide?.takeaway ?? check?.objective ?? topic.summary} />
       <section aria-label="Guided interactive visual" className="lk-lesson-visual">
         <FundamentalsVisualRouter visualKey={topic.visual_key} config={topic.visual_config} />
       </section>
-      <LessonExample topic={topic} />
-      {!!topic.business_impact.length && (
-        <section className="lk-info-card" aria-label="Business impact">
-          <h2 className="lk-card-eyebrow"><TrendingUp size={13} aria-hidden="true" /> Business Impact</h2>
-          <ul className="lk-clean-bullets">
-            {topic.business_impact.map((point) => <li key={point}>{point}</li>)}
-          </ul>
+      {guide && (
+        <section className="lk-info-card lk-diagram-card" aria-label="Concept at a glance">
+          <h2 className="lk-card-eyebrow">Concept at a Glance</h2>
+          <ConceptFlowDiagram diagram={guide.diagram} />
         </section>
       )}
-      <KeyTermsStrip topic={topic} />
-      {guide && (
-        <section className="lk-info-card" aria-label="Knowledge check">
-          <h2 className="lk-card-eyebrow">Knowledge Check</h2>
-          <LearningCheckpoints items={[guide.checkpoint]} />
+      <div className="lk-duo-grid">
+        <section className="lk-info-card is-highlight lk-tldr-card" aria-label="Concept definition">
+          <h2 className="lk-card-eyebrow"><Sparkles size={13} aria-hidden="true" /> What It Is</h2>
+          <p>{guide?.concept ?? topic.what_is_it}</p>
+        </section>
+        <section className="lk-info-card lk-tldr-card" aria-label="Why it matters">
+          <h2 className="lk-card-eyebrow"><Lightbulb size={13} aria-hidden="true" /> Why It Matters</h2>
+          <p>{guide?.relevance ?? topic.why_it_matters}</p>
+        </section>
+      </div>
+      <LessonStepFlow steps={guide?.steps ?? topic.how_it_works.map((step, index) => [`Step ${index + 1}`, step])} />
+      <LessonExample topic={topic} stats={guide?.stats} />
+      <details className="lk-reading-details lk-full-notes">
+        <summary>Read full notes</summary>
+        <div className="lk-detail-content">
+          {check && <p><strong>Learning objective:</strong> {check.objective}</p>}
+          <p><strong>What it is:</strong> {topic.what_is_it}</p>
+          <p><strong>Why it matters:</strong> {topic.why_it_matters}</p>
+          {!!topic.how_it_works.length && <ol>{topic.how_it_works.map((step) => <li key={step}>{step}</li>)}</ol>}
+          {!!topic.business_impact.length && (
+            <ul className="lk-clean-bullets">
+              {topic.business_impact.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+          )}
+          <KeyTermsStrip topic={topic} />
+        </div>
+      </details>
+      {check && (
+        <section className="lk-info-card lk-quick-check" aria-label="Knowledge check">
+          <h2 className="lk-card-eyebrow">Quick Check</h2>
+          <LearningCheckpoints items={[check.checkpoint]} />
         </section>
       )}
     </>
