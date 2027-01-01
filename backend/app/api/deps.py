@@ -5,11 +5,11 @@ from functools import lru_cache
 
 from fastapi import Depends
 
-from app.companies.repository import InMemoryCompanyRepository
+from app.companies.repository import InMemoryCompanyRepository, SQLAlchemyCompanyRepository
 from app.companies.service import CompanyService
 from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory
-from app.glossary.repository import InMemoryGlossaryRepository
+from app.glossary.repository import InMemoryGlossaryRepository, SQLAlchemyGlossaryRepository
 from app.glossary.service import GlossaryService
 from app.sectors.repository import InMemorySectorRepository, SQLAlchemySectorRepository
 from app.sectors.service import SectorService
@@ -44,9 +44,29 @@ def get_sector_service(
         yield SectorService(_memory_sector_repository())
 
 
-def get_glossary_service() -> GlossaryService:
-    return GlossaryService(_memory_glossary_repository())
+def get_glossary_service(
+    settings: Settings = Depends(get_settings),
+) -> Generator[GlossaryService, None, None]:
+    """Yield a GlossaryService bound to the active storage backend."""
+    if settings.storage_backend == "database":
+        session = get_session_factory()()
+        try:
+            yield GlossaryService(SQLAlchemyGlossaryRepository(session))
+        finally:
+            session.close()
+    else:
+        yield GlossaryService(_memory_glossary_repository())
 
 
-def get_company_service() -> CompanyService:
-    return CompanyService(_memory_company_repository())
+def get_company_service(
+    settings: Settings = Depends(get_settings),
+) -> Generator[CompanyService, None, None]:
+    """Yield a CompanyService bound to the active storage backend."""
+    if settings.storage_backend == "database":
+        session = get_session_factory()()
+        try:
+            yield CompanyService(SQLAlchemyCompanyRepository(session))
+        finally:
+            session.close()
+    else:
+        yield CompanyService(_memory_company_repository())

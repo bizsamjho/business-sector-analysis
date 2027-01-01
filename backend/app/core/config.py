@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -62,6 +62,21 @@ class Settings(BaseSettings):
                 origins = [origin.strip() for origin in stripped.split(",") if origin.strip()]
             return origins
         return [str(origin).strip() for origin in value if str(origin).strip()]
+
+    @model_validator(mode="after")
+    def validate_production_safety(self) -> "Settings":
+        """Fail loudly if production runs without a database or with default dev credentials."""
+        if self.environment == "production":
+            if self.storage_backend != "database":
+                raise ValueError(
+                    "PRODUCTION CONFIG ERROR: STORAGE_BACKEND must be 'database' in production."
+                )
+            if "bizsamjho:bizsamjho@localhost" in self.database_url:
+                raise ValueError(
+                    "PRODUCTION CONFIG ERROR: Default development DATABASE_URL credentials "
+                    "are forbidden in production."
+                )
+        return self
 
 
 @lru_cache(maxsize=1)

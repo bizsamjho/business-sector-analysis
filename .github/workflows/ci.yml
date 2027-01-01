@@ -21,8 +21,52 @@ jobs:
         run: uv run ruff check .
       - name: Ruff format check
         run: uv run ruff format --check .
-      - name: Pytest
+      - name: Pytest (unit + SQLite integration + data quality)
         run: uv run pytest
+
+  postgres-sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bizsamjho_test
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg://ci_user:ci_password@localhost:5432/bizsamjho_test
+      STORAGE_BACKEND: database
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Python dependencies
+        run: uv sync
+      - name: Bootstrap base ORM tables & sync all seeds against PostgreSQL 16
+        run: |
+          uv run python -c "
+          from app.db.base import Base
+          from app.db.session import get_engine, get_session_factory
+          from app.db.sync import sync_all_seeds
+          Base.metadata.create_all(get_engine())
+          with get_session_factory()() as db:
+              print('Synced:', sync_all_seeds(db))
+          "
+      - name: Validate idempotent forward SQL scripts (001..005) on PostgreSQL 16
+        run: |
+          for f in sql/001_extend_sector_content.sql sql/002_seed_banking_content.sql sql/003_add_sector_segments.sql sql/004_add_learning_tables.sql sql/005_add_companies_table.sql; do
+            echo "Running $f"
+            PGPASSWORD=ci_password psql -h localhost -U ci_user -d bizsamjho_test -v ON_ERROR_STOP=1 -f "$f"
+          done
 
   frontend:
     runs-on: ubuntu-latest

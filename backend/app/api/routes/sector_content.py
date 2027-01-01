@@ -2,12 +2,13 @@
 
 import time
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_settings
 from app.db.models import (
     SectorEntityProfileRecord,
     SectorMetricRecord,
@@ -96,8 +97,9 @@ class SectorContentResponse(BaseModel):
 def read_sector_content(
     slug: str,
     db: Session = Depends(get_db_session),
+    settings: Settings = Depends(get_settings),
 ) -> SectorContentResponse:
-    """Return normalized DB content with 10-minute TTL cache and fast fallback."""
+    """Return normalized DB content with 10-minute TTL cache and strict production rules."""
     now = time.monotonic()
     hit = _content_cache.get(slug)
     if hit is not None and (now - hit[0]) < CACHE_TTL_SECONDS:
@@ -127,9 +129,14 @@ def read_sector_content(
             .where(SectorEntityProfileRecord.sector_slug == slug)
             .order_by(SectorEntityProfileRecord.category, SectorEntityProfileRecord.name)
         ).all()
-    except SQLAlchemyError:
+    except SQLAlchemyError as exc:
         db.rollback()
         db_available = False
+        if settings.environment == "production" and settings.storage_backend == "database":
+            raise HTTPException(
+                status_code=503,
+                detail="Sector content database is currently unavailable.",
+            ) from exc
         metrics_rows = []
         segment_rows = []
         timeline_rows = []
@@ -193,7 +200,9 @@ def read_sector_content(
                 for e in entity_rows
             ],
         )
-        _content_cache[slug] = (now, response)
+        # Never cache fallback responses returned because of a transient DB error
+        if db_available:
+            _content_cache[slug] = (now, response)
         return response
 
     # Fast backend-owned fallback if DB tables aren't yet created or reachable in dev
@@ -208,7 +217,9 @@ def read_sector_content(
             timeline_events=[SectorTimelineOut(**t) for t in snap["timeline_events"]],
             entity_profiles=[SectorEntityOut(**e) for e in snap["entity_profiles"]],
         )
-        _content_cache[slug] = (now, response)
+        # Never cache fallback responses returned because of a transient DB error
+        if db_available:
+            _content_cache[slug] = (now, response)
         return response
 
     return SectorContentResponse(sector_slug=slug, source_mode="empty", cached=False)

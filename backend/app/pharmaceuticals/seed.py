@@ -857,7 +857,11 @@ def seed_pharmaceuticals_if_empty(db: Session) -> None:
             "Scientists test thousands of molecules to find one promising candidate — most never leave the lab.",
             "Industry / Ref",
             1,
-            {"risk": "Very High", "who": "Global innovators & CROs (Syngene)", "duration": "2–4 yrs"},
+            {
+                "risk": "Very High",
+                "who": "Global innovators & CROs (Syngene)",
+                "duration": "2–4 yrs",
+            },
         ),
         (
             "rd_stage",
@@ -897,7 +901,11 @@ def seed_pharmaceuticals_if_empty(db: Session) -> None:
             "Once approved, a patented innovator enjoys temporary exclusivity to recover huge R&D spend.",
             "Company Filings",
             5,
-            {"risk": "Commercial", "who": "Specialty sales teams & innovators", "duration": "Patent window"},
+            {
+                "risk": "Commercial",
+                "who": "Specialty sales teams & innovators",
+                "duration": "Patent window",
+            },
         ),
         (
             "rd_stage",
@@ -907,7 +915,11 @@ def seed_pharmaceuticals_if_empty(db: Session) -> None:
             "When exclusivity ends, Indian generics supply affordable volume — while CDMO/CRAMS partners manufacture for global giants all along.",
             "Pharmexcil / Filings",
             6,
-            {"risk": "Price Erosion", "who": "Generics & CDMOs (Divi’s, Laurus)", "duration": "Long tail"},
+            {
+                "risk": "Price Erosion",
+                "who": "Generics & CDMOs (Divi’s, Laurus)",
+                "duration": "Long tail",
+            },
         ),
     ]
     for stype, key, title, sub, summary, src, order, payload in segments:

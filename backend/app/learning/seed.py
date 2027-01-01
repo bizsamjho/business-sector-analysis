@@ -52,25 +52,67 @@ MODULES_DATA: list[dict[str, object]] = [
                     "link": {"label": "Explore Real Retail & Consumer Sectors", "to": "/sectors"},
                 },
                 "key_terms": [
-                    {"term": "Cost of Goods Sold", "definition": "What the business paid for the groceries that were actually sold this month."},
-                    {"term": "Operating Costs", "definition": "Everyday bills to run the business — salaries, warehouse rent, power, and deliveries."},
-                    {"term": "EBITDA Margin", "definition": "Earnings before interest, tax, depreciation, and amortization divided by sales. Here, ₹2 lakh ÷ ₹30 lakh = 6.67%."},
+                    {
+                        "term": "Cost of Goods Sold",
+                        "definition": "What the business paid for the groceries that were actually sold this month.",
+                    },
+                    {
+                        "term": "Operating Costs",
+                        "definition": "Everyday bills to run the business — salaries, warehouse rent, power, and deliveries.",
+                    },
+                    {
+                        "term": "EBITDA Margin",
+                        "definition": "Earnings before interest, tax, depreciation, and amortization divided by sales. Here, ₹2 lakh ÷ ₹30 lakh = 6.67%.",
+                    },
                 ],
                 "visual_config": {
                     "defaultSalesLakh": 30,
                     "defaultGoodsCostLakh": 24,
                     "defaultOpexLakh": 4,
                     "steps": [
-                        {"id": "buy", "label": "Buy Products", "amount": "Stock In", "note": "The business buys vegetables, milk, and packaged food from suppliers. Any unsold stock stays available for future orders."},
-                        {"id": "store", "label": "Store & Prepare", "amount": "Warehouse", "note": "Groceries are stored on racks and packed into bags as soon as a customer order comes in."},
-                        {"id": "sell", "label": "Record the Sale", "amount": "₹30L sales", "note": "The grocer recognizes the sale on delivery. The order alone is not a sale."},
-                        {"id": "pay", "label": "Receive Payment", "amount": "Cash / UPI", "note": "Customers pay online or on delivery. Sometimes bank settlement arrives a day or two after the order."},
-                        {"id": "costs", "label": "Pay Business Costs", "amount": "−₹28L total", "note": "₹24 lakh pays for the groceries sold, plus ₹4 lakh pays staff, warehouse rent, delivery partners, and upkeep."},
-                        {"id": "profit", "label": "Calculate Profit", "amount": "₹2L (6.67%)", "note": "₹2 lakh remains before depreciation, interest, and tax. Profit does not tell you when cash arrives."},
+                        {
+                            "id": "buy",
+                            "label": "Buy Products",
+                            "amount": "Stock In",
+                            "note": "The business buys vegetables, milk, and packaged food from suppliers. Any unsold stock stays available for future orders.",
+                        },
+                        {
+                            "id": "store",
+                            "label": "Store & Prepare",
+                            "amount": "Warehouse",
+                            "note": "Groceries are stored on racks and packed into bags as soon as a customer order comes in.",
+                        },
+                        {
+                            "id": "sell",
+                            "label": "Record the Sale",
+                            "amount": "₹30L sales",
+                            "note": "The grocer recognizes the sale on delivery. The order alone is not a sale.",
+                        },
+                        {
+                            "id": "pay",
+                            "label": "Receive Payment",
+                            "amount": "Cash / UPI",
+                            "note": "Customers pay online or on delivery. Sometimes bank settlement arrives a day or two after the order.",
+                        },
+                        {
+                            "id": "costs",
+                            "label": "Pay Business Costs",
+                            "amount": "−₹28L total",
+                            "note": "₹24 lakh pays for the groceries sold, plus ₹4 lakh pays staff, warehouse rent, delivery partners, and upkeep.",
+                        },
+                        {
+                            "id": "profit",
+                            "label": "Calculate Profit",
+                            "amount": "₹2L (6.67%)",
+                            "note": "₹2 lakh remains before depreciation, interest, and tax. Profit does not tell you when cash arrives.",
+                        },
                     ],
                 },
                 "sources": [
-                    {"label": "Illustrative Online Grocery Simulation (Assumptions disclosed)", "url": "/methodology"},
+                    {
+                        "label": "Illustrative Online Grocery Simulation (Assumptions disclosed)",
+                        "url": "/methodology",
+                    },
                 ],
                 "sort_order": 1,
             },
@@ -102,23 +144,70 @@ MODULES_DATA: list[dict[str, object]] = [
                     "title": "What happens when the flour delivery is late?",
                     "body": "Trace a ₹100 packet from the mill to the shelf: the producer’s share is ₹24, the brand’s ₹32, the distributor’s ₹12, and the store’s ₹32. If the mill misses its delivery, the brand may have fewer packets to ship. The store must find a substitute or risk losing the sale.",
                     "assumptions": "The amounts add to ₹100 and represent illustrative allocations, not actual invoices or profit margins.",
-                    "link": {"label": "Explore How Pharma Uses Supply Chains", "to": "/sectors/pharmaceuticals"},
+                    "link": {
+                        "label": "Explore How Pharma Uses Supply Chains",
+                        "to": "/sectors/pharmaceuticals",
+                    },
                 },
                 "key_terms": [
-                    {"term": "Supplier (Upstream)", "definition": "Companies that provide raw materials, farm produce, or packaged goods before they reach the store."},
-                    {"term": "Distributor", "definition": "Partners who store large quantities and deliver them to local shops and warehouses."},
-                    {"term": "Retailer (Downstream)", "definition": "The physical store or app where everyday customers actually buy the product."},
+                    {
+                        "term": "Supplier (Upstream)",
+                        "definition": "Companies that provide raw materials, farm produce, or packaged goods before they reach the store.",
+                    },
+                    {
+                        "term": "Distributor",
+                        "definition": "Partners who store large quantities and deliver them to local shops and warehouses.",
+                    },
+                    {
+                        "term": "Retailer (Downstream)",
+                        "definition": "The physical store or app where everyday customers actually buy the product.",
+                    },
                 ],
                 "visual_config": {
                     "nodes": [
-                        {"id": "supplier", "title": "Farmers & Mills", "sub": "Raw Produce & Grain", "share": "₹24", "role": "Grow vegetables, milk, wheat, and spices — affected by weather and harvest sizes."},
-                        {"id": "factory", "title": "Packaged Brands", "sub": "Processing & Packs", "share": "₹32", "role": "Turn raw ingredients into trusted packaged items you recognize on shelves."},
-                        {"id": "warehouse", "title": "Distributors & Hubs", "sub": "Warehouses & Trucks", "share": "₹12", "role": "Sort bulk shipments and move them quickly to local city warehouses."},
-                        {"id": "retail", "title": "Store or App", "sub": "DMart / Blinkit", "share": "₹32", "role": "Pack orders, run checkout, and deliver groceries right to customers."},
-                        {"id": "customer", "title": "Customers", "sub": "Households", "share": "Pays ₹100", "role": "Your ₹100 payment pays every business in this chain."},
+                        {
+                            "id": "supplier",
+                            "title": "Farmers & Mills",
+                            "sub": "Raw Produce & Grain",
+                            "share": "₹24",
+                            "role": "Grow vegetables, milk, wheat, and spices — affected by weather and harvest sizes.",
+                        },
+                        {
+                            "id": "factory",
+                            "title": "Packaged Brands",
+                            "sub": "Processing & Packs",
+                            "share": "₹32",
+                            "role": "Turn raw ingredients into trusted packaged items you recognize on shelves.",
+                        },
+                        {
+                            "id": "warehouse",
+                            "title": "Distributors & Hubs",
+                            "sub": "Warehouses & Trucks",
+                            "share": "₹12",
+                            "role": "Sort bulk shipments and move them quickly to local city warehouses.",
+                        },
+                        {
+                            "id": "retail",
+                            "title": "Store or App",
+                            "sub": "DMart / Blinkit",
+                            "share": "₹32",
+                            "role": "Pack orders, run checkout, and deliver groceries right to customers.",
+                        },
+                        {
+                            "id": "customer",
+                            "title": "Customers",
+                            "sub": "Households",
+                            "share": "Pays ₹100",
+                            "role": "Your ₹100 payment pays every business in this chain.",
+                        },
                     ]
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 2,
             },
             {
@@ -150,24 +239,89 @@ MODULES_DATA: list[dict[str, object]] = [
                     "title": "Who gets the ₹100 when a customer places an order?",
                     "body": "A retailer selling its own ₹100 basket could recognize ₹100 of sales, then deduct product costs. If a platform acts only as an agent and earns a ₹10 fee on that same ₹100 order, it recognizes ₹10 of revenue. Compare who pays, what they buy, and how the business earns revenue across six models.",
                     "assumptions": "The order value and fees are hypothetical, not claims about the named companies’ accounting. Cash-predictability scores are fictional teaching inputs, not probabilities or measured company results.",
-                    "link": {"label": "Explore Banking & Finance", "to": "/sectors/banking-finance"},
+                    "link": {
+                        "label": "Explore Banking & Finance",
+                        "to": "/sectors/banking-finance",
+                    },
                 },
                 "key_terms": [
-                    {"term": "Repeat Sales", "definition": "Customers buying the same type of product week after week (like groceries or medicines)."},
-                    {"term": "Contract Revenue", "definition": "Money promised under multi-year agreements, common in IT services and manufacturing."},
-                    {"term": "Interest Spread", "definition": "The extra interest a bank charges borrowers compared to what it pays depositors."},
+                    {
+                        "term": "Repeat Sales",
+                        "definition": "Customers buying the same type of product week after week (like groceries or medicines).",
+                    },
+                    {
+                        "term": "Contract Revenue",
+                        "definition": "Money promised under multi-year agreements, common in IT services and manufacturing.",
+                    },
+                    {
+                        "term": "Interest Spread",
+                        "definition": "The extra interest a bank charges borrowers compared to what it pays depositors.",
+                    },
                 ],
                 "visual_config": {
                     "models": [
-                        {"id": "retail", "name": "Value Supermarket", "whoPays": "Everyday households", "whatSold": "Daily groceries & home goods", "howEarned": "Earns sales on the groceries it sells", "example": "DMart", "stability": 88},
-                        {"id": "qcom", "name": "Quick-Commerce App", "whoPays": "Busy urban shoppers", "whatSold": "10-min grocery delivery", "howEarned": "Can earn delivery fees, platform fees, or a retail margin depending on the arrangement", "example": "Blinkit / Eternal", "stability": 76},
-                        {"id": "auto", "name": "Product Sales (One-Time)", "whoPays": "Car buyers", "whatSold": "Passenger cars & SUVs", "howEarned": "Earns revenue when vehicles are sold to customers or dealers", "example": "Maruti Suzuki", "stability": 62},
-                        {"id": "it", "name": "Multi-Year Contracts", "whoPays": "Global enterprises", "whatSold": "IT, cloud & support services", "howEarned": "Earns fees for delivering contracted services", "example": "TCS", "stability": 89},
-                        {"id": "pharma", "name": "Branded & Specialty Drugs", "whoPays": "Patients & insurers", "whatSold": "Prescribed medicines", "howEarned": "Earns sales on medicines sold through distribution channels", "example": "Sun Pharma", "stability": 83},
-                        {"id": "bank", "name": "Banking Interest Spread", "whoPays": "Loan borrowers", "whatSold": "Home, car & business loans", "howEarned": "Earns interest on loans and other assets and pays interest on funding", "example": "HDFC Bank", "stability": 79},
+                        {
+                            "id": "retail",
+                            "name": "Value Supermarket",
+                            "whoPays": "Everyday households",
+                            "whatSold": "Daily groceries & home goods",
+                            "howEarned": "Earns sales on the groceries it sells",
+                            "example": "DMart",
+                            "stability": 88,
+                        },
+                        {
+                            "id": "qcom",
+                            "name": "Quick-Commerce App",
+                            "whoPays": "Busy urban shoppers",
+                            "whatSold": "10-min grocery delivery",
+                            "howEarned": "Can earn delivery fees, platform fees, or a retail margin depending on the arrangement",
+                            "example": "Blinkit / Eternal",
+                            "stability": 76,
+                        },
+                        {
+                            "id": "auto",
+                            "name": "Product Sales (One-Time)",
+                            "whoPays": "Car buyers",
+                            "whatSold": "Passenger cars & SUVs",
+                            "howEarned": "Earns revenue when vehicles are sold to customers or dealers",
+                            "example": "Maruti Suzuki",
+                            "stability": 62,
+                        },
+                        {
+                            "id": "it",
+                            "name": "Multi-Year Contracts",
+                            "whoPays": "Global enterprises",
+                            "whatSold": "IT, cloud & support services",
+                            "howEarned": "Earns fees for delivering contracted services",
+                            "example": "TCS",
+                            "stability": 89,
+                        },
+                        {
+                            "id": "pharma",
+                            "name": "Branded & Specialty Drugs",
+                            "whoPays": "Patients & insurers",
+                            "whatSold": "Prescribed medicines",
+                            "howEarned": "Earns sales on medicines sold through distribution channels",
+                            "example": "Sun Pharma",
+                            "stability": 83,
+                        },
+                        {
+                            "id": "bank",
+                            "name": "Banking Interest Spread",
+                            "whoPays": "Loan borrowers",
+                            "whatSold": "Home, car & business loans",
+                            "howEarned": "Earns interest on loans and other assets and pays interest on funding",
+                            "example": "HDFC Bank",
+                            "stability": 79,
+                        },
                     ]
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 3,
             },
         ],
@@ -209,9 +363,18 @@ MODULES_DATA: list[dict[str, object]] = [
                     "assumptions": "Illustrative monthly model with configurable price, orders, product cost %, and fixed monthly expenses; depreciation ₹40k, interest ₹15k, and 25% tax shown separately when PBT > 0.",
                 },
                 "key_terms": [
-                    {"term": "Revenue (Sales)", "definition": "Total money earned from customers before any bills are deducted."},
-                    {"term": "Expenses (Costs)", "definition": "Everything the business spends to buy stock and keep running."},
-                    {"term": "Profit Margin", "definition": "Profit as a percentage of sales — how many rupees stay from every ₹100 sold."},
+                    {
+                        "term": "Revenue (Sales)",
+                        "definition": "Total money earned from customers before any bills are deducted.",
+                    },
+                    {
+                        "term": "Expenses (Costs)",
+                        "definition": "Everything the business spends to buy stock and keep running.",
+                    },
+                    {
+                        "term": "Profit Margin",
+                        "definition": "Profit as a percentage of sales — how many rupees stay from every ₹100 sold.",
+                    },
                 ],
                 "visual_config": {
                     "defaultPrice": 250,
@@ -256,9 +419,18 @@ MODULES_DATA: list[dict[str, object]] = [
                     "link": {"label": "Explore Automotive Sector", "to": "/sectors/automotive"},
                 },
                 "key_terms": [
-                    {"term": "Fixed Cost", "definition": "Monthly bills that do not change much with order count, such as rent and full-time salaries."},
-                    {"term": "Variable Cost", "definition": "Costs that go up with every single order, such as product stock, bags, and rider payouts."},
-                    {"term": "Break-Even Point", "definition": "The exact number of orders needed so sales cover all costs with zero loss."},
+                    {
+                        "term": "Fixed Cost",
+                        "definition": "Monthly bills that do not change much with order count, such as rent and full-time salaries.",
+                    },
+                    {
+                        "term": "Variable Cost",
+                        "definition": "Costs that go up with every single order, such as product stock, bags, and rider payouts.",
+                    },
+                    {
+                        "term": "Break-Even Point",
+                        "definition": "The exact number of orders needed so sales cover all costs with zero loss.",
+                    },
                 ],
                 "visual_config": {
                     "fixedMonthly": 400000,
@@ -266,7 +438,12 @@ MODULES_DATA: list[dict[str, object]] = [
                     "pricePerUnit": 500,
                     "defaultUnits": 6000,
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 5,
             },
             {
@@ -298,28 +475,115 @@ MODULES_DATA: list[dict[str, object]] = [
                     "title": "How ₹100 of sales becomes ₹16.50 of net profit",
                     "body": "Deduct ₹42 of product costs to get ₹58 gross profit, then ₹29 of expenses before depreciation and amortization to get ₹29 EBITDA. Subtract ₹5 of depreciation and amortization for ₹24 EBIT. Subtract ₹2 interest and ₹5.50 income tax for ₹16.50 net profit.",
                     "assumptions": "The ten steps illustrate one business, not grocery or pharma benchmarks. Compare like-for-like margins: EBITDA excludes depreciation and amortization, while EBIT includes them. Product mix, pricing, R&D, and other costs can all affect margins.",
-                    "link": {"label": "Compare Pharma Business Models", "to": "/sectors/pharmaceuticals/business-models"},
+                    "link": {
+                        "label": "Compare Pharma Business Models",
+                        "to": "/sectors/pharmaceuticals/business-models",
+                    },
                 },
                 "key_terms": [
-                    {"term": "Gross Profit", "definition": "Sales left after paying directly for the items sold."},
-                    {"term": "EBITDA", "definition": "Operating earnings before loan interest, taxes, and equipment wear."},
-                    {"term": "Net Profit", "definition": "Final profit left after every bill, loan cost, and tax is paid."},
+                    {
+                        "term": "Gross Profit",
+                        "definition": "Sales left after paying directly for the items sold.",
+                    },
+                    {
+                        "term": "EBITDA",
+                        "definition": "Operating earnings before loan interest, taxes, and equipment wear.",
+                    },
+                    {
+                        "term": "Net Profit",
+                        "definition": "Final profit left after every bill, loan cost, and tax is paid.",
+                    },
                 ],
                 "visual_config": {
                     "steps": [
-                        {"id": "rev", "label": "Revenue", "base": 0, "val": 100, "kind": "total", "explain": "Every ₹100 of sales recognized, whether or not cash is collected."},
-                        {"id": "cogs", "label": "Product Cost", "base": 58, "val": 42, "kind": "cost", "explain": "Direct cost of raw materials, ingredients, and packaging."},
-                        {"id": "gp", "label": "Gross Profit", "base": 0, "val": 58, "kind": "sub", "explain": "Money left after product cost to pay staff, rent, and profits."},
-                        {"id": "opex", "label": "Running Costs", "base": 29, "val": 29, "kind": "cost", "explain": "Salaries, R&D, marketing, offices, and delivery costs."},
-                        {"id": "ebitda", "label": "EBITDA", "base": 0, "val": 29, "kind": "sub", "explain": "Day-to-day operating profit before asset wear, interest, and tax."},
-                        {"id": "dep", "label": "Asset Wear", "base": 24, "val": 5, "kind": "cost", "explain": "Gradual wear on machines, computers, or vehicles (no cash leaves today)."},
-                        {"id": "ebit", "label": "EBIT", "base": 0, "val": 24, "kind": "sub", "explain": "Operating profit after counting equipment wear."},
-                        {"id": "int", "label": "Loan Interest", "base": 22, "val": 2, "kind": "cost", "explain": "Interest paid to banks or lenders for borrowed money."},
-                        {"id": "tax", "label": "Income Tax", "base": 16.5, "val": 5.5, "kind": "cost", "explain": "Government tax paid on profit before tax (illustrative 25%)."},
-                        {"id": "net", "label": "Net Profit", "base": 0, "val": 16.5, "kind": "total", "explain": "Reported earnings after expenses, interest, and tax, not available cash."},
+                        {
+                            "id": "rev",
+                            "label": "Revenue",
+                            "base": 0,
+                            "val": 100,
+                            "kind": "total",
+                            "explain": "Every ₹100 of sales recognized, whether or not cash is collected.",
+                        },
+                        {
+                            "id": "cogs",
+                            "label": "Product Cost",
+                            "base": 58,
+                            "val": 42,
+                            "kind": "cost",
+                            "explain": "Direct cost of raw materials, ingredients, and packaging.",
+                        },
+                        {
+                            "id": "gp",
+                            "label": "Gross Profit",
+                            "base": 0,
+                            "val": 58,
+                            "kind": "sub",
+                            "explain": "Money left after product cost to pay staff, rent, and profits.",
+                        },
+                        {
+                            "id": "opex",
+                            "label": "Running Costs",
+                            "base": 29,
+                            "val": 29,
+                            "kind": "cost",
+                            "explain": "Salaries, R&D, marketing, offices, and delivery costs.",
+                        },
+                        {
+                            "id": "ebitda",
+                            "label": "EBITDA",
+                            "base": 0,
+                            "val": 29,
+                            "kind": "sub",
+                            "explain": "Day-to-day operating profit before asset wear, interest, and tax.",
+                        },
+                        {
+                            "id": "dep",
+                            "label": "Asset Wear",
+                            "base": 24,
+                            "val": 5,
+                            "kind": "cost",
+                            "explain": "Gradual wear on machines, computers, or vehicles (no cash leaves today).",
+                        },
+                        {
+                            "id": "ebit",
+                            "label": "EBIT",
+                            "base": 0,
+                            "val": 24,
+                            "kind": "sub",
+                            "explain": "Operating profit after counting equipment wear.",
+                        },
+                        {
+                            "id": "int",
+                            "label": "Loan Interest",
+                            "base": 22,
+                            "val": 2,
+                            "kind": "cost",
+                            "explain": "Interest paid to banks or lenders for borrowed money.",
+                        },
+                        {
+                            "id": "tax",
+                            "label": "Income Tax",
+                            "base": 16.5,
+                            "val": 5.5,
+                            "kind": "cost",
+                            "explain": "Government tax paid on profit before tax (illustrative 25%).",
+                        },
+                        {
+                            "id": "net",
+                            "label": "Net Profit",
+                            "base": 0,
+                            "val": 16.5,
+                            "kind": "total",
+                            "explain": "Reported earnings after expenses, interest, and tax, not available cash.",
+                        },
                     ]
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 6,
             },
             {
@@ -350,42 +614,112 @@ MODULES_DATA: list[dict[str, object]] = [
                     "title": "Why a bank’s balance sheet looks different from a shop",
                     "body": "In the normalized bank model, loans account for ₹67 of every ₹100 of assets and deposits provide ₹69 of every ₹100 of funding. In the shop model, shelf stock accounts for ₹42 of every ₹100 of assets. Every preset has ₹100 of assets and ₹100 of liabilities plus equity.",
                     "assumptions": "These normalized ₹100 bars are simplified examples, not actual company balance sheets or industry averages.",
-                    "link": {"label": "Explore Banking & Finance", "to": "/sectors/banking-finance"},
+                    "link": {
+                        "label": "Explore Banking & Finance",
+                        "to": "/sectors/banking-finance",
+                    },
                 },
                 "key_terms": [
-                    {"term": "Assets", "definition": "What a business owns — cash, unsold groceries, buildings, machines, or loans given."},
-                    {"term": "Liabilities", "definition": "What a business owes — unpaid supplier bills, bank loans, or customer deposits."},
-                    {"term": "Equity", "definition": "What truly belongs to the owners if every debt were paid off."},
+                    {
+                        "term": "Assets",
+                        "definition": "What a business owns — cash, unsold groceries, buildings, machines, or loans given.",
+                    },
+                    {
+                        "term": "Liabilities",
+                        "definition": "What a business owes — unpaid supplier bills, bank loans, or customer deposits.",
+                    },
+                    {
+                        "term": "Equity",
+                        "definition": "What truly belongs to the owners if every debt were paid off.",
+                    },
                 ],
                 "visual_config": {
                     "presets": {
                         "bank": {
                             "label": "Bank (HDFC style)",
                             "summary": "Customer loans are the biggest asset; customer deposits fund most of it.",
-                            "assets": [{"label": "Cash & Govt Bonds", "val": 27, "color": "var(--chart-2)"}, {"label": "Loans Given", "val": 67, "color": "var(--chart-3)"}, {"label": "Branches & Tech", "val": 6, "color": "var(--chart-5)"}],
-                            "funding": [{"label": "Customer Deposits", "val": 69, "color": "var(--chart-4)"}, {"label": "Other Borrowings", "val": 18, "color": "var(--chart-3)"}, {"label": "Owners' Equity", "val": 13, "color": "var(--chart-1)"}],
+                            "assets": [
+                                {
+                                    "label": "Cash & Govt Bonds",
+                                    "val": 27,
+                                    "color": "var(--chart-2)",
+                                },
+                                {"label": "Loans Given", "val": 67, "color": "var(--chart-3)"},
+                                {"label": "Branches & Tech", "val": 6, "color": "var(--chart-5)"},
+                            ],
+                            "funding": [
+                                {
+                                    "label": "Customer Deposits",
+                                    "val": 69,
+                                    "color": "var(--chart-4)",
+                                },
+                                {"label": "Other Borrowings", "val": 18, "color": "var(--chart-3)"},
+                                {"label": "Owners' Equity", "val": 13, "color": "var(--chart-1)"},
+                            ],
                         },
                         "retailer": {
                             "label": "Grocery / DMart style",
                             "summary": "Stores and shelf stock are key assets; supplier credit helps pay for stock.",
-                            "assets": [{"label": "Cash", "val": 16, "color": "var(--chart-2)"}, {"label": "Shelf Stock", "val": 42, "color": "var(--chart-3)"}, {"label": "Stores & Racks", "val": 42, "color": "var(--chart-5)"}],
-                            "funding": [{"label": "Supplier Bills & Debt", "val": 54, "color": "var(--chart-4)"}, {"label": "Owners' Equity", "val": 46, "color": "var(--chart-1)"}],
+                            "assets": [
+                                {"label": "Cash", "val": 16, "color": "var(--chart-2)"},
+                                {"label": "Shelf Stock", "val": 42, "color": "var(--chart-3)"},
+                                {"label": "Stores & Racks", "val": 42, "color": "var(--chart-5)"},
+                            ],
+                            "funding": [
+                                {
+                                    "label": "Supplier Bills & Debt",
+                                    "val": 54,
+                                    "color": "var(--chart-4)",
+                                },
+                                {"label": "Owners' Equity", "val": 46, "color": "var(--chart-1)"},
+                            ],
                         },
                         "factory": {
                             "label": "Carmaker (Maruti style)",
                             "summary": "Large factories and equipment dominate, backed by strong owner equity.",
-                            "assets": [{"label": "Cash & Liquid", "val": 20, "color": "var(--chart-2)"}, {"label": "Stock & Bills", "val": 24, "color": "var(--chart-3)"}, {"label": "Plants & Machines", "val": 56, "color": "var(--chart-5)"}],
-                            "funding": [{"label": "Bills & Debt", "val": 36, "color": "var(--chart-4)"}, {"label": "Owners' Equity", "val": 64, "color": "var(--chart-1)"}],
+                            "assets": [
+                                {"label": "Cash & Liquid", "val": 20, "color": "var(--chart-2)"},
+                                {"label": "Stock & Bills", "val": 24, "color": "var(--chart-3)"},
+                                {
+                                    "label": "Plants & Machines",
+                                    "val": 56,
+                                    "color": "var(--chart-5)",
+                                },
+                            ],
+                            "funding": [
+                                {"label": "Bills & Debt", "val": 36, "color": "var(--chart-4)"},
+                                {"label": "Owners' Equity", "val": 64, "color": "var(--chart-1)"},
+                            ],
                         },
                         "software": {
                             "label": "IT Firm (TCS style)",
                             "summary": "Very few factories — mostly cash, client bills due, and strong equity.",
-                            "assets": [{"label": "Cash & Liquid", "val": 52, "color": "var(--chart-2)"}, {"label": "Unpaid Client Bills", "val": 26, "color": "var(--chart-3)"}, {"label": "Offices & Laptops", "val": 22, "color": "var(--chart-5)"}],
-                            "funding": [{"label": "Bills & Leases", "val": 28, "color": "var(--chart-4)"}, {"label": "Owners' Equity", "val": 72, "color": "var(--chart-1)"}],
+                            "assets": [
+                                {"label": "Cash & Liquid", "val": 52, "color": "var(--chart-2)"},
+                                {
+                                    "label": "Unpaid Client Bills",
+                                    "val": 26,
+                                    "color": "var(--chart-3)",
+                                },
+                                {
+                                    "label": "Offices & Laptops",
+                                    "val": 22,
+                                    "color": "var(--chart-5)",
+                                },
+                            ],
+                            "funding": [
+                                {"label": "Bills & Leases", "val": 28, "color": "var(--chart-4)"},
+                                {"label": "Owners' Equity", "val": 72, "color": "var(--chart-1)"},
+                            ],
                         },
                     }
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 7,
             },
             {
@@ -419,9 +753,18 @@ MODULES_DATA: list[dict[str, object]] = [
                     "assumptions": "Daily sales × cash-cycle days is only a rough teaching estimate. Use daily sales for receivables, daily cost of goods sold for inventory, and daily credit purchases for payables (often approximated by cost of goods sold). A negative cycle is a timing advantage, not negative cash locked.",
                 },
                 "key_terms": [
-                    {"term": "Cash Conversion Cycle", "definition": "Stock days + Customer wait days − Supplier credit days."},
-                    {"term": "Inventory (Stock)", "definition": "Products bought and waiting in the warehouse to be sold."},
-                    {"term": "Receivables", "definition": "Money customers owe for goods they already received."},
+                    {
+                        "term": "Cash Conversion Cycle",
+                        "definition": "Stock days + Customer wait days − Supplier credit days.",
+                    },
+                    {
+                        "term": "Inventory (Stock)",
+                        "definition": "Products bought and waiting in the warehouse to be sold.",
+                    },
+                    {
+                        "term": "Receivables",
+                        "definition": "Money customers owe for goods they already received.",
+                    },
                 ],
                 "visual_config": {
                     "monthlySales": 3000000,
@@ -429,7 +772,9 @@ MODULES_DATA: list[dict[str, object]] = [
                     "defaultRecDays": 2,
                     "defaultPayDays": 20,
                 },
-                "sources": [{"label": "Illustrative Working Capital Simulator", "url": "/methodology"}],
+                "sources": [
+                    {"label": "Illustrative Working Capital Simulator", "url": "/methodology"}
+                ],
                 "sort_order": 8,
             },
         ],
@@ -471,20 +816,64 @@ MODULES_DATA: list[dict[str, object]] = [
                     "link": {"label": "Explore Energy & Power", "to": "/sectors/energy-power"},
                 },
                 "key_terms": [
-                    {"term": "Market Price", "definition": "The price where what buyers want matches what sellers are willing to offer."},
-                    {"term": "Oversupply", "definition": "More product available than buyers need, leading to heavy discounts."},
-                    {"term": "Pricing Power", "definition": "Being able to keep prices steady or raise them without losing too many customers."},
+                    {
+                        "term": "Market Price",
+                        "definition": "The price where what buyers want matches what sellers are willing to offer.",
+                    },
+                    {
+                        "term": "Oversupply",
+                        "definition": "More product available than buyers need, leading to heavy discounts.",
+                    },
+                    {
+                        "term": "Pricing Power",
+                        "definition": "Being able to keep prices steady or raise them without losing too many customers.",
+                    },
                 ],
                 "visual_config": {
                     "scenarios": [
-                        {"id": "normal", "label": "Balanced Market", "demand": 0, "supply": 0, "story": "Buyers and sellers match comfortably; prices stay steady."},
-                        {"id": "power", "label": "Summer AC Demand", "demand": 28, "supply": -5, "story": "Peak heat pushes electricity use up while supply is tight — spot prices rise."},
-                        {"id": "crude", "label": "Oil Supply Cut", "demand": 5, "supply": -25, "story": "Less crude oil raises fuel, plastic, and paint raw-material prices."},
-                        {"id": "paints", "label": "New Paint Competitors", "demand": 0, "supply": 28, "story": "New brands add capacity. With demand unchanged, the model shows a lower selling price."},
-                        {"id": "pharma", "label": "Flu Season Surge", "demand": 22, "supply": 2, "story": "More prescriptions lift sales quickly across ready medicine suppliers."},
+                        {
+                            "id": "normal",
+                            "label": "Balanced Market",
+                            "demand": 0,
+                            "supply": 0,
+                            "story": "Buyers and sellers match comfortably; prices stay steady.",
+                        },
+                        {
+                            "id": "power",
+                            "label": "Summer AC Demand",
+                            "demand": 28,
+                            "supply": -5,
+                            "story": "Peak heat pushes electricity use up while supply is tight — spot prices rise.",
+                        },
+                        {
+                            "id": "crude",
+                            "label": "Oil Supply Cut",
+                            "demand": 5,
+                            "supply": -25,
+                            "story": "Less crude oil raises fuel, plastic, and paint raw-material prices.",
+                        },
+                        {
+                            "id": "paints",
+                            "label": "New Paint Competitors",
+                            "demand": 0,
+                            "supply": 28,
+                            "story": "New brands add capacity. With demand unchanged, the model shows a lower selling price.",
+                        },
+                        {
+                            "id": "pharma",
+                            "label": "Flu Season Surge",
+                            "demand": 22,
+                            "supply": 2,
+                            "story": "More prescriptions lift sales quickly across ready medicine suppliers.",
+                        },
                     ]
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 9,
             },
             {
@@ -517,17 +906,51 @@ MODULES_DATA: list[dict[str, object]] = [
                     "assumptions": "This comparison assumes the chain uses enough capacity to achieve the costs shown. An underused warehouse could raise cost per order; ₹31 is not a prediction.",
                 },
                 "key_terms": [
-                    {"term": "Economies of Scale", "definition": "Paying less per item simply because you buy and sell much larger volumes."},
-                    {"term": "Market Share", "definition": "The slice of total industry sales that one company wins."},
-                    {"term": "Entry Barrier", "definition": "High costs, licences, or strong customer trust that make it hard for newcomers to compete."},
+                    {
+                        "term": "Economies of Scale",
+                        "definition": "Paying less per item simply because you buy and sell much larger volumes.",
+                    },
+                    {
+                        "term": "Market Share",
+                        "definition": "The slice of total industry sales that one company wins.",
+                    },
+                    {
+                        "term": "Entry Barrier",
+                        "definition": "High costs, licences, or strong customer trust that make it hard for newcomers to compete.",
+                    },
                 ],
                 "visual_config": {
                     "bars": [
-                        {"factor": "Buying Stock", "small": 54, "large": 40, "note": "Bulk buying cuts supplier cost."},
-                        {"factor": "Running Ops", "small": 20, "large": 14, "note": "Busy teams & automation lower cost per order."},
-                        {"factor": "Delivery / Freight", "small": 11, "large": 7, "note": "Full trucks cost less per box."},
-                        {"factor": "Ads & Admin", "small": 8, "large": 8, "note": "Same % spend reaches far more buyers."},
-                        {"factor": "Operating Profit", "small": 7, "large": 31, "note": "What stays from ₹100: ₹7 vs. ₹31."},
+                        {
+                            "factor": "Buying Stock",
+                            "small": 54,
+                            "large": 40,
+                            "note": "Bulk buying cuts supplier cost.",
+                        },
+                        {
+                            "factor": "Running Ops",
+                            "small": 20,
+                            "large": 14,
+                            "note": "Busy teams & automation lower cost per order.",
+                        },
+                        {
+                            "factor": "Delivery / Freight",
+                            "small": 11,
+                            "large": 7,
+                            "note": "Full trucks cost less per box.",
+                        },
+                        {
+                            "factor": "Ads & Admin",
+                            "small": 8,
+                            "large": 8,
+                            "note": "Same % spend reaches far more buyers.",
+                        },
+                        {
+                            "factor": "Operating Profit",
+                            "small": 7,
+                            "large": 31,
+                            "note": "What stays from ₹100: ₹7 vs. ₹31.",
+                        },
                     ]
                 },
                 "sources": [{"label": "Illustrative ₹100 Scale Comparison", "url": "/methodology"}],
@@ -569,24 +992,76 @@ MODULES_DATA: list[dict[str, object]] = [
                     "title": "Oil and pharmaceutical inputs follow different routes",
                     "body": "The map traces crude oil from the Middle East and pharmaceutical ingredients from China into India, and goods and services from India to overseas customers. China’s API import share means the value of India’s imports from China divided by the value of India’s imports from all countries in the same API category and period. It does not measure the share of all APIs India uses; domestic production is not in the denominator.",
                     "assumptions": "The map is schematic. No trade share is shown without a dated trade table with a defined product scope. FX and tariff effects depend on pricing terms, input mix, and hedging.",
-                    "link": {"label": "See Pharma Global Supply Map", "to": "/sectors/pharmaceuticals#pharma-global"},
+                    "link": {
+                        "label": "See Pharma Global Supply Map",
+                        "to": "/sectors/pharmaceuticals#pharma-global",
+                    },
                 },
                 "key_terms": [
-                    {"term": "Import", "definition": "Buying fuel, raw materials, or finished goods from another country."},
-                    {"term": "Export", "definition": "Selling domestically made goods or services to foreign buyers."},
-                    {"term": "Tariff", "definition": "An extra tax a government charges on imported goods."},
+                    {
+                        "term": "Import",
+                        "definition": "Buying fuel, raw materials, or finished goods from another country.",
+                    },
+                    {
+                        "term": "Export",
+                        "definition": "Selling domestically made goods or services to foreign buyers.",
+                    },
+                    {
+                        "term": "Tariff",
+                        "definition": "An extra tax a government charges on imported goods.",
+                    },
                 ],
                 "visual_config": {
                     "corridors": [
-                        {"id": "china", "label": "China", "type": "import", "goods": "Active pharmaceutical ingredients, electronics, and solar components", "x": 510, "y": 135},
-                        {"id": "gulf", "label": "Middle East", "type": "import", "goods": "Crude oil & gas", "x": 365, "y": 175},
-                        {"id": "eu", "label": "Europe", "type": "export", "goods": "Medicines, IT services, auto parts", "x": 325, "y": 95},
-                        {"id": "us", "label": "United States", "type": "export", "goods": "Medicines and IT services", "x": 145, "y": 118},
-                        {"id": "africa", "label": "Africa / LatAm", "type": "export", "goods": "Vaccines, medicines & vehicles", "x": 355, "y": 248},
+                        {
+                            "id": "china",
+                            "label": "China",
+                            "type": "import",
+                            "goods": "Active pharmaceutical ingredients, electronics, and solar components",
+                            "x": 510,
+                            "y": 135,
+                        },
+                        {
+                            "id": "gulf",
+                            "label": "Middle East",
+                            "type": "import",
+                            "goods": "Crude oil & gas",
+                            "x": 365,
+                            "y": 175,
+                        },
+                        {
+                            "id": "eu",
+                            "label": "Europe",
+                            "type": "export",
+                            "goods": "Medicines, IT services, auto parts",
+                            "x": 325,
+                            "y": 95,
+                        },
+                        {
+                            "id": "us",
+                            "label": "United States",
+                            "type": "export",
+                            "goods": "Medicines and IT services",
+                            "x": 145,
+                            "y": 118,
+                        },
+                        {
+                            "id": "africa",
+                            "label": "Africa / LatAm",
+                            "type": "export",
+                            "goods": "Vaccines, medicines & vehicles",
+                            "x": 355,
+                            "y": 248,
+                        },
                     ],
                     "hub": {"label": "India Hub", "x": 452, "y": 182},
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 11,
             },
             {
@@ -619,9 +1094,18 @@ MODULES_DATA: list[dict[str, object]] = [
                     "assumptions": "All bars are in ₹ crore. The ₹100 crore build cost is depreciated straight-line over ten years with no assumed residual value. Later upkeep purchases add ₹0.60–0.80 crore to annual depreciation in this model.",
                 },
                 "key_terms": [
-                    {"term": "CAPEX", "definition": "Upfront spending on long-lasting assets like stores, warehouses, machines, or plants."},
-                    {"term": "OPEX", "definition": "Day-to-day running costs like staff wages, electricity, rent, and deliveries."},
-                    {"term": "Free Cash Flow", "definition": "Cash left over after paying both everyday bills and CAPEX."},
+                    {
+                        "term": "CAPEX",
+                        "definition": "Upfront spending on long-lasting assets like stores, warehouses, machines, or plants.",
+                    },
+                    {
+                        "term": "OPEX",
+                        "definition": "Day-to-day running costs like staff wages, electricity, rent, and deliveries.",
+                    },
+                    {
+                        "term": "Free Cash Flow",
+                        "definition": "Cash left over after paying both everyday bills and CAPEX.",
+                    },
                 ],
                 "visual_config": {
                     "years": [
@@ -632,7 +1116,9 @@ MODULES_DATA: list[dict[str, object]] = [
                         {"year": "Yr 5", "capex": 6, "opex": 50, "depreciation": 12.7},
                     ]
                 },
-                "sources": [{"label": "Standard Depreciation & CAPEX Framework", "url": "/methodology"}],
+                "sources": [
+                    {"label": "Standard Depreciation & CAPEX Framework", "url": "/methodology"}
+                ],
                 "sort_order": 12,
             },
             {
@@ -665,20 +1151,52 @@ MODULES_DATA: list[dict[str, object]] = [
                     "assumptions": "The grocery, factory, and IT services presets are hypothetical. Compare reporting periods, sectors, and accounting definitions before drawing conclusions from reported returns.",
                 },
                 "key_terms": [
-                    {"term": "ROCE", "definition": "EBIT divided by average capital employed; this is one specific measure of returns, not a synonym for ROI."},
-                    {"term": "ROI", "definition": "A gain relative to an investment. To interpret it, ask which gain and investment the calculation uses."},
-                    {"term": "Capital Employed Turnover", "definition": "Annual sales divided by average capital employed. Unlike asset turnover, its denominator is not total assets."},
-                    {"term": "RoA / RoE (Banks)", "definition": "Return on Assets and Return on Equity — the main return checks used for banks."},
+                    {
+                        "term": "ROCE",
+                        "definition": "EBIT divided by average capital employed; this is one specific measure of returns, not a synonym for ROI.",
+                    },
+                    {
+                        "term": "ROI",
+                        "definition": "A gain relative to an investment. To interpret it, ask which gain and investment the calculation uses.",
+                    },
+                    {
+                        "term": "Capital Employed Turnover",
+                        "definition": "Annual sales divided by average capital employed. Unlike asset turnover, its denominator is not total assets.",
+                    },
+                    {
+                        "term": "RoA / RoE (Banks)",
+                        "definition": "Return on Assets and Return on Equity — the main return checks used for banks.",
+                    },
                 ],
                 "visual_config": {
                     "benchmarks": [
-                        {"id": "supermarket", "name": "Grocery Chain (Illust.)", "margin": 4, "turnover": 4.2},
-                        {"id": "factory", "name": "Specialty Mfg. (Illust.)", "margin": 22, "turnover": 0.8},
-                        {"id": "it", "name": "IT Services (Illust.)", "margin": 24, "turnover": 1.6},
+                        {
+                            "id": "supermarket",
+                            "name": "Grocery Chain (Illust.)",
+                            "margin": 4,
+                            "turnover": 4.2,
+                        },
+                        {
+                            "id": "factory",
+                            "name": "Specialty Mfg. (Illust.)",
+                            "margin": 22,
+                            "turnover": 0.8,
+                        },
+                        {
+                            "id": "it",
+                            "name": "IT Services (Illust.)",
+                            "margin": 24,
+                            "turnover": 1.6,
+                        },
                     ],
                     "bankNote": "Bank ROA (net income ÷ average assets) and ROE (net income ÷ average equity) are separate from this ROCE model.",
                 },
-                "sources": [{"label": "BizSamjho methodology for illustrative examples", "url": "/methodology"}],
+                "sources": [
+                    {
+                        "label": "BizSamjho methodology for illustrative examples",
+                        "url": "/methodology",
+                    }
+                ],
                 "sort_order": 13,
             },
         ],

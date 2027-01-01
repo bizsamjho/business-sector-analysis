@@ -229,3 +229,27 @@ class LearningTopicRecord(TimestampMixin, Base):
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     module: Mapped[LearningModuleRecord] = relationship(back_populates="topics")
+
+
+class CompanyRecord(TimestampMixin, Base):
+    """Persistent company profile with searchable identity columns and flexible profile payload."""
+
+    __tablename__ = "companies"
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_companies_slug"),
+        Index("ix_companies_related_sector_slug", "related_sector_slug"),
+        Index("ix_companies_ticker", "ticker"),
+    )
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    slug: Mapped[str] = mapped_column(String(100), nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    ticker: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    exchange: Mapped[str] = mapped_column(String(32), nullable=False, default="NSE")
+    tagline: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    ecosystem_role: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    related_sector_slug: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    last_reported_period: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    last_verified_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    profile_payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)

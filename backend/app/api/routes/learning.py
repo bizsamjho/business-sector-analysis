@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_settings
 from app.db.models import LearningModuleRecord
 from app.db.session import get_db_session
 from app.learning.seed import (
@@ -89,7 +90,12 @@ class LearningTopicDetailResponse(BaseModel):
     total_topics: int = 0
 
 
-def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
+def _load_track(
+    track_slug: str,
+    db: Session,
+    settings: Settings | None = None,
+) -> LearningTrackResponse:
+    active_settings = settings or get_settings()
     now = time.monotonic()
     hit = _learning_cache.get(track_slug)
     if hit is not None and (now - hit[0]) < CACHE_TTL_SECONDS:
@@ -107,9 +113,17 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
                 .order_by(LearningModuleRecord.sort_order)
             ).all()
         )
-    except SQLAlchemyError:
+    except SQLAlchemyError as exc:
         db.rollback()
         db_available = False
+        if (
+            active_settings.environment == "production"
+            and active_settings.storage_backend == "database"
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail="Learning database is currently unavailable.",
+            ) from exc
 
     if db_available and mod_rows:
         modules_out = [
@@ -179,7 +193,7 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
                         business_impact=list(t["business_impact"]),
                         example_payload=dict(t["example_payload"]),
                         key_terms=[KeyTermOut(**kt) for kt in t["key_terms"]],
-                        visual_config=dict(t["visual_config"]),
+                        visual_config=public_visual_config(dict(t["visual_config"])),
                         sources=[SourceRefOut(**sr) for sr in t["sources"]],
                         sort_order=int(t["sort_order"]),
                     )
@@ -195,7 +209,9 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
             total_topics=sum(len(m.topics) for m in modules_out),
             modules=modules_out,
         )
-        _learning_cache[track_slug] = (now, response)
+        # Never cache fallback seed responses caused by a transient DB error
+        if db_available:
+            _learning_cache[track_slug] = (now, response)
         return response
 
     return LearningTrackResponse(track_slug=track_slug, source_mode="empty", cached=False)
@@ -209,8 +225,9 @@ def _load_track(track_slug: str, db: Session) -> LearningTrackResponse:
 def read_learning_track(
     track_slug: str,
     db: Session = Depends(get_db_session),
+    settings: Settings = Depends(get_settings),
 ) -> LearningTrackResponse:
-    return _load_track(track_slug, db)
+    return _load_track(track_slug, db, settings)
 
 
 @router.get(
@@ -222,8 +239,9 @@ def read_learning_topic(
     track_slug: str,
     topic_slug: str,
     db: Session = Depends(get_db_session),
+    settings: Settings = Depends(get_settings),
 ) -> LearningTopicDetailResponse:
-    track = _load_track(track_slug, db)
+    track = _load_track(track_slug, db, settings)
     flat = [(mod, topic) for mod in track.modules for topic in mod.topics]
     for idx, (mod, topic) in enumerate(flat):
         if topic.slug == topic_slug:
